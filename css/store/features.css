@@ -202,3 +202,64 @@ body.naqa-page #brandsGrid{display:none!important}
 body.naqa-page #products,
 body.naqa-page #grid{display:block!important}
 body.naqa-page .section-head{display:flex!important;align-items:center;gap:8px;margin:8px 0 12px}
+
+
+/* ===== fix batch 20261129w: catalog page grid like pro shops ===== */
+body.naqa-page #products{
+  padding: 8px 0 12px;
+}
+body.naqa-page #grid,
+body.naqa-page .grid{
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (min-width: 700px){
+  body.naqa-page #grid,
+  body.naqa-page .grid{
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+@media (min-width: 1000px){
+  body.naqa-page #grid,
+  body.naqa-page .grid{
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+body.naqa-page .card,
+body.naqa-page .card-v2{
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+}
+body.naqa-page .section-head{
+  padding: 4px 0 8px;
+  flex-wrap: wrap;
+}
+body.naqa-page .cat-back{
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #eadeda);
+  background: var(--card, #fff);
+  color: var(--fg, #1f1a17);
+  font-weight: 800;
+  font-size: .88rem;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(40,16,24,.08);
+}
+body.naqa-page .cat-back:active{ transform: scale(.97); }
+body.naqa-page .cat-back .back-ico::before{
+  content: "→";
+  display: inline-block;
+  font-weight: 900;
+}
+html[dir="ltr"] body.naqa-page .cat-back .back-ico::before{ content: "←"; }

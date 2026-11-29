@@ -114,7 +114,7 @@ function runSearch(fromSubmit){
   if(fromSubmit && query && typeof isExactProductMatch==="function"){
     const exact = products.filter(function(p){ return !p.hidden && isExactProductMatch(p, query); });
     if(exact.length === 1){
-      try{ history.pushState({naqa:"q"}, "", "#q/"+encodeURIComponent(query)); }catch(e){}
+      try{ history.replaceState({naqa:"q"}, "", "#q/"+encodeURIComponent(query)); }catch(e){}
       render();
       openSheet(exact[0].id, "full");
       return;
@@ -123,8 +123,8 @@ function runSearch(fromSubmit){
   render();
   if(fromSubmit){
     try{
-      if(query) history.pushState({naqa:"q"}, "", "#q/"+encodeURIComponent(query));
-      else history.pushState({naqa:"shop"}, "", "#shop");
+      if(query) history.replaceState({naqa:"q"}, "", "#q/"+encodeURIComponent(query));
+      else history.replaceState({naqa:"shop"}, "", "#shop");
     }catch(e){}
     const prod=$("#products");
     if(prod) prod.scrollIntoView({behavior:"smooth", block:"start"});

@@ -220,7 +220,10 @@ async function openSheet(id, mode, reset){
       }
       var cur=(location.pathname||"")+(location.search||"");
       if(cur.indexOf("?sku="+rkey)<0 && cur.indexOf("?sku="+encodeURIComponent(rkey))<0){
-        history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        /* replace when already browsing a product to avoid deep back stacks */
+        var wasProduct = /[?&]sku=/.test(location.search||"");
+        if(wasProduct) history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        else history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
       } else if(location.hash){
         history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
       }

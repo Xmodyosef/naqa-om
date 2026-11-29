@@ -107,7 +107,7 @@ function renderBrandsGrid() {
   var title = lang === "en" ? "Brands" : "الماركات";
   el.innerHTML = '<div class="brands-head"><h3>' + title + "</h3><span>" + brands.length + (lang === "en" ? " brands" : " ماركة") + "</span></div>"
     + '<div class="brands-row">' + brands.map(function (b) {
-      var logo = (typeof BRAND_LOGO !== "undefined" && BRAND_LOGO[b]) ? BRAND_LOGO[b] : "";
+      var logo = (typeof resolveBrandLogo === "function") ? resolveBrandLogo(b) : ((typeof BRAND_LOGO !== "undefined" && BRAND_LOGO[b]) ? BRAND_LOGO[b] : "");
       var d = (typeof BRAND_DOMAIN !== "undefined" && BRAND_DOMAIN[b]) ? BRAND_DOMAIN[b] : "";
       var fav = logo || (d ? ("https://www.google.com/s2/favicons?domain=" + encodeURIComponent(d) + "&sz=128") : "");
       var ini = String(b || "?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g, "").slice(0, 2).toUpperCase() || "•";

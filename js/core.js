@@ -2,15 +2,19 @@
 function brandMark(brand, opts){
   opts = opts || {};
   const initials=String(brand||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase()||"•";
-  const local=(typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[brand])?BRAND_LOGO[brand]:"";
-  const d=BRAND_DOMAIN[brand]||"";
+  const local=(typeof resolveBrandLogo==="function")
+    ? resolveBrandLogo(brand)
+    : ((typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[brand])?BRAND_LOGO[brand]:"");
+  const d=(typeof resolveBrandDomain==="function")
+    ? resolveBrandDomain(brand)
+    : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[brand])?BRAND_DOMAIN[brand]:"");
   const q=String.fromCharCode(39);
   let mark;
   const src=local || (d?("https://www.google.com/s2/favicons?domain="+encodeURIComponent(d)+String.fromCharCode(38)+"sz=256"):"");
   if(src){
-    mark='<img class="brand-logo" alt="" width="44" height="44" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))">';
+    mark='<img class="brand-logo" alt="'+esc(brand)+'" width="56" height="56" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" data-brand-name="'+esc(brand)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))">';
   } else {
-    mark='<span class="brand-mono" aria-hidden="true">'+esc(initials)+'</span>';
+    mark='<span class="brand-mono" aria-hidden="true" title="'+esc(brand)+'">'+esc(initials)+'</span>';
   }
   /* iconOnly: logo/initials only — used on product sheet once; still filters by brand */
   if(opts.iconOnly){
@@ -22,6 +26,7 @@ function brandMark(brand, opts){
   /* default (cards): icon + name side by side */
   return '<button type="button" class="brand-link" data-brand="'+esc(brand)+'">'+mark+'<span>'+esc(brand)+'</span></button>';
 }
+
 try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
 function routeHash(){ return decodeURIComponent((location.hash||"").replace(/^#/,"")); }
 /** Barcode/SKU path segment only (no #, no p/). */

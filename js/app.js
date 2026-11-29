@@ -658,15 +658,15 @@ function openBrandsPanel(){
   if(title) title.textContent = en ? "Brands" : "الماركات";
   var list = naqaListBrands();
   grid.innerHTML = list.map(function(row){
-    var mark = (typeof brandMark==="function")
-      ? brandMark(row.name, { iconOnly:true }).replace(/data-brand="[^"]*"/, "")
-      : '<span class="brand-mono">'+String(row.name).slice(0,2)+'</span>';
-    /* strip button from brandMark iconOnly — keep mark only */
-    var tmp = document.createElement("div");
-    tmp.innerHTML = mark;
-    var inner = tmp.querySelector("img, .brand-mono, .brand-logo") || tmp.firstChild;
-    var markHtml = inner ? inner.outerHTML : mark;
-    return '<button type="button" class="brands-tile" data-pick-brand="'+esc(row.name)+'">'
+    var logo = (typeof resolveBrandLogo==="function") ? resolveBrandLogo(row.name) : ((typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[row.name]) ? BRAND_LOGO[row.name] : "");
+    var dom = (typeof resolveBrandDomain==="function") ? resolveBrandDomain(row.name) : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[row.name]) ? BRAND_DOMAIN[row.name] : "");
+    var initials = String(row.name||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase() || "•";
+    var src = logo || (dom ? ("https://www.google.com/s2/favicons?domain="+encodeURIComponent(dom)+"&sz=256") : "");
+    var q = String.fromCharCode(39);
+    var markHtml = src
+      ? ('<span class="brands-logo-wrap"><img class="brand-logo" alt="'+esc(row.name)+'" width="64" height="64" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))"></span>')
+      : ('<span class="brands-logo-wrap"><span class="brand-mono" aria-hidden="true">'+esc(initials)+'</span></span>');
+    return '<button type="button" class="brands-tile" data-pick-brand="'+esc(row.name)+'" title="'+esc(row.name)+'">'
       + markHtml
       + '<span class="b-name">'+esc(row.name)+'</span>'
       + '<span class="b-count">'+(en ? (row.count+" items") : (row.count+" منتج"))+'</span>'

@@ -1,4 +1,4 @@
-/* Naqa hero: original product photos only, reverse autoplay (180), CSS+JS. */
+/* Naqa hero: original product photos only. Swipe + keyboard only — NO autoplay (AGENTS §14 / LIVE). */
 function heroSwipeHTML() {
   var en = typeof lang !== "undefined" && lang === "en";
   var catalogs = ["hot", "eoy", "korean", "u10", "sheglam"];
@@ -72,7 +72,7 @@ function heroSwipeHTML() {
   var hint = en ? "Swipe to browse." : "اسحبي لاستعراض المجموعات";
   return '<section class="hero-swipe" id="heroSwipe" role="region" aria-roledescription="' +
     (en ? "carousel" : "عارض") + '" aria-label="' + esc(label) + '">' +
-    '<div class="hero-swipe-track is-auto is-rev" id="heroSwipeTrack" tabindex="0" role="group" aria-label="' +
+    '<div class="hero-swipe-track" id="heroSwipeTrack" tabindex="0" role="group" aria-label="' +
     esc(hint) + '" aria-live="off">' + slides.join("") + '</div></section>';
 }
 
@@ -96,7 +96,7 @@ function __naqaBindHeroEnhanced(force) {
     s.style.width = "100%";
     s.style.minWidth = "100%";
   });
-  track.classList.add("is-auto", "is-rev");
+  track.classList.remove("is-auto", "is-rev");
 
   if (!force && root.__naqaHeroUiBound) return;
   root.__naqaHeroUiBound = true;
@@ -174,61 +174,6 @@ function __naqaBindHeroEnhanced(force) {
 }
 window.__naqaBindHeroEnhanced = __naqaBindHeroEnhanced;
 function bindHeroSwipe(force) { __naqaBindHeroEnhanced(force); }
-
-/* Forever autoplay — reverse direction (180°). Survives re-renders. */
-(function naqaHeroAutoForever() {
-  if (window.__naqaHeroAutoForever) return;
-  window.__naqaHeroAutoForever = true;
-
-  function tick() {
-    try {
-      var root = document.getElementById("heroSwipe");
-      var track = document.getElementById("heroSwipeTrack");
-      if (!root || !track) return;
-      if (root.hidden) {
-        /* Only stay parked off-home; unhide if slides exist on home */
-        if (track.querySelector(".hero-slide") && document.body.classList.contains("home-photo")) {
-          root.hidden = false;
-          root.removeAttribute("aria-hidden");
-        } else {
-          return;
-        }
-      }
-      if (document.hidden) return;
-      var holdUntil = Number(root.dataset.naqaHoldUntil || 0);
-      if (Date.now() < holdUntil) return;
-
-      var slides = track.querySelectorAll(".hero-slide");
-      var count = slides.length;
-      if (count < 2) return;
-
-      track.style.display = "flex";
-      track.style.width = "100%";
-      Array.prototype.forEach.call(slides, function (s) {
-        s.style.flex = "0 0 100%";
-        s.style.minWidth = "100%";
-        s.style.width = "100%";
-      });
-
-      /* 180: step backward through the strip */
-      var i = Number(root.dataset.naqaIdx || 0) || 0;
-      i = (i - 1 + count) % count;
-      root.dataset.naqaIdx = String(i);
-      track.classList.add("is-paused"); /* JS owns the transform during step */
-      track.style.transition = "transform .45s cubic-bezier(.22,.61,.36,1)";
-      track.style.transform = "translate3d(" + (-i * 100) + "%,0,0)";
-      Array.prototype.forEach.call(slides, function (s, j) {
-        if (j === i) s.setAttribute("aria-current", "true");
-        else s.removeAttribute("aria-current");
-      });
-    } catch (e) {}
-  }
-
-  setInterval(tick, 2800);
-  setTimeout(tick, 2200);
-  setTimeout(tick, 5000);
-  setTimeout(tick, 8000);
-})();
 
 (function installNaqaHero() {
   function go(force) {

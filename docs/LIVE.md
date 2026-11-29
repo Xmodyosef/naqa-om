@@ -1,8 +1,8 @@
 # نقاء — ما هو فعّال الآن على الموقع (LOCKED)
 
-> آخر تثبيت: **2026-11-27** · كاش المتجر: **`20261127c13`**  
-> الرابط: https://xmodyosef.github.io/naqa-om/?v=20261127c13  
-> ملاحظة: `?v=20261127c13` للواجهة + `css/store.min.css?v=20261127c13` و`js/hero-swipe.js?v=20261127c13`؛ ملفات السحابة لها مفاتيح مستقلة.  
+> آخر تثبيت وثائق كاش: **2026-11-29** · كاش واجهة المتجر: **`20261128p`**  
+> الرابط: https://xmodyosef.github.io/naqa-om/?v=20261128p  
+> ملاحظة: مفاتيح الأصول **مستقلة** — لا تفترض أن كل ملف يشارك نفس `?v=`. المصدر الحي = `index.html` + `admin.html` + `js/admin/load-modules.js`.  
 > المستودع: https://github.com/Xmodyosef/naqa-om  
 
 هذا الملف = **الورك فلو الحي الوحيد**. طلب الفحص الخارجي: **`docs/AUDIT-BRIEF.md`**. فحص عميق: **`docs/AUDIT-DEEP.md`**. أي خطة/ستاتس/أودت قديمة محذوفة.
@@ -95,12 +95,39 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ---
 
-## 5) كاش
+## 5) كاش (مفاتيح حية — 2026-11-29)
 
-- متجر: `index.html` → `?v=` على `store.min.js` و `store.min.css` و detail إن لزم.
-- لوحة منتجات: `js/admin/load-modules.js` → `products.admin.min.js?v=…`
-- بعد أي نشر: حدّثي الصفحة بقوة أو افتحي `?v=` الجديد.
+### متجر (`index.html`)
+| أصل | `?v=` الحي |
+|-----|-----------|
+| `css/store.min.css` | **`20261128p`** |
+| `js/store.min.js` | **`20261128p`** |
+| `js/hero-swipe.js` | **`20261128p`** |
+| `js/firebase-config.js` (مؤجّل) | **`20261128p`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`20261128p`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`20261128p`** |
+| `data/products.min.js` | `20261127c23` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `20261127c23` |
+| `data/products.detail.json` (fetch داخل store bundle) | `20261127c21` |
 
+### اختصارات / مسح كاش
+| ملف | يوجّه إلى |
+|-----|-----------|
+| `store.html` | `index.html?v=20261128p` |
+| `clear-cache.html` | متجر `20261128p` · لوحة `?admin` → `20261127c25` |
+| `panel.html` | `admin.html?v=20261127c25` |
+
+### لوحة (`admin.html` + `load-modules.js`)
+| أصل | `?v=` الحي |
+|-----|-----------|
+| shell اللوحة (`admin.html` scripts/css) | **`20261127c25`** |
+| موديولات بعد الدخول (`V` في load-modules) | `20261127c11` |
+| `data/products.admin.min.js` | `20261127c5` (يُرفع **وحده** لتظهر منتجات جديدة — AGENTS §21) |
+
+### قواعد bump
+- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم bump **`20261128p` → مفتاح جديد** على `store.min.js` + `store.min.css` (+ hero/cloud إن لزم) في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم.
+- لوحة منتجات فقط: bump `products.admin.min.js?v=` في `load-modules.js` دون لمس باقي الموديولات.
+- بعد أي نشر: hard refresh أو `clear-cache.html`.
 
 ---
 
@@ -121,7 +148,7 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ## 8) إصلاحات 2026-11-27 (فحص مصدر)
 
-1. **إخفاء المنتجات:** بعد تحميل overrides من السحابة لا يُصفَّر `hidden` — `js/cloud-overrides.js?v=20261127c13`
+1. **إخفاء المنتجات:** بعد تحميل overrides من السحابة لا يُصفَّر `hidden` — `js/cloud-overrides.js` (حي: `?v=20261128p`)
 2. **قراءة طلبات اللوحة:** `firestore.rules` — `orders_private` read منفصل عن write (بدون `request.resource` على get)
 3. حُذفت `tmp/*.webp` من `main`
 
@@ -130,7 +157,7 @@ admin.html → Firebase Auth (إيميل/Google)
 ## 9) حالة التجربة الحية (صاحبة المتجر + إصلاحات المصدر)
 
 > **ليس تخميناً.** أغلب بنود المتجر واللوحة فُحصت أثناء الاستخدام الفعلي، ثم ثُبّتت بقواعد (LIVE / AGENTS / DESIGN-LOCK) وإصلاحات كود عند الحاجة.  
-> آخر تحديث: **2026-11-27**.
+> آخر تحديث كاش/وثائق: **2026-11-29** (المتجر الحي `20261128p`).
 
 ### شغال — مجرَّب حياً (لا يُعاد كـ «غير متحقق» بدون سبب)
 | بند | حالة |
@@ -146,7 +173,7 @@ admin.html → Firebase Auth (إيميل/Google)
 | AR/EN تبديل أساسي | ✅ حي |
 | أسعار + توصيل + ضريبة ظاهرة | ✅ حي |
 | تحويل بنكي مخفي (BANK فارغ) | ✅ مقصود |
-| كاش متجر + cloud-overrides **c10** | ✅ منشور |
+| كاش متجر + cloud-overrides **`20261128p`** | ✅ منشور |
 | إخفاء منتج من السحابة يبقى بعد التحميل | ✅ أُصلح كوداً 2026-11-27 (كان يكسره `hidden=false`) |
 
 ### أُصلح من فحص المصدر (دليل ملف، يحتاج Publish للقواعد)
@@ -174,7 +201,7 @@ admin.html → Firebase Auth (إيميل/Google)
 4. ممنوع نسخ رقم واتساب أو إيميل في التقارير.
 
 ### ملاحظات تقنية مثبتة (2026-11-27)
-- **Service Worker:** `sw.js` موجود؛ `index.html` يلغي التسجيل (`unregister`) حتى لا يعلق كاش قديم.
+- **Service Worker:** `index.html` يلغي أي تسجيل قديم ثم يسجّل `sw.js?v=20261127c23` مرة (تقاعد Cache API فقط، بلا كاش صفحات).
 - **المخزون المؤقت:** بعد تحميل السحابة قد يُفرض `stock = 3` على المنتجات (سياسة مؤقتة حتى إدارة المخزون) — **لا** يُصفَّر `hidden`.
 - **فحص عميق للفاحصين:** `docs/AUDIT-DEEP.md`
 

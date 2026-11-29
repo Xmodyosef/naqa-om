@@ -63,7 +63,7 @@ const BRAND_DOMAIN = {
   "Bourjois": "bourjois.com",
   "GHD": "ghdhair.com",
   "Nuova Donatella": "nuovadonatella.com",
-  "BaByliss PRO": "babylisspro.com"
+  "BaByliss PRO": "babylisspro.com",
   "Dr.Melaxin": "drmelaxin.com",
   "K-Secret": "ksecret.com",
   "Seapuri": "seapuri.com",

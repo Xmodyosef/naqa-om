@@ -72,9 +72,18 @@
 
   A.printOrdersPdf = function () {
     var list = A.getSelectedOrders ? A.getSelectedOrders() : [];
+    if (!list.length && A.getFilteredOrders) list = A.getFilteredOrders();
     if (!list.length) {
       A.setMsg("orderStatus", A.t("o_printNeedSel") || A.t("o_printEmpty") || "");
       return;
+    }
+    var previewWin = null;
+    try { previewWin = window.open("about:blank", "_blank"); } catch (eWin) { previewWin = null; }
+    if (previewWin) {
+      try {
+        previewWin.document.write("<!doctype html><meta charset=utf-8><title>PDF</title><body style=\"margin:0;font-family:system-ui;padding:28px;text-align:center\">جاري تجهيز ملف PDF…</body>");
+        previewWin.document.close();
+      } catch (eW2) {}
     }
     var dir = A.lang === "en" ? "ltr" : "rtl";
     var lang = A.lang === "en" ? "en" : "ar";
@@ -199,12 +208,14 @@
       + "body{font-family:'Noto Naskh Arabic','Amiri','Traditional Arabic','Times New Roman','Noto Sans Arabic',Georgia,serif;"
       + "color:#1a1412;font-size:12pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
       /* صفحة A4 كاملة: ارتفاع منطقة الطباعة ≈ 297−30 = 267مم */
-      + ".page{width:100%;max-width:182mm;margin:0 auto;"
-      + "min-height:267mm;height:auto;"
-      + "display:flex;flex-direction:column;"
+      + ".page{width:100%;max-width:190mm;margin:0 auto;"
+      + "min-height:0;height:auto;"
+      + "display:block;"
       + "box-sizing:border-box;"
+      + "page-break-before:auto;break-before:auto;"
       + "page-break-after:always;break-after:page;"
-      + "page-break-inside:avoid;padding:0}"
+      + "page-break-inside:auto;padding:0 0 8px}"
+      + ".page:first-child{page-break-before:auto!important;break-before:auto!important}"
       + ".page:last-child{page-break-after:auto;break-after:auto}"
       + ".doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;"
       + "border-bottom:2.5px solid #8d3048;padding:0 0 14px;margin:0 0 18px;flex:0 0 auto}"
@@ -258,15 +269,17 @@
       + ".empty-items{color:#8a7f78;font-size:11pt;text-align:center;padding:12px}"
       + "@media print{"
       + "  html,body{width:auto;height:auto;background:#fff}"
-      + "  .page{max-width:none;width:100%;min-height:267mm;height:267mm;"
+      + "  .page{max-width:none;width:100%;min-height:0;height:auto;"
+      + "    page-break-before:auto;break-before:auto;"
       + "    page-break-after:always;break-after:page}"
-      + "  .page:last-child{page-break-after:auto}"
+      + "  .page:first-child{page-break-before:auto!important}"
+      + "  .page:last-child{page-break-after:auto;break-after:auto}"
       + "}"
       + "@media screen{"
       + "  body{padding:12px;background:#e8e0dc}"
       + "  .page{background:#fff;padding:18px 20px;border-radius:12px;"
       + "    box-shadow:0 2px 14px rgba(0,0,0,.08);margin:0 auto 16px;"
-      + "    min-height:min(267mm, calc(100vh - 24px));width:min(182mm,100%)}"
+      + "    min-height:0;width:min(190mm,100%)}"
       + "}"
       + "</style></head><body>"
       + pages
@@ -294,19 +307,17 @@
       var doneMsg = A.t("o_pdfReady") || "PDF";
       var openBlob = function () {
         var url = URL.createObjectURL(blob);
+        if (previewWin && !previewWin.closed) {
+          try { previewWin.location.href = url; } catch (eLoc) {}
+        }
         var a = document.createElement("a");
         a.href = url;
         a.download = fileName;
-        a.target = "_blank";
         a.rel = "noopener";
         document.body.appendChild(a);
         a.click();
         a.remove();
-        var ios = /iPad|iPhone|iPod/i.test(navigator.userAgent || "");
-        if (ios) {
-          try { window.open(url, "_blank"); } catch (eO) {}
-        }
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (eU) {} }, 120000);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (eU) {} }, 180000);
         A.setMsg("orderStatus", doneMsg);
       };
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -342,7 +353,7 @@
     var host = document.createElement("div");
     host.id = "naqaPdfHost";
     host.setAttribute("dir", dir);
-    host.style.cssText = "position:fixed;left:0;top:0;width:794px;max-width:100vw;background:#fff;z-index:90;overflow:auto;max-height:100vh;";
+    host.style.cssText = "position:fixed;left:0;top:0;width:794px;background:#fff;z-index:90;overflow:visible;height:auto;max-height:none;";
     var veil = document.createElement("div");
     veil.style.cssText = "position:fixed;inset:0;z-index:91;background:rgba(26,20,18,.55);color:#fff;display:flex;align-items:center;justify-content:center;font:800 1rem/1.4 'Noto Sans Arabic',system-ui,sans-serif;text-align:center;padding:24px;";
     veil.textContent = A.t("o_pdfDownloading") || "…";
@@ -350,7 +361,7 @@
     var cssText = styleMatch ? styleMatch[1] : "";
     var styleEl = document.createElement("style");
     styleEl.textContent = cssText
-      + " #naqaPdfHost .page{box-shadow:none!important;margin:0 auto 12px!important;border-radius:0!important;background:#fff!important;width:182mm!important;min-height:267mm!important;}";
+      + " #naqaPdfHost .page{box-shadow:none!important;margin:0!important;border-radius:0!important;background:#fff!important;width:190mm!important;min-height:0!important;height:auto!important;page-break-inside:auto!important;}";
     host.appendChild(styleEl);
     var wrap = document.createElement("div");
     wrap.innerHTML = pages;
@@ -365,7 +376,7 @@
 
     loadHtml2Pdf().then(function (html2pdf) {
       var opt = {
-        margin: [8, 8, 10, 8],
+        margin: [10, 10, 12, 10],
         filename: fileName,
         image: { type: "jpeg", quality: 0.95 },
         html2canvas: {
@@ -378,7 +389,7 @@
           scrollY: 0
         },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"], before: ".page" }
+        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".sum-row", ".foot"] }
       };
       return html2pdf().set(opt).from(wrap).outputPdf("blob");
     }).then(function (blob) {
@@ -387,6 +398,7 @@
       deliverPdfFile(blob);
     }).catch(function (err) {
       cleanupHost();
+      if (previewWin && !previewWin.closed) { try { previewWin.close(); } catch (eCl) {} }
       try {
         var w = window.open("", "_blank");
         if (w) {

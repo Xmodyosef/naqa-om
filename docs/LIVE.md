@@ -1,7 +1,7 @@
 # نقاء — ما هو فعّال الآن على الموقع (LOCKED)
 
-> آخر تثبيت وثائق كاش: **2026-11-29** · كاش واجهة المتجر: **`20261129j`** (store.min) · hero `20261129e`  
-> الرابط: https://xmodyosef.github.io/naqa-om/?v=20261129g  
+> آخر تثبيت وثائق كاش: **2026-11-29** · CSS **`20261129l`** · JS **`20261129j`** · hero **`20261129k`**  
+> الرابط: https://xmodyosef.github.io/naqa-om/?v=20261129l  
 > ملاحظة: مفاتيح الأصول **مستقلة** — لا تفترض أن كل ملف يشارك نفس `?v=`. المصدر الحي = `index.html` + `admin.html` + `js/admin/load-modules.js`.  
 > المستودع: https://github.com/Xmodyosef/naqa-om  
 
@@ -100,9 +100,9 @@ admin.html → Firebase Auth (إيميل/Google)
 ### متجر (`index.html`)
 | أصل | `?v=` الحي |
 |-----|-----------|
-| `css/store.min.css` | **`20261129j`** |
+| `css/store.min.css` | **`20261129l`** |
 | `js/store.min.js` | **`20261129j`** |
-| `js/hero-swipe.js` | **`20261129e`** (autoplay محسّن — طلب 2026-11-29) |
+| `js/hero-swipe.js` | **`20261129k`** (لفة كاملة بالبكسل) |
 | `js/firebase-config.js` (مؤجّل) | **`20261128p`** |
 | `js/cloud-overrides.js` (مؤجّل) | **`20261128p`** |
 | `js/store-cloud-boot.js` (مؤجّل) | **`20261128p`** |
@@ -113,8 +113,8 @@ admin.html → Firebase Auth (إيميل/Google)
 ### اختصارات / مسح كاش
 | ملف | يوجّه إلى |
 |-----|-----------|
-| `store.html` | `index.html?v=20261129f` |
-| `clear-cache.html` | متجر `20261129f` · لوحة `?admin` → `20261127c25` |
+| `store.html` | `index.html?v=20261129l` |
+| `clear-cache.html` | متجر `20261129l` · لوحة `?admin` → `20261127c25` |
 | `panel.html` | `admin.html?v=20261127c25` |
 
 ### لوحة (`admin.html` + `load-modules.js`)
@@ -133,7 +133,7 @@ admin.html → Firebase Auth (إيميل/Google)
 - Critical CSS للبنر يبقى inline في `index.html` بحجم محدود.
 
 ### قواعد bump
-- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم bump **`20261128p` → مفتاح جديد** على `store.min.js` + `store.min.css` (+ hero/cloud إن لزم) في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم. hero الحالي: `20261129f`.
+- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم ارفع مفتاح الملف الذي تغيّر في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم. الحي الآن: CSS `20261129l` · JS `20261129j` · hero `20261129k`.
 - لوحة منتجات فقط: bump `products.admin.min.js?v=` في `load-modules.js` دون لمس باقي الموديولات.
 - بعد أي نشر: hard refresh أو `clear-cache.html`.
 
@@ -156,7 +156,7 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ## 8) إصلاحات 2026-11-27 (فحص مصدر)
 
-1. **إخفاء المنتجات:** بعد تحميل overrides من السحابة لا يُصفَّر `hidden` — `js/cloud-overrides.js` (حي: `?v=20261129g`)
+1. **إخفاء المنتجات:** بعد تحميل overrides من السحابة لا يُصفَّر `hidden` — `js/cloud-overrides.js` (حي: `?v=20261128p`)
 2. **قراءة طلبات اللوحة:** `firestore.rules` — `orders_private` read منفصل عن write (بدون `request.resource` على get)
 3. حُذفت `tmp/*.webp` من `main`
 
@@ -165,7 +165,7 @@ admin.html → Firebase Auth (إيميل/Google)
 ## 9) حالة التجربة الحية (صاحبة المتجر + إصلاحات المصدر)
 
 > **ليس تخميناً.** أغلب بنود المتجر واللوحة فُحصت أثناء الاستخدام الفعلي، ثم ثُبّتت بقواعد (LIVE / AGENTS / DESIGN-LOCK) وإصلاحات كود عند الحاجة.  
-> آخر تحديث كاش/وثائق: **2026-11-29** (المتجر الحي `20261128p`).
+> آخر تحديث كاش/وثائق: **2026-11-29** (CSS `20261129l` · JS `20261129j` · hero `20261129k`).
 
 ### شغال — مجرَّب حياً (لا يُعاد كـ «غير متحقق» بدون سبب)
 | بند | حالة |
@@ -300,4 +300,12 @@ admin.html → Firebase Auth (إيميل/Google)
 - كل شريحة تتحرك بعرض البنر كامل بالبكسل، مو بنسبة قد تقفز الشريط كله.
 - من الأخير يرجع للأول بلفة واحدة للأمام، والسحب للخلف يكمّل دورة.
 - صور البنرات الخمس تُحمَّل مباشرة حتى لا تبقى الأربع الأخيرة فاضية.
+
+
+
+## 10h) تنظيف بنر + جدول كاش (2026-11-29)
+
+- طبقات البنر القديمة في `css/store/base.css` (سكرول سناب، غلاف كامل، شبكة ٣ صور) انمسحت. بقيت طبقة واحدة مطابقة للشكل الحالي.
+- جدول الكاش في هذا الملف يطابق الملفات: CSS `20261129l` · JS `20261129j` · hero `20261129k` · مسح الكاش و`store.html` → `20261129l`.
+- مفاتيح اللوحة والكتالوج والمنتجات ما تغيّرت.
 

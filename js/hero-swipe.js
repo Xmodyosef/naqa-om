@@ -191,6 +191,10 @@ function __naqaBindHeroEnhanced(force) {
     } catch (e) {}
     return -idx() * viewW();
   }
+  /* percent of one slide — used while the finger is down */
+  function readPct() {
+    return (readPx() / viewW()) * 100;
+  }
 
   function setIdx(i, animate) {
     var count = n();
@@ -275,7 +279,7 @@ function __naqaBindHeroEnhanced(force) {
       if (dx < 0 || (flick && velocity < 0)) next = currentI + 1;
       else next = currentI - 1;
     } else {
-      next = Math.round(-readPx() / viewW());
+      next = Math.round(-readPct() / 100);
     }
     if (next < 0) next = 0;
     if (next > count - 1) next = count - 1;

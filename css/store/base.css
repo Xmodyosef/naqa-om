@@ -1978,3 +1978,20 @@ html[lang="en"] .hero-slide-copy{
   grid-column: 1 !important; align-items:flex-start !important;
   direction:ltr !important; text-align:left !important;
 }
+
+.camp-actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.camp-actions .btn-add,.camp-actions .card-add-cta,.camp-actions .inline-qty{
+  width:100%;min-height:40px;border-radius:12px;border:0;
+  background:var(--rose-deep);color:#fff;font-weight:800;font-size:.78rem;
+}
+.camp-actions .inline-qty{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.camp-actions .inline-qty button,.camp-actions .inline-qty b{color:#fff;background:transparent;border:0;font-weight:800}
+.camp-actions .inline-qty b{text-align:center;font-size:1rem}
+.camp-qv{
+  width:100%;min-height:36px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--rose-deep);font:inherit;font-weight:800;font-size:.74rem;
+}
+.card-actions-v2 .inline-qty{
+  background:var(--rose-deep);border-color:var(--rose-deep);
+}
+.card-actions-v2 .inline-qty button,.card-actions-v2 .inline-qty b{color:#fff;background:transparent}

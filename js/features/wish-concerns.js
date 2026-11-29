@@ -52,15 +52,45 @@ function concernLabel(id) {
   return lang === "en" ? c.en : c.ar;
 }
 
+function concernCount(id) {
+  var n = 0;
+  var list = (typeof products !== "undefined" && products) ? products : [];
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    if (!p || p.hidden) continue;
+    if (p.concerns && p.concerns.indexOf(id) >= 0) n++;
+  }
+  return n;
+}
 function renderConcernBar() {
   var el = $("#concernBar"); if (!el) return;
-  var html = '<button type="button" class="cchip' + (currentConcern === "" ? " on" : "") + '" data-concern="">' + (lang === "en" ? "All needs" : "كل الاحتياجات") + "</button>";
+  var en = lang === "en";
+  var html = "";
+  var shown = 0;
   CONCERNS.forEach(function (c) {
-    /* skin types first, skip hair on face concerns? keep all */
-    html += '<button type="button" class="cchip' + (currentConcern === c.id ? " on" : "") + '" data-concern="' + c.id + '">' + (lang === "en" ? c.en : c.ar) + "</button>";
+    var n = concernCount(c.id);
+    if (!n) return;
+    shown++;
+    html += '<button type="button" class="cchip' + (currentConcern === c.id ? " on" : "") + '" data-concern="' + c.id + '">' + (en ? c.en : c.ar) + " · " + n + "</button>";
   });
-  html += '<button type="button" class="cchip quiz-chip" id="openQuizBtn">' + (lang === "en" ? "Skin quiz ✨" : "اختبار البشرة ✨") + "</button>";
+  html += '<button type="button" class="cchip quiz-chip" id="openQuizBtn">' + (en ? "Skin quiz" : "اختبار البشرة") + "</button>";
   el.innerHTML = html;
+  var btn = document.getElementById("skinToggle");
+  if (btn) {
+    btn.textContent = en ? ("Skin type · " + shown) : ("نوع البشرة · " + shown);
+    if (currentConcern) {
+      el.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+    }
+    if (!btn.__naqaSkin) {
+      btn.__naqaSkin = 1;
+      btn.addEventListener("click", function () {
+        var open = el.hidden;
+        el.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+  }
 }
 
 function renderBrandsGrid() {

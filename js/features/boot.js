@@ -76,7 +76,12 @@ document.addEventListener("click", function (e) {
   var chip = e.target.closest("#concernBar [data-concern]");
   if (chip) {
     currentConcern = chip.getAttribute("data-concern") || "";
+    currentCatalog = "";
+    currentCat = "all";
+    currentBrand = "";
     render();
+    var prod = document.getElementById("products");
+    if (prod && currentConcern) prod.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
   var go = e.target.closest("[data-concern-go]");

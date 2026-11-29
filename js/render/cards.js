@@ -73,6 +73,19 @@ function refreshCardCartControls(){
         else { chip.classList.remove("show"); chip.textContent = ""; }
       }
       var actions = card.querySelector(".card-actions");
+      if(actions){
+        var old = actions.querySelector(".inline-qty, button.btn-add, button.card-add-cta");
+        if(old){
+          var wrap = document.createElement("div");
+          wrap.innerHTML = productCartControls(id, {});
+          if(wrap.firstChild) old.replaceWith(wrap.firstChild);
+        }
+      }
+    });
+    document.querySelectorAll(".camp-product[data-id]").forEach(function(card){
+      var id = Number(card.dataset.id);
+      if(!id) return;
+      var actions = card.querySelector(".camp-actions");
       if(!actions) return;
       var old = actions.querySelector(".inline-qty, button.btn-add, button.card-add-cta");
       if(!old) return;

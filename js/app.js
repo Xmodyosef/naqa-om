@@ -263,6 +263,7 @@ document.querySelectorAll("[data-cat-jump]").forEach(el=>{
 });
 $("#checkoutBtn").onclick=()=>{
   if(!cart.length){ alert(T("alertEmpty")); return; }
+  try{ closeCart(); }catch(e){}
   openCheckout();
 };
 $("#checkoutCancel").onclick=closeCheckout;

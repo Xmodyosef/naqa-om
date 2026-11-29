@@ -179,7 +179,6 @@ async function openSheet(id, mode, reset){
       ${typeof reviewHTML==="function"?reviewHTML(p):""}
     </div>
     ${priceHTML(p)}
-    ${actions}
     <span class="skin-pill">${T("skinT")}: ${esc(pskin(p))}</span>
     ${typeof shadeHTML==="function"?shadeHTML(p):""}
     ${typeof ingHTML==="function"?ingHTML(p):""}
@@ -200,6 +199,10 @@ async function openSheet(id, mode, reset){
       ${typeof naqaSameBrandHTML==="function"?naqaSameBrandHTML(p):""}
     `}
 `;
+  var sheetEl = document.getElementById("sheet");
+  var stale = document.getElementById("sheetActions");
+  if (stale) stale.remove();
+  if (sheetEl) sheetEl.insertAdjacentHTML("beforeend", actions);
   $("#sheet").classList.add("show");
   try{ document.documentElement.classList.remove("sku-boot"); }catch(err){}
   const sh=$("#sheet"); if(sh){ sh.setAttribute("aria-modal","true"); sh.setAttribute("aria-labelledby","sheetTitle"); }

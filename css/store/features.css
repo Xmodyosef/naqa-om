@@ -195,4 +195,10 @@ body.naqa-page .hero-strong,
 body.naqa-page #socialProof,
 body.naqa-page #offersBar,
 body.naqa-page #trustRow,
-body.naqa-page #bundles{display:none!important}
+body.naqa-page #bundles,
+body.naqa-page #heroSlot,
+body.naqa-page #shelves,
+body.naqa-page #brandsGrid{display:none!important}
+body.naqa-page #products,
+body.naqa-page #grid{display:block!important}
+body.naqa-page .section-head{display:flex!important;align-items:center;gap:8px;margin:8px 0 12px}

@@ -25,8 +25,14 @@ function productCartControls(id, opts){
       +'<button type="button" data-inc="'+id+'" aria-label="'+(en?"Increase":"زيادة")+'"'+((q>=20 || (p && p.stock!=null && q>=Number(p.stock)))?' disabled':'')+'>+</button>'
       +'</div>';
   }
-  var label = en ? "Add to cart" : "أضف للسلة";
-  if(typeof T==="function" && T("addCart")) label = T("addCart");
+  var label;
+  if(opts.short){
+    label = en ? "Add" : "أضف";
+    if(typeof T==="function" && T("add")) label = T("add");
+  } else {
+    label = en ? "Add to cart" : "أضف للسلة";
+    if(typeof T==="function" && T("addCart")) label = T("addCart");
+  }
   if(sheet){
     return '<button class="btn-add card-add sheet-add-cta" data-add="'+id+'" type="button">'+label+'</button>';
   }

@@ -141,6 +141,10 @@ var NAQA_SECTION_PAGE = {
   "شعر": "hair"
 };
 window.NAQA_SECTION_PAGE = NAQA_SECTION_PAGE;
+window.openSectionPage = openSectionPage;
+window.openCatalog = openCatalog;
+window.backToCatalogs = backToCatalogs;
+window.naqaOpenPageTop = naqaOpenPageTop;
 
 function naqaOpenPageTop(){
   try { window.scrollTo(0, 0); } catch (e) {}
@@ -166,6 +170,10 @@ function openCatalog(id, opts){
   if(typeof render === "function") render();
   /* A catalog is its own page: start at the top. Never jump down the homepage. */
   naqaOpenPageTop();
+  try{
+    var prod = document.getElementById("products") || document.getElementById("grid");
+    if(prod){ prod.setAttribute("data-naqa-scroll-products","1"); }
+  }catch(e){}
 }
 
 function openSectionPage(cat){
@@ -173,8 +181,24 @@ function openSectionPage(cat){
     if(typeof backToCatalogs === "function") backToCatalogs();
     return;
   }
-  var id = NAQA_SECTION_PAGE[cat];
+  var id = (typeof NAQA_SECTION_PAGE !== "undefined" && NAQA_SECTION_PAGE) ? NAQA_SECTION_PAGE[cat] : null;
   if(id){ openCatalog(id, { section: cat }); return; }
+  /* fallback: filter by product category so a chip never does nothing */
+  currentCatalog = "";
+  currentBrand = "";
+  currentConcern = "";
+  if(typeof wishView !== "undefined") wishView = false;
+  query = "";
+  currentCat = cat;
+  window.__naqaSectionChip = cat;
+  var s = document.getElementById("search"); if(s) s.value = "";
+  document.querySelectorAll("#cats [data-cat]").forEach(function(x){
+    x.classList.toggle("on", x.dataset.cat === cat);
+  });
+  try{ history.pushState({ naqa: "section", cat: cat }, "", "#c/"+encodeURIComponent(cat)); }catch(e){}
+  if(typeof closeSheet === "function") closeSheet(true);
+  if(typeof render === "function") render();
+  naqaOpenPageTop();
 }
 
 function backToCatalogs(){
@@ -238,9 +262,12 @@ function campaignProductHTML(p){
     old = (typeof money === "function") ? money(p.was) : (p.was + "");
   }
   var en = (typeof lang !== "undefined" && lang === "en");
-  var cartBtn = (typeof productCartControls === "function")
-    ? productCartControls(p.id, {})
-    : '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">'+(en?"Add":"أضف")+'</button>';
+  var cartBtn;
+  if (typeof productCartControls === "function") {
+    cartBtn = productCartControls(p.id, { short: true });
+  } else {
+    cartBtn = '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">'+(en?"Add":"أضف")+'</button>';
+  }
   return '<article class="camp-product" data-id="'+p.id+'">'
     + '<button type="button" class="camp-product-media" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
     + (src

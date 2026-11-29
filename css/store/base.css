@@ -323,8 +323,7 @@ html[data-theme="night"] #footBlurb{color:var(--muted)}
 .quiz-em{display:grid;place-items:center;height:90px;font-size:1.6rem}
 
 /* hide search + cats while scrolling — collapse height so no empty square */
-body.chrome-hide .search-row,
-body.chrome-hide .nav-cats{
+body.chrome-hide .search-row{
   max-height:0 !important;
   opacity:0;
   padding-top:0 !important;
@@ -334,6 +333,13 @@ body.chrome-hide .nav-cats{
   visibility:hidden;
   overflow:hidden;
   border:0;
+}
+/* الأقسام تبقى ظاهرة وقابلة للضغط أثناء التمرير — اختفاؤها كان يمنع النقر */
+body.chrome-hide .nav-cats{
+  opacity:1;
+  pointer-events:auto;
+  visibility:visible;
+  max-height:none;
 }
 .search-row{
   max-height:140px;
@@ -1764,3 +1770,42 @@ html[lang="en"] .hero-slide-copy{align-items:flex-start!important;direction:ltr!
   background:var(--rose-deep);border-color:var(--rose-deep);
 }
 .card-actions-v2 .inline-qty button,.card-actions-v2 .inline-qty b{color:#fff;background:transparent}
+
+
+/* naqa-add-nowrap-fix: full Arabic CTA readable on cards + rails */
+.card-actions-v2 .card-add-cta,
+.card-actions-v2 .btn-add,
+.camp-actions .card-add-cta,
+.camp-actions .btn-add,
+.home-rails .card-add-cta,
+.home-rails .btn-add{
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  font-size: .82rem !important;
+  padding: 10px 8px !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  hyphens: none;
+}
+.home-rails .camp-product .card-add-cta,
+.home-rails .camp-product .btn-add,
+.camp-product .card-add-cta,
+.camp-product .btn-add{
+  font-size: .72rem !important;
+  min-height: 40px !important;
+  padding: 8px 6px !important;
+}
+.nav-cats button{
+  font-weight: 800;
+  letter-spacing: 0;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--fg);
+  box-shadow: 0 1px 0 rgba(50,30,25,.04);
+}
+.nav-cats button.on{
+  background: var(--rose-deep);
+  color: #fff;
+  border-color: var(--rose-deep);
+  box-shadow: 0 6px 14px rgba(141,48,72,.25);
+}

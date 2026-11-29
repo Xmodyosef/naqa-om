@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "20261129r";
+  var HERE = "20261129s";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261129r" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261129r" />
+<link rel="preload" href="css/store.min.css?v=20261129s" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261129s" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -264,7 +264,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </style>
 <script>try{if(/[?&]sku=/.test(location.search))document.documentElement.classList.add("sku-boot")}catch(e){}</script>
 
-<a class="skip-link" href="#main">تخطي إلى المنتجات / Skip to products</a>
+<a class="skip-link" href="#main">تخطّي إلى المنتجات</a>
 <div id="a11yLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <div class="ship-bar" id="shipBarWrap" aria-label="معلومات التوصيل">
@@ -298,7 +298,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   </div>
   <div class="wrap search-row">
     <form class="search" id="searchForm" role="search" action="#" method="get">
-      <label class="sr-only" for="search">بحث / Search</label>
+      <label class="sr-only" for="search">بحث</label>
       <span class="search-ico" aria-hidden="true">⌕</span>
       <input id="search" name="q" type="search" placeholder="ابحثي عن ماركة أو منتج…" enterkeyhint="search" autocomplete="off" aria-label="بحث عن منتج" />
       <button type="button" class="search-clear" id="searchClear" hidden aria-label="مسح البحث">×</button>
@@ -460,7 +460,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     <span class="dock-lab" data-ar="الماركات" data-en="Brands">الماركات</span>
   </button>
   <button type="button" class="dock-item" data-dock="cart" id="dockCart">
-    <span class="dock-ico" aria-hidden="true">Bag</span>
+    <span class="dock-ico" aria-hidden="true">🛒</span>
     <span class="dock-lab" data-ar="السلة" data-en="Cart">السلة</span>
     <span class="dock-badge" id="dockCartBadge" hidden>0</span>
   </button>
@@ -541,8 +541,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261129r"></script>
-<script defer src="js/hero-swipe.js?v=20261129r"></script>
+<script defer src="js/store.min.js?v=20261129s"></script>
+<script defer src="js/hero-swipe.js?v=20261129s"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {

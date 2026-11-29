@@ -1,6 +1,6 @@
 # نقاء — ما هو فعّال الآن على الموقع (LOCKED)
 
-> آخر تثبيت وثائق كاش: **2026-11-29** · كاش واجهة المتجر: **`20261129h`** (store.min) · hero `20261129e`  
+> آخر تثبيت وثائق كاش: **2026-11-29** · كاش واجهة المتجر: **`20261129i`** (store.min) · hero `20261129e`  
 > الرابط: https://xmodyosef.github.io/naqa-om/?v=20261129g  
 > ملاحظة: مفاتيح الأصول **مستقلة** — لا تفترض أن كل ملف يشارك نفس `?v=`. المصدر الحي = `index.html` + `admin.html` + `js/admin/load-modules.js`.  
 > المستودع: https://github.com/Xmodyosef/naqa-om  
@@ -100,8 +100,8 @@ admin.html → Firebase Auth (إيميل/Google)
 ### متجر (`index.html`)
 | أصل | `?v=` الحي |
 |-----|-----------|
-| `css/store.min.css` | **`20261129h`** |
-| `js/store.min.js` | **`20261129h`** |
+| `css/store.min.css` | **`20261129i`** |
+| `js/store.min.js` | **`20261129i`** |
 | `js/hero-swipe.js` | **`20261129e`** (autoplay محسّن — طلب 2026-11-29) |
 | `js/firebase-config.js` (مؤجّل) | **`20261128p`** |
 | `js/cloud-overrides.js` (مؤجّل) | **`20261128p`** |
@@ -250,7 +250,7 @@ admin.html → Firebase Auth (إيميل/Google)
 - حُذف `data/products.bundle.min.js` (يتيم — الحي: `products.min.js` + `products.admin.min.js`).
 - **أُبقي** `naqaStartCampRails` stub (قفل عدم auto-crawl).
 - **لم** نُمسّ طبقات CSS hero القديمة في `base.css` (خطر بصري — مراجعة لاحقاً إن لزم).
-- كاش بعد التطهير: `store.min.js/css` = **`20261129h`**.
+- كاش بعد التطهير: `store.min.js/css` = **`20261129i`**.
 
 ## 10) صفحات الباركود SEO (ترتيب المستودع)
 
@@ -276,4 +276,12 @@ admin.html → Firebase Auth (إيميل/Google)
 - «تسوّقي العروض» يقفز إلى `#shelves` الموجود في HTML.
 - لم نعد نسجّل service worker بعد مسح الكاش (`naqa_sw_retire_v5`).
 - مخزون ٣ يبقى سياسة مؤقتة — ما تغيّر.
+
+
+
+## 10e) أزرار فاتت الفحص (2026-11-29)
+
+- أنواع البشرة كانت تُمسح في الرئيسية ويبقى اختبار البشرة فقط، وبعيدة تحت الصفحة. رجعت تحت البحث.
+- شريط الأقسام تحت البحث كان `overflow:hidden` فمنع التمرير الأفقي. صار يتمرر.
+- درج السلة فوق الشريط السفلي حتى في العربية، وزر السلة السفلي يفتح الدرج حتى لو فاضية.
 

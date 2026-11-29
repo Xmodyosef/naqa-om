@@ -54,11 +54,6 @@ function concernLabel(id) {
 
 function renderConcernBar() {
   var el = $("#concernBar"); if (!el) return;
-  /* keep bar on product browse; light hide only when pure home catalogs */
-  if (typeof isHomeCatalogView === "function" && isHomeCatalogView()) {
-    el.innerHTML = '<button type="button" class="cchip quiz-chip" id="openQuizBtn">' + (lang === "en" ? "Skin quiz ✨" : "اختبار البشرة ✨") + "</button>";
-    return;
-  }
   var html = '<button type="button" class="cchip' + (currentConcern === "" ? " on" : "") + '" data-concern="">' + (lang === "en" ? "All needs" : "كل الاحتياجات") + "</button>";
   CONCERNS.forEach(function (c) {
     /* skin types first, skip hair on face concerns? keep all */

@@ -99,7 +99,7 @@ $("#wishBtn").onclick=()=>{
 $("#cartBtn").onclick=openCart;
 $("#closeCart").onclick=closeCart;
 $("#overlay").onclick=closeCart;
-$("#barGo").onclick=()=>{ if(cart.length) openCart(); else { if(typeof toast==="function") toast(lang==="en"?"Your cart is empty":"السلة فاضية"); var prod=$("#products"); if(prod) prod.scrollIntoView({behavior:"smooth"}); } };
+$("#barGo").onclick=()=>{ openCart(); };
 function runSearch(fromSubmit){
   const el=$("#search");
   query = el ? el.value.trim() : "";

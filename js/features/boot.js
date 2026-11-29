@@ -79,6 +79,10 @@ document.addEventListener("click", function (e) {
     currentCatalog = "";
     currentCat = "all";
     currentBrand = "";
+    var bar = document.getElementById("concernBar");
+    if (bar) bar.hidden = true;
+    var skinBtn = document.getElementById("skinToggle");
+    if (skinBtn) skinBtn.setAttribute("aria-expanded", "false");
     render();
     var prod = document.getElementById("products");
     if (prod && currentConcern) prod.scrollIntoView({ behavior: "smooth", block: "start" });

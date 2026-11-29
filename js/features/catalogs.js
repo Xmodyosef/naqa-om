@@ -331,18 +331,18 @@ function heroSwipeHTML() {
       var p = byId[String(productId)];
       if (p && !p.hidden && typeof pimgs === "function") {
         var images = pimgs(p) || [];
-        if (images[0] && candidates.length < 5) {
+        if (images[0] && candidates.length < 3) {
           var pic = naqaHeroImage(productId, images[0]);
           candidates.push({ product: p, image: pic.image, fallback: pic.fallback });
         }
       }
     });
 
-    if (candidates.length < 5) {
+    if (candidates.length < 3) {
       var fallback = [];
       try { fallback = catalogList(id, 12) || []; } catch (e) { fallback = []; }
       fallback.forEach(function (p) {
-        if (candidates.length >= 5 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
+        if (candidates.length >= 3 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
         var images = typeof pimgs === "function" ? pimgs(p) || [] : [];
         if (images[0]) {
           var pic2 = naqaHeroImage(p.id, images[0]);
@@ -364,13 +364,13 @@ function heroSwipeHTML() {
     }).join("");
 
     slides.push(
-      '<button type="button" class="hero-slide" data-tone="' + esc(c.tone || "all") +
+      '<div class="hero-slide" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
         '" data-open-catalog="' + esc(c.id) + '" aria-label="' + esc(title) + '">' +
         '<span class="hero-slide-art" aria-hidden="true">' + art + '</span>' +
         '<span class="hero-slide-copy"><span class="hero-kicker">' + (en ? "Naqa" : "نقاء") + '</span><strong>' + esc(title) + '</strong>' +
         (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') +
         '<em>' + (en ? "Explore collection" : "اكتشفي المجموعة") + '</em></span>' +
-      '</button>'
+      '</div>'
     );
   });
 

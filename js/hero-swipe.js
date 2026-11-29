@@ -26,7 +26,7 @@ function heroSwipeHTML() {
       var p = byId[String(productId)];
       if (p && !p.hidden && typeof pimgs === "function") {
         var images = pimgs(p) || [];
-        if (images[0] && candidates.length < 5) {
+        if (images[0] && candidates.length < 3) {
           var pic = (typeof naqaHeroImage === "function")
             ? naqaHeroImage(productId, images[0])
             : { image: images[0], fallback: "" };
@@ -34,11 +34,11 @@ function heroSwipeHTML() {
         }
       }
     });
-    if (candidates.length < 5) {
+    if (candidates.length < 3) {
       var more = [];
       try { more = catalogList(id, 12) || []; } catch (e) { more = []; }
       more.forEach(function (p) {
-        if (candidates.length >= 5 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
+        if (candidates.length >= 3 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
         var images = typeof pimgs === "function" ? (pimgs(p) || []) : [];
         if (images[0]) {
           var pic2 = (typeof naqaHeroImage === "function")
@@ -62,13 +62,13 @@ function heroSwipeHTML() {
     }).join("");
 
     slides.push(
-      '<button type="button" class="hero-slide" data-tone="' + esc(c.tone || "all") +
+      '<div class="hero-slide" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
         '" data-open-catalog="' + esc(c.id) + '" aria-label="' + esc(title) + '">' +
         '<span class="hero-slide-art" aria-hidden="true">' + art + '</span>' +
         '<span class="hero-slide-copy"><span class="hero-kicker">' + (en ? "Naqa" : "نقاء") + '</span><strong>' + esc(title) + '</strong>' +
         (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') +
         '<em>' + (en ? "Explore collection" : "اكتشفي المجموعة") + '</em></span>' +
-      '</button>'
+      '</div>'
     );
   });
 
@@ -93,9 +93,7 @@ function __naqaBindHeroEnhanced(force) {
   track.style.overflow = "visible";
   track.style.scrollSnapType = "none";
   track.style.direction = "ltr";
-  track.style.backfaceVisibility = "hidden";
-  track.style.webkitBackfaceVisibility = "hidden";
-
+  
   /* Real slides only, then a copy of the last in front and the first at the end
      so the strip can turn a full slide either way without jumping backwards. */
   if (track.dataset.looped !== "1") {
@@ -122,11 +120,27 @@ function __naqaBindHeroEnhanced(force) {
   });
 
   function viewW() {
-    var w = root.getBoundingClientRect().width || root.clientWidth || 0;
-    return Math.max(1, Math.round(w));
+    var slot = document.getElementById("heroSlot");
+    var w = (slot && slot.clientWidth) || root.clientWidth || root.getBoundingClientRect().width || 0;
+    var vw = document.documentElement.clientWidth || window.innerWidth || 0;
+    if (vw > 40 && w > vw) w = vw;
+    return Math.round(w);
   }
   function layout() {
     var w = viewW();
+    /* A zero-width measure used to freeze every slide at 1px, so the
+       coloured shell showed and the product photos never appeared. */
+    if (w < 40) {
+      slides.forEach(function (s) {
+        if (parseFloat(s.style.width) > 0 && parseFloat(s.style.width) < 40) {
+          s.style.width = "";
+          s.style.minWidth = "";
+          s.style.maxWidth = "";
+          s.style.flex = "";
+        }
+      });
+      return false;
+    }
     slides = Array.prototype.slice.call(track.querySelectorAll(".hero-slide"));
     slides.forEach(function (s) {
       s.style.boxSizing = "border-box";
@@ -138,6 +152,7 @@ function __naqaBindHeroEnhanced(force) {
     });
     track.style.width = (slides.length * w) + "px";
     track.style.maxWidth = "none";
+    return true;
   }
   function n() { return slides.length || 1; }
   function realCount() { return track.dataset.looped === "1" ? Math.max(1, n() - 2) : n(); }
@@ -155,7 +170,7 @@ function __naqaBindHeroEnhanced(force) {
   layout();
 
   if (root.__naqaHeroUiBound) {
-    applyPx(-idx() * viewW(), false);
+    if (viewW() >= 40) applyPx(-idx() * viewW(), false);
     if (root.__naqaHeroAuto && root.__naqaHeroAuto.kick) root.__naqaHeroAuto.kick();
     return;
   }
@@ -203,7 +218,9 @@ function __naqaBindHeroEnhanced(force) {
     if (i > count - 1) i = count - 1;
     root.dataset.naqaIdx = String(i);
     markCurrent();
-    applyPx(-i * viewW(), !!animate);
+    var w = viewW();
+    if (w < 40) return;
+    applyPx(-i * w, !!animate);
   }
 
   function settleLoop() {
@@ -230,6 +247,26 @@ function __naqaBindHeroEnhanced(force) {
   }
 
   setIdx(track.dataset.looped === "1" ? 1 : 0, false);
+
+  var layoutTries = 0;
+  function layoutWhenReady() {
+    if (layout()) {
+      setIdx(idx(), false);
+      return;
+    }
+    if (layoutTries++ > 30) return;
+    requestAnimationFrame(layoutWhenReady);
+  }
+  if (viewW() < 40) requestAnimationFrame(layoutWhenReady);
+
+
+  if (window.ResizeObserver && !root.__naqaHeroRO) {
+    root.__naqaHeroRO = new ResizeObserver(function () {
+      if (!layout()) return;
+      setIdx(idx(), false);
+    });
+    root.__naqaHeroRO.observe(root);
+  }
 
   track.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -293,6 +330,16 @@ function __naqaBindHeroEnhanced(force) {
   track.addEventListener("pointercancel", endDrag, { passive: true });
 
   track.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      var slide = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("hero-slide")
+        ? document.activeElement
+        : slides[idx()];
+      if (slide && slide.getAttribute("data-open-catalog")) {
+        e.preventDefault();
+        slide.click();
+      }
+      return;
+    }
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
       if (root.__naqaHeroAuto && root.__naqaHeroAuto.clear) root.__naqaHeroAuto.clear();

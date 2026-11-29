@@ -71,23 +71,27 @@ function renderConcernBar() {
     var n = concernCount(c.id);
     if (!n) return;
     shown++;
-    html += '<button type="button" class="cchip' + (currentConcern === c.id ? " on" : "") + '" data-concern="' + c.id + '">' + (en ? c.en : c.ar) + " · " + n + "</button>";
+    html += '<button type="button" class="cchip' + (currentConcern === c.id ? " on" : "") + '" data-concern="' + c.id + '">' + (en ? c.en : c.ar) + "</button>";
   });
   html += '<button type="button" class="cchip quiz-chip" id="openQuizBtn">' + (en ? "Skin quiz" : "اختبار البشرة") + "</button>";
   el.innerHTML = html;
   var btn = document.getElementById("skinToggle");
   if (btn) {
-    btn.textContent = en ? ("Skin type · " + shown) : ("نوع البشرة · " + shown);
-    if (currentConcern) {
-      el.hidden = false;
-      btn.setAttribute("aria-expanded", "true");
-    }
+    var picked = currentConcern ? concernLabel(currentConcern) : "";
+    btn.textContent = picked || (en ? "Skin type" : "نوع البشرة");
+    btn.setAttribute("aria-label", btn.textContent);
     if (!btn.__naqaSkin) {
       btn.__naqaSkin = 1;
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
         var open = el.hidden;
         el.hidden = !open;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.addEventListener("click", function (ev) {
+        if (ev.target.closest && ev.target.closest("#skinEntry")) return;
+        el.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
       });
     }
   }

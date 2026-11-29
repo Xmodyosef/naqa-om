@@ -54,7 +54,7 @@ function heroSwipeHTML() {
     var subtitle = en ? (c.subEn || "") : (c.subAr || "");
     var art = candidates.map(function (item, index) {
       var name = typeof pname === "function" ? pname(item.product) : (item.product.nameAr || item.product.nameEn || title);
-      var loading = slides.length === 0 ? "eager" : "lazy";
+      var loading = "eager";
       var priority = slides.length === 0 && index === 0 ? ' fetchpriority="high"' : "";
       var fb = item.fallback ? (' onerror="this.onerror=null;this.src=\'' + esc(item.fallback) + '\'"') : '';
       return '<img src="' + esc(item.image) + '" alt="' + esc(name) + '" loading="' + loading +
@@ -88,127 +88,144 @@ function __naqaBindHeroEnhanced(force) {
 
   root.hidden = false;
   root.removeAttribute("aria-hidden");
+  root.style.overflow = "hidden";
+  track.style.display = "flex";
+  track.style.overflow = "visible";
+  track.style.scrollSnapType = "none";
+  track.style.direction = "ltr";
+  track.style.backfaceVisibility = "hidden";
+  track.style.webkitBackfaceVisibility = "hidden";
+
+  /* Real slides only, then a copy of the last in front and the first at the end
+     so the strip can turn a full slide either way without jumping backwards. */
+  if (track.dataset.looped !== "1") {
+    var real = Array.prototype.slice.call(track.querySelectorAll(".hero-slide"));
+    if (real.length > 1) {
+      var head = real[real.length - 1].cloneNode(true);
+      var tail = real[0].cloneNode(true);
+      head.setAttribute("data-clone", "1");
+      tail.setAttribute("data-clone", "1");
+      head.setAttribute("aria-hidden", "true");
+      tail.setAttribute("aria-hidden", "true");
+      track.insertBefore(head, real[0]);
+      track.appendChild(tail);
+      track.dataset.looped = "1";
+      root.dataset.naqaIdx = "1";
+    }
+  }
 
   var slides = Array.prototype.slice.call(track.querySelectorAll(".hero-slide"));
   if (!slides.length) return;
-
-  track.style.display = "flex";
-  track.style.width = "100%";
-  track.style.overflow = "hidden";
-  track.style.scrollSnapType = "none";
-  track.style.backfaceVisibility = "hidden";
-  track.style.webkitBackfaceVisibility = "hidden";
   slides.forEach(function (s) {
-    s.style.flex = "0 0 100%";
-    s.style.width = "100%";
-    s.style.minWidth = "100%";
-    s.style.flexShrink = "0";
-    s.style.backfaceVisibility = "hidden";
+    var imgs = s.querySelectorAll("img");
+    for (var i = 0; i < imgs.length; i++) imgs[i].loading = "eager";
   });
-  track.classList.add("is-auto");
 
-  if (!force && root.__naqaHeroUiBound) {
+  function viewW() {
+    var w = root.getBoundingClientRect().width || root.clientWidth || 0;
+    return Math.max(1, Math.round(w));
+  }
+  function layout() {
+    var w = viewW();
+    slides = Array.prototype.slice.call(track.querySelectorAll(".hero-slide"));
+    slides.forEach(function (s) {
+      s.style.boxSizing = "border-box";
+      s.style.flex = "0 0 " + w + "px";
+      s.style.width = w + "px";
+      s.style.minWidth = w + "px";
+      s.style.maxWidth = w + "px";
+      s.style.flexShrink = "0";
+    });
+    track.style.width = (slides.length * w) + "px";
+    track.style.maxWidth = "none";
+  }
+  function n() { return slides.length || 1; }
+  function realCount() { return track.dataset.looped === "1" ? Math.max(1, n() - 2) : n(); }
+  function idx() { return Number(root.dataset.naqaIdx || 0) || 0; }
+
+  function markCurrent() {
+    var i = idx();
+    slides.forEach(function (s, j) {
+      var on = j === i && !s.getAttribute("data-clone");
+      if (on) s.setAttribute("aria-current", "true");
+      else s.removeAttribute("aria-current");
+    });
+  }
+
+  layout();
+
+  if (root.__naqaHeroUiBound) {
+    applyPx(-idx() * viewW(), false);
     if (root.__naqaHeroAuto && root.__naqaHeroAuto.kick) root.__naqaHeroAuto.kick();
     return;
   }
   root.__naqaHeroUiBound = true;
 
-  /* --- motion tuning (owner feedback: too fast / laggy / no feel) --- */
-  var EASE_MS = 1100; /* slower glide so motion is visible */
-  var EASE_CSS = "transform 1.1s cubic-bezier(0.4, 0.0, 0.2, 1)";
+  var EASE_MS = 900;
+  var EASE_CSS = "transform .9s cubic-bezier(0.22, 0.61, 0.36, 1)";
   var DWELL_MS = 2500;
-  var SWIPE_PX = 48; /* intentional swipe distance */
-  var FLICK_V = 0.45; /* px/ms */
+  var SWIPE_PX = 36;
+  var FLICK_V = 0.35;
 
   var startX = 0, dx = 0, dragging = false, pointerId = null, suppress = 0;
-  var animating = false;
-  var dragBasePct = 0; /* track % when finger went down */
-  var lastX = 0, lastT = 0, velocity = 0; /* px/ms */
+  var animating = false, dragBase = 0, lastX = 0, lastT = 0, velocity = 0;
 
-  function n() {
-    slides = Array.prototype.slice.call(track.querySelectorAll(".hero-slide"));
-    return slides.length || 1;
-  }
-  function idx() { return Number(root.dataset.naqaIdx || 0) || 0; }
-  function width() { return root.clientWidth || track.clientWidth || 1; }
-
-  function clearWillChange() {
-    try { track.style.willChange = "auto"; } catch (e) {}
-  }
-
-  function stopAutoHard() {
-    if (root.__naqaHeroAuto && root.__naqaHeroAuto.clear) root.__naqaHeroAuto.clear();
-  }
-
-  /** Read live transform as % of width (freeze mid-animation). */
-  function readPct() {
-    var w = width();
-    try {
-      var tr = window.getComputedStyle(track).transform;
-      if (tr && tr !== "none") {
-        var m = new DOMMatrixReadOnly(tr);
-        return (m.m41 / w) * 100;
-      }
-    } catch (e) {}
-    return -idx() * 100;
-  }
-
-  function applyPct(pct, withEase) {
+  function applyPx(px, withEase) {
     if (withEase) {
       animating = true;
-      track.style.willChange = "transform";
       track.style.transition = EASE_CSS;
     } else {
       track.style.transition = "none";
       animating = false;
     }
-    track.style.transform = "translate3d(" + pct + "%,0,0)";
+    track.style.transform = "translate3d(" + Math.round(px) + "px,0,0)";
   }
 
-  function markCurrent(i) {
-    slides.forEach(function (s, j) {
-      if (j === i) s.setAttribute("aria-current", "true");
-      else s.removeAttribute("aria-current");
-    });
+  function readPx() {
+    try {
+      var tr = window.getComputedStyle(track).transform;
+      if (tr && tr !== "none") {
+        var m = new DOMMatrixReadOnly(tr);
+        return m.m41;
+      }
+    } catch (e) {}
+    return -idx() * viewW();
   }
 
   function setIdx(i, animate) {
     var count = n();
     if (!count) return;
-    i = ((i % count) + count) % count;
+    if (i < 0) i = 0;
+    if (i > count - 1) i = count - 1;
     root.dataset.naqaIdx = String(i);
-    markCurrent(i);
-    var target = -i * 100;
-    if (!animate) {
-      applyPct(target, false);
-      clearWillChange();
-      return;
-    }
-    /* Same frame: transition + target — no double-rAF lag (“needs time”) */
-    applyPct(target, true);
+    markCurrent();
+    applyPx(-i * viewW(), !!animate);
+  }
+
+  function settleLoop() {
+    if (track.dataset.looped !== "1") return false;
+    var i = idx();
+    var lastReal = realCount();
+    if (i === 0) { setIdx(lastReal, false); return true; }
+    if (i === lastReal + 1) { setIdx(1, false); return true; }
+    return false;
   }
 
   function onTransitionEnd(e) {
     if (e.target !== track) return;
     if (e.propertyName && e.propertyName.indexOf("transform") === -1) return;
     animating = false;
-    clearWillChange();
-    /* snap exact to avoid sub-pixel drift */
-    applyPct(-idx() * 100, false);
-    if (root.__naqaHeroAuto && root.__naqaHeroAuto.onSettled) {
-      root.__naqaHeroAuto.onSettled();
-    }
+    settleLoop();
+    if (root.__naqaHeroAuto && root.__naqaHeroAuto.onSettled) root.__naqaHeroAuto.onSettled();
   }
   track.addEventListener("transitionend", onTransitionEnd);
 
   function hold(ms) {
     root.dataset.naqaHoldUntil = String(Date.now() + (ms || 2000));
-    if (root.__naqaHeroAuto && root.__naqaHeroAuto.schedule) {
-      root.__naqaHeroAuto.schedule();
-    }
+    if (root.__naqaHeroAuto && root.__naqaHeroAuto.schedule) root.__naqaHeroAuto.schedule();
   }
 
-  setIdx(idx(), false);
+  setIdx(track.dataset.looped === "1" ? 1 : 0, false);
 
   track.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -219,13 +236,11 @@ function __naqaBindHeroEnhanced(force) {
     lastT = performance.now();
     velocity = 0;
     dx = 0;
-    /* Freeze wherever the slide is right now (even mid-autoplay) */
-    dragBasePct = readPct();
-    applyPct(dragBasePct, false);
+    dragBase = readPx();
+    applyPx(dragBase, false);
     animating = false;
-    stopAutoHard();
+    if (root.__naqaHeroAuto && root.__naqaHeroAuto.clear) root.__naqaHeroAuto.clear();
     hold(5000);
-    track.style.willChange = "transform";
     try { track.setPointerCapture(e.pointerId); } catch (err) {}
   }, { passive: true });
 
@@ -234,20 +249,16 @@ function __naqaBindHeroEnhanced(force) {
     var now = performance.now();
     var x = e.clientX;
     var dt = Math.max(1, now - lastT);
-    velocity = (x - lastX) / dt; /* px per ms */
+    velocity = (x - lastX) / dt;
     lastX = x;
     lastT = now;
     dx = x - startX;
-    var w = width();
-    /* 1:1 with finger — this is the “feel” of scrolling */
-    var pct = dragBasePct + (dx / w) * 100;
-    /* soft edge rubber at ends */
-    var count = n();
-    var min = -(count - 1) * 100;
-    var max = 0;
-    if (pct > max) pct = max + (pct - max) * 0.25;
-    if (pct < min) pct = min + (pct - min) * 0.25;
-    applyPct(pct, false);
+    var px = dragBase + dx;
+    var w = viewW();
+    var min = -(n() - 1) * w;
+    if (px > 0) px = px * 0.28;
+    if (px < min) px = min + (px - min) * 0.28;
+    applyPx(px, false);
   }, { passive: true });
 
   function endDrag(e) {
@@ -255,29 +266,22 @@ function __naqaBindHeroEnhanced(force) {
     if (e && pointerId != null && e.pointerId !== pointerId) return;
     dragging = false;
     pointerId = null;
-
-    var w = width();
     var count = n();
-    var cur = readPct();
     var currentI = idx();
     var next = currentI;
-
     var distOk = Math.abs(dx) > SWIPE_PX;
     var flick = Math.abs(velocity) > FLICK_V;
-    /* finger left (dx<0) → next; finger right → prev (track is LTR) */
     if (distOk || flick) {
       if (dx < 0 || (flick && velocity < 0)) next = currentI + 1;
       else next = currentI - 1;
     } else {
-      /* nearest slide from free position */
-      next = Math.round(-cur / 100);
+      next = Math.round(-readPx() / viewW());
     }
     if (next < 0) next = 0;
     if (next > count - 1) next = count - 1;
-
-    if (next !== currentI) suppress = Date.now() + 500;
+    if (Math.abs(dx) > 8) suppress = Date.now() + 420;
     setIdx(next, true);
-    hold(3500);
+    hold(3200);
     dx = 0;
     velocity = 0;
   }
@@ -285,19 +289,27 @@ function __naqaBindHeroEnhanced(force) {
   track.addEventListener("pointercancel", endDrag, { passive: true });
 
   track.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { e.preventDefault(); stopAutoHard(); setIdx(idx() + 1, true); hold(3500); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); stopAutoHard(); setIdx(idx() - 1, true); hold(3500); }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (root.__naqaHeroAuto && root.__naqaHeroAuto.clear) root.__naqaHeroAuto.clear();
+      setIdx(idx() + (e.key === "ArrowRight" ? -1 : 1), true);
+      hold(3200);
+    }
   });
 
   track.addEventListener("click", function (e) {
     if (Date.now() < suppress) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 
-  /* light pause on hover — was 9s and made autoplay feel “broken” */
   track.addEventListener("mouseenter", function () { hold(2800); }, { passive: true });
   track.addEventListener("mouseleave", function () { hold(800); }, { passive: true });
   track.addEventListener("focusin", function () { hold(4000); });
   track.addEventListener("focusout", function () { hold(1000); });
+
+  window.addEventListener("resize", function () {
+    layout();
+    setIdx(idx(), false);
+  });
 
   root.__naqaSetIdx = setIdx;
   root.__naqaHold = hold;
@@ -309,81 +321,62 @@ function __naqaBindHeroEnhanced(force) {
     try {
       reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     } catch (e) { reduced = false; }
-
-    function clearT() {
-      if (timer != null) { clearTimeout(timer); timer = null; }
-    }
-
+    function clearT() { if (timer != null) { clearTimeout(timer); timer = null; } }
     function canRun() {
       if (reduced || document.hidden || !inView || root.hidden) return false;
       if (dragging || animating) return false;
       if (Date.now() < Number(root.dataset.naqaHoldUntil || 0)) return false;
-      if (n() < 2) return false;
+      if (realCount() < 2) return false;
       return true;
     }
-
     function step() {
       try {
         if (!canRun()) { schedule(); return; }
-        var count = n();
-        setIdx((idx() + 1) % count, true);
+        var next = idx() + 1;
+        if (next > n() - 1) next = track.dataset.looped === "1" ? 1 : 0;
+        setIdx(next, true);
         clearT();
-        /* safety if transitionend missing */
         timer = setTimeout(function () {
           animating = false;
-          clearWillChange();
+          settleLoop();
           schedule();
-        }, EASE_MS + 160);
+        }, EASE_MS + 180);
       } catch (e) { schedule(); }
     }
-
     function schedule() {
       clearT();
       if (reduced) return;
       var wait = DWELL_MS;
       var left = Number(root.dataset.naqaHoldUntil || 0) - Date.now();
       if (left > 0) wait = Math.max(left + 40, 500);
-      if (animating) wait = Math.max(wait, EASE_MS + 100);
+      if (animating) wait = Math.max(wait, EASE_MS + 80);
       timer = setTimeout(step, wait);
     }
-
-    function onSettled() { schedule(); }
-    function kick() { schedule(); }
-
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) clearT();
       else schedule();
     });
-
     if ("IntersectionObserver" in window) {
       try {
         var io = new IntersectionObserver(function (entries) {
           var e = entries && entries[0];
-          inView = !!(e && e.isIntersecting && e.intersectionRatio > 0.25);
+          inView = !!(e && e.isIntersecting && e.intersectionRatio > 0.2);
           if (inView) schedule();
           else clearT();
-        }, { threshold: [0, 0.25, 0.5] });
+        }, { threshold: [0, 0.2, 0.5] });
         io.observe(root);
-      } catch (e) { inView = true; }
+      } catch (e2) { inView = true; }
     }
-
-    try {
-      if (window.matchMedia) {
-        var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        var onMq = function () {
-          reduced = !!mq.matches;
-          if (reduced) clearT();
-          else schedule();
-        };
-        if (mq.addEventListener) mq.addEventListener("change", onMq);
-        else if (mq.addListener) mq.addListener(onMq);
-      }
-    } catch (e) {}
-
-    root.__naqaHeroAuto = { schedule: schedule, kick: kick, clear: clearT, onSettled: onSettled };
-    setTimeout(schedule, 1600);
+    root.__naqaHeroAuto = {
+      schedule: schedule,
+      kick: schedule,
+      clear: clearT,
+      onSettled: schedule
+    };
+    setTimeout(schedule, 1400);
   })();
 }
+
 window.__naqaBindHeroEnhanced = __naqaBindHeroEnhanced;
 function bindHeroSwipe(force) { __naqaBindHeroEnhanced(force); }
 

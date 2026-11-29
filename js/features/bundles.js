@@ -115,21 +115,11 @@ function renderTrust() {
   var el = $("#trustRow"); if (!el) return;
   var items = lang === "en"
     ? [["✓", "100% authentic"], ["🇴🇲", "Oman delivery"], ["💬", "WhatsApp order"], ["🚚", "Free ship over 30 OMR"], ["⭐", "Real reviews"], ["✨", "Skin quiz"]]
-    : [["✓", "أصلي ١٠٠٪"], ["🇴🇲", "توصيل عُمان"], ["💬", "طلب واتساب"], ["🚚", "مجاني فوق ٣٠ ر.ع"], ["⭐", "تقييمات حقيقية"], ["✨", "اختبار بشرة"]];
+    : [["✓", "أصلي ١٠٠٪"], ["🇴🇲", "توصيل عُمان"], ["💬", "طلب خلال دقائق"], ["🚚", "مجاني فوق ٣٠ ر.ع"], ["⭐", "تقييمات حقيقية"], ["✨", "اختبار بشرة"]];
   el.innerHTML = items.map(function (x) {
     return '<div class="trust-item"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>";
   }).join("");
-  // social proof counts
-  try {
-    var n = (typeof products !== "undefined" && products) ? products.filter(function(p){return !p.hidden;}).length : 0;
-    var brands = {};
-    if (n) products.forEach(function(p){ if(p.brand) brands[p.brand]=1; });
-    var bc = Object.keys(brands).length;
-    var spP = document.getElementById("spProducts");
-    var spB = document.getElementById("spBrands");
-    if (spP && n) spP.textContent = "+" + n;
-    if (spB && bc) spB.textContent = "+" + bc;
-  } catch (e) {}
+  /* socialProof removed from UI */
 }
 
 /* reviewHTML: use js/features/reviews.js */

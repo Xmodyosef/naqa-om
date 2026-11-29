@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "20261129x";
+  var HERE = "20261129y";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261129x" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261129x" />
+<link rel="preload" href="css/store.min.css?v=20261129y" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261129y" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -325,7 +325,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     <div class="pills">
       <span class="pill">✓ منتجات أصلية</span>
       <span class="pill" id="pillShip">توصيل عُمان</span>
-      <span class="pill" id="pillWa">طلب واتساب</span>
+      <span class="pill" id="pillWa">طلب خلال دقائق</span>
       <span class="pill">💵 أسعار شاملة الضريبة</span>
     </div>
     <h1 id="heroTitle">نقاء — <em>عناية ومكياج</em></h1>
@@ -339,16 +339,10 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       <li><b>أصلي</b><span>مصادر موثوقة</span></li>
       <li><b>توصيل</b><span>ولايات عُمان</span></li>
       <li><b>واضح</b><span>سعر شامل 5%</span></li>
-      <li><b>سهل</b><span>طلب واتساب</span></li>
+      <li><b>سهل</b><span>طلب خلال دقائق</span></li>
     </ul>
   </section>
   <div id="heroSlot"></div>
-  <div class="social-proof" id="socialProof" aria-label="إثبات اجتماعي">
-    <div class="sp-item"><b id="spProducts">+٣٠٠</b><span>منتج أصلي</span></div>
-    <div class="sp-item"><b id="spBrands">+٤٠</b><span>ماركة</span></div>
-    <div class="sp-item"><b id="spShip">عُمان</b><span>توصيل لكل الولايات</span></div>
-    <div class="sp-item"><b id="spOrder">واتساب</b><span>طلب خلال دقائق</span></div>
-  </div>
   <div id="shelves"></div>
   <div class="trust-row" id="trustRow"></div>
   <div class="offers-bar" id="offersBar" role="region" aria-label="عروض">
@@ -558,8 +552,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261129x"></script>
-<script defer src="js/hero-swipe.js?v=20261129x"></script>
+<script defer src="js/store.min.js?v=20261129y"></script>
+<script defer src="js/hero-swipe.js?v=20261129y"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {

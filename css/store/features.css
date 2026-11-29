@@ -270,3 +270,7 @@ html[dir="ltr"] body.naqa-page .cat-back .back-ico::before{ content: "←"; }
 /* home intro sits first under search, banner after */
 #heroIntro.hero-strong{ margin-top: 8px; margin-bottom: 6px; }
 #heroSlot{ margin-top: 0; }
+
+
+/* social proof fully gone */
+#socialProof, .social-proof{ display:none !important; margin:0 !important; padding:0 !important; height:0 !important; border:0 !important; }

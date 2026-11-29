@@ -424,3 +424,101 @@ body.sections-open{
   background: #ffffff !important;
   object-fit: contain !important;
 }
+
+
+/* dock always fixed above panels — no content over it, no empty gap */
+.dock{
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 250 !important;
+  height: auto !important;
+  min-height: 56px;
+  max-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  background: #fdf8f6 !important;
+  border-top: 1px solid #efe4df !important;
+  box-shadow: 0 -6px 20px rgba(50,30,25,.14) !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+html[data-theme="night"] .dock{
+  background: #1c1714 !important;
+}
+/* panels stop above dock so nothing covers it and no double empty strip */
+.brands-panel,
+.cats-panel,
+.sections-panel{
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 200 !important;
+  height: auto !important;
+  max-height: none !important;
+  padding-bottom: 0 !important;
+  background: #fdf8f6 !important;
+}
+html[data-theme="night"] .brands-panel,
+html[data-theme="night"] .cats-panel,
+html[data-theme="night"] .sections-panel{
+  background: #12100e !important;
+}
+.brands-panel-body{
+  padding-bottom: 16px !important;
+}
+/* body space for dock only — single consistent gap */
+html body{
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html body.has-cart-bar{
+  padding-bottom: calc(88px + 56px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* never hide dock under chrome-hide or page sections */
+body.chrome-hide .dock,
+body.brands-open .dock,
+body.cats-open .dock,
+body.sections-open .dock{
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+/* keep hide only under product sheet / checkout / drawer / quiz */
+body.sheet-open .dock,
+body.modal-open .dock,
+body.drawer-open .dock,
+body.quiz-open .dock{
+  display: none !important;
+}
+/* brand name fit inside tile box */
+.brands-tile{
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.brands-tile .b-name{
+  font-size: clamp(0.58rem, 2.3vw, 0.72rem) !important;
+  line-height: 1.2 !important;
+  max-height: 2.4em !important;
+  -webkit-line-clamp: 2 !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  hyphens: auto;
+  padding: 0 3px !important;
+}
+.brands-logo-wrap{
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px !important;
+  min-height: 58px !important;
+  flex-shrink: 0;
+  background: #fff !important;
+}
+.brands-tile .brand-logo{
+  width: 50px !important;
+  height: 50px !important;
+  object-fit: contain !important;
+  background: #fff !important;
+}

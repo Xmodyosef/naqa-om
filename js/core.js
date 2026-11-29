@@ -1,4 +1,18 @@
 /* core: brand, route, state, i18n */
+
+/** Absolute URL for local brand logo under GitHub Pages base (/naqa-om/). */
+function brandAssetUrl(path){
+  path = String(path||"").trim();
+  if(!path) return "";
+  if(/^https?:\/\//i.test(path) || path.indexOf("//")===0 || path.charAt(0)==="data:") return path;
+  try{
+    var base = (typeof siteBasePath==="function") ? siteBasePath() : "/";
+    path = path.replace(/^\.\//,"").replace(/^\/+/, "");
+    return base + path;
+  }catch(e){
+    return path;
+  }
+}
 function brandMark(brand, opts){
   opts = opts || {};
   const initials=String(brand||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase()||"•";
@@ -10,7 +24,7 @@ function brandMark(brand, opts){
     : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[brand])?BRAND_DOMAIN[brand]:"");
   const q=String.fromCharCode(39);
   let mark;
-  const src=local || (d?("https://www.google.com/s2/favicons?domain="+encodeURIComponent(d)+String.fromCharCode(38)+"sz=256"):"");
+  const src=(local ? brandAssetUrl(local) : "") || (d?("https://www.google.com/s2/favicons?domain="+encodeURIComponent(d)+String.fromCharCode(38)+"sz=256"):"");
   if(src){
     mark='<img class="brand-logo" alt="'+esc(brand)+'" width="56" height="56" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" data-brand-name="'+esc(brand)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))">';
   } else {

@@ -661,14 +661,21 @@ function openBrandsPanel(){
     var logo = (typeof resolveBrandLogo==="function") ? resolveBrandLogo(row.name) : ((typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[row.name]) ? BRAND_LOGO[row.name] : "");
     var dom = (typeof resolveBrandDomain==="function") ? resolveBrandDomain(row.name) : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[row.name]) ? BRAND_DOMAIN[row.name] : "");
     var initials = String(row.name||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase() || "•";
-    var src = logo || (dom ? ("https://www.google.com/s2/favicons?domain="+encodeURIComponent(dom)+"&sz=256") : "");
+    var src = (logo && typeof brandAssetUrl==="function" ? brandAssetUrl(logo) : logo) || (dom ? ("https://www.google.com/s2/favicons?domain="+encodeURIComponent(dom)+"&sz=256") : "");
+    var showName = row.name;
+    if(showName === "Makeup Revolution") showName = "Revolution";
+    if(showName === "Beauty of Joseon") showName = "Joseon";
+    if(showName === "La Roche-Posay") showName = "La Roche";
+    if(showName === "BaByliss PRO") showName = "BaByliss";
+    if(showName === "Nuova Donatella") showName = "Donatella";
+    if(showName === "The Ordinary") showName = "Ordinary";
     var q = String.fromCharCode(39);
     var markHtml = src
       ? ('<span class="brands-logo-wrap"><img class="brand-logo" alt="'+esc(row.name)+'" width="64" height="64" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))"></span>')
       : ('<span class="brands-logo-wrap"><span class="brand-mono" aria-hidden="true">'+esc(initials)+'</span></span>');
     return '<button type="button" class="brands-tile" data-pick-brand="'+esc(row.name)+'" title="'+esc(row.name)+'">'
       + markHtml
-      + '<span class="b-name">'+esc(row.name)+'</span>'
+      + '<span class="b-name">'+esc(showName)+'</span>'
       + '<span class="b-count">'+(en ? (row.count+" items") : (row.count+" منتج"))+'</span>'
       + '</button>';
   }).join("") || ('<p class="note">'+(en?"No brands":"لا ماركات")+'</p>');

@@ -10,8 +10,11 @@
   <p>جاري مسح الكاش والـ Service Worker…</p>
   <script>
   (function () {
-    var goStore = function () { location.replace("index.html?v=20261127c23"); };
-    var goAdmin = function () { location.replace("admin.html?v=20261127c23"); };
+    /* Keep in sync with live keys in index.html / admin.html — see docs/LIVE.md §5 */
+    var STORE_V = "20261128p";
+    var ADMIN_V = "20261127c25";
+    var goStore = function () { location.replace("index.html?v=" + STORE_V); };
+    var goAdmin = function () { location.replace("admin.html?v=" + ADMIN_V); };
     var q = (location.search || "").indexOf("admin") >= 0;
     Promise.resolve()
       .then(function () {

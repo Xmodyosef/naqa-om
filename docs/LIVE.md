@@ -17,7 +17,7 @@
   → بحث (حي أثناء الكتابة) + زر بحث
   → تصنيفات: الكل / عناية / وجه / شفاه / عيون / حواجب / أدوات / شعر
   → الرئيسية (home):
-       · بنر واحد قابل للسحب (hero-swipe)، للحملات المتاحة فقط، **بدون autoplay** (سحب + أسهم لوحة المفاتيح فقط؛ لا `setInterval`)
+       · بنر واحد قابل للسحب (hero-swipe) + **autoplay فاخر**: تقدّم كل ~3.8ث، يتوقف عند السحب/التمرير خارج الشاشة/تبويب مخفي/`prefers-reduced-motion`، استئناف بعد الهدوء
        · قضبان منتجات الحملات (بدون زحف تلقائي)
        · عروض / اهتمامات / ماركات
   → اختيار تصنيف أو بحث أو كتالوج:
@@ -102,7 +102,7 @@ admin.html → Firebase Auth (إيميل/Google)
 |-----|-----------|
 | `css/store.min.css` | **`20261128p`** |
 | `js/store.min.js` | **`20261128p`** |
-| `js/hero-swipe.js` | **`20261129b`** (بدون autoplay — قفل §14) |
+| `js/hero-swipe.js` | **`20261129c`** (autoplay محسّن — طلب 2026-11-29) |
 | `js/firebase-config.js` (مؤجّل) | **`20261128p`** |
 | `js/cloud-overrides.js` (مؤجّل) | **`20261128p`** |
 | `js/store-cloud-boot.js` (مؤجّل) | **`20261128p`** |
@@ -113,8 +113,8 @@ admin.html → Firebase Auth (إيميل/Google)
 ### اختصارات / مسح كاش
 | ملف | يوجّه إلى |
 |-----|-----------|
-| `store.html` | `index.html?v=20261129b` |
-| `clear-cache.html` | متجر `20261129b` · لوحة `?admin` → `20261127c25` |
+| `store.html` | `index.html?v=20261129c` |
+| `clear-cache.html` | متجر `20261129c` · لوحة `?admin` → `20261127c25` |
 | `panel.html` | `admin.html?v=20261127c25` |
 
 ### لوحة (`admin.html` + `load-modules.js`)
@@ -133,7 +133,7 @@ admin.html → Firebase Auth (إيميل/Google)
 - Critical CSS للبنر يبقى inline في `index.html` بحجم محدود.
 
 ### قواعد bump
-- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم bump **`20261128p` → مفتاح جديد** على `store.min.js` + `store.min.css` (+ hero/cloud إن لزم) في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم. hero الحالي: `20261129b`.
+- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم bump **`20261128p` → مفتاح جديد** على `store.min.js` + `store.min.css` (+ hero/cloud إن لزم) في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم. hero الحالي: `20261129c`.
 - لوحة منتجات فقط: bump `products.admin.min.js?v=` في `load-modules.js` دون لمس باقي الموديولات.
 - بعد أي نشر: hard refresh أو `clear-cache.html`.
 

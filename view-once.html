@@ -2,371 +2,569 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
 <meta name="robots" content="noindex,nofollow" />
+<meta name="theme-color" content="#8d3048" />
 <title>نقاء · صورة لمرة واحدة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-  :root{
-    --bg:#fdf8f6; --fg:#1f1a17; --muted:#6b625c; --line:#efe4df;
-    --rose:#8d3048; --rose-soft:#f3e2e6; --card:#fff;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);
-    font-family:"Noto Kufi Arabic",system-ui,sans-serif}
-  body{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
-  .wrap{max-width:480px;margin:0 auto}
-  h1{font-size:1.25rem;margin:0 0 6px;font-weight:800}
-  .sub{color:var(--muted);font-size:.88rem;line-height:1.55;margin:0 0 18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:16px;box-shadow:0 8px 24px rgba(50,30,25,.06);margin-bottom:14px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:48px;padding:0 18px;border-radius:14px;border:0;font:inherit;font-weight:800;
-    cursor:pointer;width:100%;text-decoration:none}
-  .btn-primary{background:var(--rose);color:#fff}
-  .btn-ghost{background:var(--rose-soft);color:var(--rose)}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .drop{border:2px dashed #e0c8cf;border-radius:16px;padding:28px 14px;text-align:center;
-    background:linear-gradient(180deg,#fff,#faf4f5);cursor:pointer}
-  .drop strong{display:block;margin-bottom:6px}
-  .drop span{color:var(--muted);font-size:.82rem}
-  input[type=file]{display:none}
-  .preview{width:100%;max-height:320px;object-fit:contain;border-radius:14px;background:#f7f0f1;display:none}
-  .row{display:flex;gap:8px;margin-top:12px}
-  .row .btn{flex:1}
-  .linkbox{word-break:break-all;background:#f7f0f1;border-radius:12px;padding:12px;
-    font-size:.78rem;line-height:1.5;direction:ltr;text-align:left}
-  .pill{display:inline-block;background:var(--rose-soft);color:var(--rose);
-    font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:10px}
-  .note{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:10px}
-  .gone{text-align:center;padding:40px 12px}
-  .gone b{display:block;font-size:1.1rem;margin-bottom:8px}
-  .timer{font-size:2rem;font-weight:800;color:var(--rose);margin:12px 0}
-  .stage{display:none}
-  .stage.on{display:block}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-  .back{color:var(--rose);font-weight:800;text-decoration:none;font-size:.9rem}
-  .err{color:#b42318;font-size:.85rem;margin-top:8px}
-  .ok{color:#1b7a3d;font-size:.85rem;margin-top:8px}
-  .view-img{width:100%;border-radius:16px;background:#111;max-height:70vh;object-fit:contain}
-  .shield{position:fixed;inset:0;background:rgba(20,10,12,.92);display:none;align-items:center;
-    justify-content:center;z-index:50;padding:20px;color:#fff;text-align:center}
-  .shield.on{display:flex;flex-direction:column}
+:root{
+  --bg:#fdf8f6; --card:#ffffff; --fg:#1f1a17; --muted:#6b625c;
+  --line:#efe4df; --rose:#c46b7c; --rose-deep:#8d3048;
+  --soft:#f3e2e6; --shadow:0 10px 28px rgba(61,21,36,.08);
+  --r:18px; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);
+  font-family:"Noto Kufi Arabic",system-ui,-apple-system,sans-serif}
+body{padding:0 0 calc(20px + var(--safe-b))}
+a{color:var(--rose-deep);text-decoration:none;font-weight:700}
+
+/* header */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));
+  background:rgba(253,248,246,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo{
+  width:36px;height:36px;border-radius:12px;
+  background:linear-gradient(145deg,var(--rose-deep),#b84d66);
+  color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:800;
+  box-shadow:0 6px 14px rgba(141,48,72,.25);
+}
+.chip{
+  font-size:.7rem;font-weight:800;color:var(--rose-deep);
+  background:var(--soft);border:1px solid #edd5db;
+  padding:5px 10px;border-radius:999px;white-space:nowrap;
+}
+
+.wrap{max-width:440px;margin:0 auto;padding:18px 16px 8px}
+
+h1{margin:0 0 8px;font-size:1.35rem;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.lead{margin:0 0 18px;color:var(--muted);font-size:.9rem;line-height:1.65;font-weight:500}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:16px;box-shadow:var(--shadow);margin-bottom:14px;
+}
+
+.steps{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.steps li{
+  flex:1;text-align:center;font-size:.72rem;font-weight:800;color:var(--muted);
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;
+}
+.steps li.on{color:var(--rose-deep);border-color:#e7b7c2;background:var(--soft)}
+
+.drop{
+  position:relative;display:block;border:1.5px dashed #e2c4cc;border-radius:18px;
+  padding:26px 14px;text-align:center;background:linear-gradient(180deg,#fff 0%,#faf3f4 100%);
+  cursor:pointer;transition:border-color .15s, background .15s;
+}
+.drop:hover,.drop:focus-within{border-color:var(--rose);background:#fff}
+.drop .ico{font-size:1.6rem;margin-bottom:8px}
+.drop strong{display:block;font-size:.95rem;margin-bottom:4px}
+.drop span{color:var(--muted);font-size:.8rem;line-height:1.45}
+#file{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+.preview-wrap{display:none;margin-top:14px}
+.preview-wrap.on{display:block}
+.preview{
+  width:100%;max-height:280px;object-fit:contain;border-radius:16px;
+  background:#f6eef0;border:1px solid var(--line);
+}
+.meta{margin-top:8px;font-size:.78rem;color:var(--muted);font-weight:600}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:50px;padding:0 16px;border-radius:14px;border:0;
+  font:inherit;font-weight:800;cursor:pointer;width:100%;
+  transition:transform .08s ease, opacity .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--rose-deep);color:#fff;box-shadow:0 8px 18px rgba(141,48,72,.22)}
+.btn-soft{background:var(--soft);color:var(--rose-deep)}
+.btn-line{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.actions{display:grid;gap:10px;margin-top:14px}
+.actions.two{grid-template-columns:1fr 1fr}
+
+.linkbox{
+  background:#f7f0f2;border:1px solid var(--line);border-radius:14px;
+  padding:12px 12px;font-size:.75rem;line-height:1.55;
+  direction:ltr;text-align:left;word-break:break-all;font-weight:600;color:#3a2a2e;
+  max-height:88px;overflow:auto;
+}
+
+.note{
+  margin:12px 0 0;padding:10px 12px;border-radius:12px;
+  background:#f8f3f0;border:1px solid var(--line);
+  color:var(--muted);font-size:.78rem;line-height:1.55;font-weight:500;
+}
+.err{
+  display:none;margin-top:10px;padding:10px 12px;border-radius:12px;
+  background:#fdebec;border:1px solid #f3c4c8;color:#9b1c1c;
+  font-size:.82rem;font-weight:700;line-height:1.45;
+}
+.err.on{display:block}
+.ok{
+  display:none;margin-top:8px;color:#1b7a3d;font-size:.82rem;font-weight:800;
+}
+.ok.on{display:block}
+
+.stage{display:none}
+.stage.on{display:block}
+
+.view-frame{
+  background:#1a1214;border-radius:18px;overflow:hidden;
+  border:1px solid #2a1c20;min-height:220px;
+  display:grid;place-items:center;
+}
+.view-img{width:100%;max-height:58vh;object-fit:contain;display:block}
+.timer-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:14px 0 4px;
+}
+.timer{
+  font-size:1.6rem;font-weight:800;color:var(--rose-deep);
+  font-variant-numeric:tabular-nums;
+}
+.timer-label{font-size:.8rem;color:var(--muted);font-weight:700}
+
+.gone{
+  text-align:center;padding:28px 12px 12px;
+}
+.gone .big{font-size:2rem;margin-bottom:8px}
+.gone h2{margin:0 0 8px;font-size:1.15rem}
+.gone p{margin:0 0 16px;color:var(--muted);font-size:.88rem;line-height:1.55}
+
+.overlay{
+  position:fixed;inset:0;z-index:100;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(20,10,14,.88);padding:24px;text-align:center;color:#fff;
+}
+.overlay.on{display:flex;flex-direction:column;gap:8px}
+.overlay b{font-size:1.25rem}
+
+.footer-links{
+  display:flex;justify-content:center;gap:14px;margin-top:8px;flex-wrap:wrap;
+  font-size:.82rem;
+}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <a class="back" href="./">← المتجر</a>
-      <span class="pill">تجربة · لمرة واحدة</span>
-    </div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="العودة للمتجر">
+      <span class="logo">نق</span>
+      <span>نقاء</span>
+    </a>
+    <span class="chip">عرض لمرة واحدة</span>
+  </header>
 
+  <main class="wrap">
     <!-- CREATE -->
     <section id="stageCreate" class="stage on">
       <h1>صورة تُحذف بعد المشاهدة</h1>
-      <p class="sub">ارفعي صورة، خذي رابطًا مؤقتًا. أول ما ينفتح الرابط تُعرض ثم تُحذف من هذا المتصفح (وما يعود يشتغل).</p>
+      <p class="lead">ارفعي صورة، ثم اعرضيها الآن أو أنشئي رابطًا يشتغل <b>مرة واحدة</b> على هذا المتصفح ثم يُحذف.</p>
+
+      <ul class="steps" aria-hidden="true">
+        <li class="on">1 · ارفعي</li>
+        <li>2 · رابط</li>
+        <li>3 · تُحذف</li>
+      </ul>
 
       <div class="card">
-        <label class="drop" id="drop">
-          <strong>اضغطي لاختيار صورة</strong>
-          <span>JPG / PNG / WEBP · يُفضّل أقل من 3MB</span>
-          <input type="file" id="file" accept="image/*" />
+        <label class="drop" id="dropZone">
+          <div class="ico" aria-hidden="true">📷</div>
+          <strong>اختاري صورة</strong>
+          <span>من الاستوديو أو الكاميرا · JPG / PNG / WEBP</span>
+          <input id="file" type="file" accept="image/*" />
         </label>
-        <img class="preview" id="preview" alt="معاينة" />
-        <div class="row" style="margin-top:14px">
-          <button type="button" class="btn btn-primary" id="btnCreate" disabled>إنشاء رابط لمرة واحدة</button>
+
+        <div class="preview-wrap" id="previewWrap">
+          <img class="preview" id="preview" alt="معاينة الصورة" />
+          <div class="meta" id="meta"></div>
         </div>
-        <p class="note">الرابط يعمل على <b>نفس الجهاز/المتصفح</b> لهذه التجربة. بعد أول مشاهدة يُحذف نهائيًا من التخزين المحلي.</p>
-        <p class="err" id="createErr" hidden></p>
+
+        <div class="err" id="err"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnViewNow" disabled>عرض الآن ثم حذف</button>
+          <button type="button" class="btn btn-soft" id="btnMakeLink" disabled>إنشاء رابط لمرة واحدة</button>
+        </div>
+        <p class="note">التجربة على <b>نفس المتصفح</b>. مناسبه تختبرين فيها الفكرة بسرعة. تصوير الشاشة ما ينمنع 100٪.</p>
       </div>
     </section>
 
-    <!-- LINK READY -->
+    <!-- LINK -->
     <section id="stageLink" class="stage">
-      <h1>الرابط جاهز ✓</h1>
-      <p class="sub">انسخيه وافتحيه في تبويب جديد لتجربة «المشاهدة مرة واحدة».</p>
+      <h1>الرابط جاهز</h1>
+      <p class="lead">انسخيه وافتحيه في تبويب جديد (نفس المتصفح). أول فتح = مشاهدة، بعده يُحذف.</p>
+      <ul class="steps" aria-hidden="true">
+        <li>1 · ارفعي</li>
+        <li class="on">2 · رابط</li>
+        <li>3 · تُحذف</li>
+      </ul>
       <div class="card">
         <div class="linkbox" id="linkOut"></div>
-        <div class="row">
-          <button type="button" class="btn btn-primary" id="btnCopy">نسخ الرابط</button>
-          <a class="btn btn-ghost" id="btnOpen" href="#" target="_blank" rel="noopener">فتح التجربة</a>
+        <div class="actions two" style="margin-top:12px">
+          <button type="button" class="btn btn-primary" id="btnCopy">نسخ</button>
+          <a class="btn btn-soft" id="btnOpen" href="#" rel="noopener">فتح</a>
         </div>
-        <p class="ok" id="copyOk" hidden>تم النسخ</p>
-        <p class="note">الرمز: <b id="tokenOut"></b> · صلاحية 24 ساعة أو أول مشاهدة</p>
-        <button type="button" class="btn btn-ghost" id="btnNew" style="margin-top:10px">صورة جديدة</button>
+        <div class="ok" id="copyOk">تم النسخ ✓</div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn btn-line" id="btnAgain">صورة جديدة</button>
+        </div>
       </div>
     </section>
 
     <!-- VIEW -->
     <section id="stageView" class="stage">
       <h1>عرض لمرة واحدة</h1>
-      <p class="sub" id="viewSub">ستُحذف الصورة بعد الإغلاق أو بعد انتهاء العدّاد.</p>
+      <p class="lead">بعد انتهاء العدّاد أو الضغط على حذف — الصورة تروح وما ترجع.</p>
+      <ul class="steps" aria-hidden="true">
+        <li>1 · ارفعي</li>
+        <li>2 · رابط</li>
+        <li class="on">3 · تُحذف</li>
+      </ul>
       <div class="card">
-        <img class="view-img" id="viewImg" alt="صورة مؤقتة" />
-        <div class="timer" id="timer">10</div>
-        <button type="button" class="btn btn-primary" id="btnBurn">حذف الآن وإغلاق</button>
-        <p class="note">تصوير الشاشة ممكن تقنيًا — هذه تجربة خصوصية للمتجر وليست ضمانًا أمنيًا مطلقًا.</p>
+        <div class="view-frame">
+          <img class="view-img" id="viewImg" alt="صورة مؤقتة" />
+        </div>
+        <div class="timer-row">
+          <span class="timer-label">تُحذف خلال</span>
+          <span class="timer" id="timer">12</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnBurn">حذف الآن</button>
+        </div>
       </div>
     </section>
 
     <!-- GONE -->
     <section id="stageGone" class="stage">
       <div class="card gone">
-        <b>الصورة غير متاحة</b>
-        <p class="sub" id="goneMsg">إما اتشاهدت قبل، أو انتهت صلاحيتها، أو الرابط غلط.</p>
-        <a class="btn btn-primary" href="view-once.html">إنشاء صورة جديدة</a>
-        <a class="btn btn-ghost" href="./" style="margin-top:8px">العودة للمتجر</a>
+        <div class="big" aria-hidden="true">✦</div>
+        <h2>الصورة غير متاحة</h2>
+        <p id="goneMsg">اتعرضت قبل، أو انحذفت، أو الرابط من متصفح ثاني.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="view-once.html">إنشاء صورة جديدة</a>
+          <a class="btn btn-line" href="./">العودة للمتجر</a>
+        </div>
       </div>
     </section>
-  </div>
 
-  <div class="shield" id="shield">
-    <b style="font-size:1.2rem;margin-bottom:8px">تم الحذف</b>
-    <span>ما عاد هذا الرابط يفتح الصورة</span>
+    <div class="footer-links">
+      <a href="./">المتجر</a>
+      <a href="view-once.html">إعادة تحميل الصفحة</a>
+    </div>
+  </main>
+
+  <div class="overlay" id="overlay" role="status">
+    <b>تم الحذف</b>
+    <span>الرابط لم يعد يعمل</span>
   </div>
 
 <script>
-(function(){
-  var DB_NAME = "naqa_view_once";
-  var STORE = "images";
-  var MAX_W = 1200;
-  var QUALITY = 0.72;
-  var TTL_MS = 24 * 60 * 60 * 1000;
+(function () {
+  "use strict";
+
   var VIEW_SECS = 12;
+  var TTL_MS = 24 * 60 * 60 * 1000;
+  var MAX_EDGE = 1100;
+  var QUALITY = 0.7;
+  var LS_PREFIX = "naqa_vo_v2_";
 
-  function $(id){ return document.getElementById(id); }
-  function show(id){
-    ["stageCreate","stageLink","stageView","stageGone"].forEach(function(s){
-      $(s).classList.toggle("on", s===id);
+  function $(id) { return document.getElementById(id); }
+  function showStage(name) {
+    ["stageCreate", "stageLink", "stageView", "stageGone"].forEach(function (id) {
+      $(id).classList.toggle("on", id === name);
     });
+    window.scrollTo(0, 0);
   }
-  function token(){
-    var a = new Uint8Array(12);
-    crypto.getRandomValues(a);
-    return Array.from(a).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+  function showErr(msg) {
+    var el = $("err");
+    if (!msg) { el.classList.remove("on"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("on");
   }
-  function absLink(t){
-    var u = new URL(location.href);
-    u.search = "";
-    u.hash = "";
-    u.pathname = u.pathname.replace(/[^/]+$/, "view-once.html");
-    if(u.pathname.indexOf("view-once.html")<0){
-      u.pathname = u.pathname.replace(/\/?$/, "/") + "view-once.html";
+  function token() {
+    var a = new Uint8Array(10);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) {
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }
+  function pageUrl(id) {
+    // Always absolute under current folder (GitHub Pages /naqa-om/)
+    var base = location.href.split("?")[0].split("#")[0];
+    if (!/view-once\.html$/i.test(base)) {
+      base = base.replace(/\/?$/, "/") + "view-once.html";
     }
-    u.search = "v=" + encodeURIComponent(t);
-    return u.toString();
+    return base + "?v=" + encodeURIComponent(id);
   }
-
-  function openDb(){
-    return new Promise(function(resolve, reject){
-      var req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = function(){
-        var db = req.result;
-        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
-      };
-      req.onsuccess = function(){ resolve(req.result); };
-      req.onerror = function(){ reject(req.error); };
-    });
-  }
-  function idbPut(rec){
-    return openDb().then(function(db){
-      return new Promise(function(resolve, reject){
-        var tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).put(rec);
-        tx.oncomplete = function(){ resolve(); };
-        tx.onerror = function(){ reject(tx.error); };
-      });
-    });
-  }
-  function idbGet(id){
-    return openDb().then(function(db){
-      return new Promise(function(resolve, reject){
-        var tx = db.transaction(STORE, "readonly");
-        var r = tx.objectStore(STORE).get(id);
-        r.onsuccess = function(){ resolve(r.result || null); };
-        r.onerror = function(){ reject(r.error); };
-      });
-    });
-  }
-  function idbDel(id){
-    return openDb().then(function(db){
-      return new Promise(function(resolve, reject){
-        var tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).delete(id);
-        tx.oncomplete = function(){ resolve(); };
-        tx.onerror = function(){ reject(tx.error); };
-      });
-    });
-  }
-
-  function compress(file){
-    return new Promise(function(resolve, reject){
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function(){
-        var w = img.naturalWidth, h = img.naturalHeight;
-        var scale = Math.min(1, MAX_W / Math.max(w, h));
-        var cw = Math.max(1, Math.round(w * scale));
-        var ch = Math.max(1, Math.round(h * scale));
-        var canvas = document.createElement("canvas");
-        canvas.width = cw; canvas.height = ch;
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, cw, ch);
-        URL.revokeObjectURL(url);
-        var dataUrl = canvas.toDataURL("image/jpeg", QUALITY);
-        resolve(dataUrl);
-      };
-      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("تعذر قراءة الصورة")); };
-      img.src = url;
-    });
-  }
-
-  var fileInput = $("file");
-  var drop = $("drop");
-  var preview = $("preview");
-  var btnCreate = $("btnCreate");
-  var createErr = $("createErr");
-  var pendingData = null;
-
-  drop.addEventListener("click", function(){ fileInput.click(); });
-  fileInput.addEventListener("change", function(){
-    createErr.hidden = true;
-    var f = fileInput.files && fileInput.files[0];
-    if(!f){ btnCreate.disabled = true; pendingData=null; preview.style.display="none"; return; }
-    if(!/^image\//.test(f.type)){
-      createErr.hidden=false; createErr.textContent="الملف ليس صورة";
-      btnCreate.disabled=true; return;
+  function saveRec(rec) {
+    var json = JSON.stringify(rec);
+    try {
+      localStorage.setItem(LS_PREFIX + rec.id, json);
+      return true;
+    } catch (e) {
+      // quota — try smaller by re-compress later
+      try {
+        sessionStorage.setItem(LS_PREFIX + rec.id, json);
+        return true;
+      } catch (e2) {
+        return false;
+      }
     }
-    compress(f).then(function(dataUrl){
-      pendingData = dataUrl;
-      preview.src = dataUrl;
-      preview.style.display = "block";
-      btnCreate.disabled = false;
-    }).catch(function(e){
-      createErr.hidden=false; createErr.textContent=e.message||"خطأ";
-      btnCreate.disabled=true;
+  }
+  function loadRec(id) {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_PREFIX + id); } catch (e) {}
+    if (!raw) {
+      try { raw = sessionStorage.getItem(LS_PREFIX + id); } catch (e) {}
+    }
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function delRec(id) {
+    try { localStorage.removeItem(LS_PREFIX + id); } catch (e) {}
+    try { sessionStorage.removeItem(LS_PREFIX + id); } catch (e) {}
+  }
+
+  function compressFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf("image/") !== 0) {
+        reject(new Error("اختاري ملف صورة"));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("تعذر قراءة الملف")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) { reject(new Error("المتصفح لا يدعم الضغط")); return; }
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var q = QUALITY;
+          var dataUrl = canvas.toDataURL("image/jpeg", q);
+          // shrink if still huge for localStorage (~1.5MB string limit practical)
+          while (dataUrl.length > 1200000 && q > 0.4) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL("image/jpeg", q);
+          }
+          resolve({
+            dataUrl: dataUrl,
+            w: cw,
+            h: ch,
+            bytes: Math.round(dataUrl.length * 0.75),
+            name: file.name || "image"
+          });
+        };
+        img.onerror = function () { reject(new Error("تعذر فتح الصورة")); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  var pending = null;
+  var timerId = null;
+
+  function setPending(info) {
+    pending = info;
+    $("preview").src = info.dataUrl;
+    $("previewWrap").classList.add("on");
+    $("meta").textContent = info.w + "×" + info.h + " · ≈" + Math.round(info.bytes / 1024) + " ك.ب";
+    $("btnViewNow").disabled = false;
+    $("btnMakeLink").disabled = false;
+    showErr("");
+  }
+
+  $("file").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    showErr("");
+    $("btnViewNow").disabled = true;
+    $("btnMakeLink").disabled = true;
+    compressFile(f).then(setPending).catch(function (e) {
+      showErr(e.message || "خطأ في الصورة");
+      pending = null;
+      $("previewWrap").classList.remove("on");
     });
   });
 
-  btnCreate.addEventListener("click", function(){
-    if(!pendingData) return;
-    btnCreate.disabled = true;
-    var id = token();
-    var rec = {
-      id: id,
-      dataUrl: pendingData,
+  function makeRecord() {
+    if (!pending) throw new Error("اختاري صورة أول");
+    return {
+      id: token(),
+      dataUrl: pending.dataUrl,
       created: Date.now(),
       expires: Date.now() + TTL_MS,
       views: 0,
       maxViews: 1
     };
-    idbPut(rec).then(function(){
-      try{ localStorage.setItem("naqa_vo_"+id, "1"); }catch(e){}
-      var link = absLink(id);
-      $("linkOut").textContent = link;
-      $("tokenOut").textContent = id.slice(0,10)+"…";
-      $("btnOpen").href = link;
-      show("stageLink");
-    }).catch(function(e){
-      createErr.hidden=false;
-      createErr.textContent = "تعذر الحفظ: " + (e && e.message ? e.message : e);
-      btnCreate.disabled = false;
-    });
-  });
-
-  $("btnCopy").addEventListener("click", function(){
-    var t = $("linkOut").textContent;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(function(){
-        $("copyOk").hidden=false;
-        setTimeout(function(){ $("copyOk").hidden=true; }, 2000);
-      });
-    } else {
-      var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand("copy"); $("copyOk").hidden=false; }catch(e){}
-      document.body.removeChild(ta);
-    }
-  });
-  $("btnNew").addEventListener("click", function(){
-    pendingData=null; fileInput.value=""; preview.style.display="none"; btnCreate.disabled=true;
-    show("stageCreate");
-  });
-
-  var burnTimer = null;
-  function burn(id, immediate){
-    return idbDel(id).then(function(){
-      try{ localStorage.removeItem("naqa_vo_"+id); }catch(e){}
-      if(immediate){
-        $("shield").classList.add("on");
-        setTimeout(function(){
-          $("shield").classList.remove("on");
-          $("goneMsg").textContent = "تم عرض الصورة وحذفها. الرابط لم يعد يعمل.";
-          show("stageGone");
-        }, immediate===true?900:0);
-      }
-    });
   }
 
-  function startView(rec){
-    show("stageView");
+  function startView(rec, fromLink) {
+    showStage("stageView");
     $("viewImg").src = rec.dataUrl;
+    // consume view immediately so refresh can't re-open
+    rec.views = (rec.views || 0) + 1;
+    if (fromLink) {
+      // keep until burn so image still shows; but mark viewed
+      if (!saveRec(rec)) {
+        // if can't save mark, still show then delete at end
+      }
+    }
     var left = VIEW_SECS;
-    $("timer").textContent = left;
-    if(burnTimer) clearInterval(burnTimer);
-    burnTimer = setInterval(function(){
-      left--;
-      $("timer").textContent = Math.max(0, left);
-      if(left<=0){
-        clearInterval(burnTimer); burnTimer=null;
-        burn(rec.id, true);
+    $("timer").textContent = String(left);
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(function () {
+      left -= 1;
+      $("timer").textContent = String(Math.max(0, left));
+      if (left <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        finishBurn(rec.id);
       }
     }, 1000);
-    $("btnBurn").onclick = function(){
-      if(burnTimer){ clearInterval(burnTimer); burnTimer=null; }
-      burn(rec.id, true);
+    $("btnBurn").onclick = function () {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      finishBurn(rec.id);
     };
-    // mark as viewed immediately so refresh can't re-show
-    rec.views = (rec.views||0) + 1;
-    idbPut(rec).catch(function(){});
   }
 
-  function bootView(id){
-    idbGet(id).then(function(rec){
-      if(!rec || !rec.dataUrl){
-        $("goneMsg").textContent = "ما لقينا الصورة — يمكن اتشاهدت أو انحذفت أو الرابط من جهاز ثاني.";
-        show("stageGone");
-        return;
-      }
-      if(rec.expires && Date.now() > rec.expires){
-        burn(id, false).then(function(){
-          $("goneMsg").textContent = "انتهت صلاحية الرابط (أكثر من 24 ساعة).";
-          show("stageGone");
-        });
-        return;
-      }
-      if((rec.views||0) >= (rec.maxViews||1)){
-        burn(id, false).then(function(){
-          $("goneMsg").textContent = "اتعرضت قبل — العرض لمرة واحدة فقط.";
-          show("stageGone");
-        });
-        return;
-      }
-      startView(rec);
-    }).catch(function(){
-      $("goneMsg").textContent = "تعذر فتح التخزين المحلي.";
-      show("stageGone");
-    });
+  function finishBurn(id) {
+    delRec(id);
+    $("overlay").classList.add("on");
+    setTimeout(function () {
+      $("overlay").classList.remove("on");
+      $("goneMsg").textContent = "تم عرض الصورة وحذفها. نفس الرابط لن يفتحها مرة أخرى على هذا المتصفح.";
+      showStage("stageGone");
+      try {
+        // clean query from URL without reload if possible
+        if (history.replaceState) {
+          history.replaceState({}, "", pageUrl("").replace(/\?v=$/, "").replace(/\?v=$/, "view-once.html").replace("view-once.html?v=", "view-once.html"));
+          var clean = location.href.split("?")[0].split("#")[0];
+          if (!/view-once\.html$/i.test(clean)) clean = clean.replace(/\/?$/, "/") + "view-once.html";
+          history.replaceState({}, "", clean);
+        }
+      } catch (e) {}
+    }, 700);
   }
 
-  // route
-  var params = new URLSearchParams(location.search||"");
-  var v = params.get("v") || "";
-  if(v){
+  $("btnViewNow").addEventListener("click", function () {
+    try {
+      var rec = makeRecord();
+      // don't persist for view-now — pure session burn after timer
+      startView(rec, false);
+      // ensure gone after burn without storage
+      $("btnBurn").onclick = function () {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        $("overlay").classList.add("on");
+        setTimeout(function () {
+          $("overlay").classList.remove("on");
+          $("goneMsg").textContent = "اتحذفت من الشاشة. لو تبين رابط لمرة واحدة استخدمي الزر الثاني.";
+          showStage("stageGone");
+        }, 700);
+      };
+      // override timer end similarly
+      if (timerId) clearInterval(timerId);
+      var left = VIEW_SECS;
+      $("timer").textContent = String(left);
+      timerId = setInterval(function () {
+        left -= 1;
+        $("timer").textContent = String(Math.max(0, left));
+        if (left <= 0) {
+          clearInterval(timerId); timerId = null;
+          $("btnBurn").click();
+        }
+      }, 1000);
+    } catch (e) {
+      showErr(e.message || "تعذر العرض");
+    }
+  });
+
+  $("btnMakeLink").addEventListener("click", function () {
+    try {
+      var rec = makeRecord();
+      if (!saveRec(rec)) {
+        showErr("المتصفح رفض الحفظ (مساحة ممتلئة). جرّبي صورة أصغر أو «عرض الآن».");
+        return;
+      }
+      var link = pageUrl(rec.id);
+      $("linkOut").textContent = link;
+      $("btnOpen").href = link;
+      $("btnOpen").target = "_blank";
+      showStage("stageLink");
+    } catch (e) {
+      showErr(e.message || "تعذر إنشاء الرابط");
+    }
+  });
+
+  $("btnCopy").addEventListener("click", function () {
+    var t = $("linkOut").textContent || "";
+    function ok() {
+      $("copyOk").classList.add("on");
+      setTimeout(function () { $("copyOk").classList.remove("on"); }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(ok).catch(function () {
+        prompt("انسخي الرابط:", t);
+      });
+    } else {
+      prompt("انسخي الرابط:", t);
+      ok();
+    }
+  });
+
+  $("btnAgain").addEventListener("click", function () {
+    pending = null;
+    $("file").value = "";
+    $("previewWrap").classList.remove("on");
+    $("btnViewNow").disabled = true;
+    $("btnMakeLink").disabled = true;
+    showErr("");
+    showStage("stageCreate");
+  });
+
+  // boot route
+  var params = new URLSearchParams(location.search || "");
+  var v = params.get("v");
+  if (v) {
     document.title = "نقاء · عرض لمرة واحدة";
-    bootView(v);
+    var rec = loadRec(v);
+    if (!rec || !rec.dataUrl) {
+      $("goneMsg").textContent = "ما لقينا الصورة. غالباً: اتشاهدت قبل، أو الرابط من متصفح/جهاز ثاني، أو انمسح الكاش.";
+      showStage("stageGone");
+    } else if (rec.expires && Date.now() > rec.expires) {
+      delRec(v);
+      $("goneMsg").textContent = "انتهت صلاحية الرابط (أكثر من 24 ساعة).";
+      showStage("stageGone");
+    } else if ((rec.views || 0) >= (rec.maxViews || 1)) {
+      delRec(v);
+      $("goneMsg").textContent = "هذا الرابط اتشاهد قبل — لمرة واحدة فقط.";
+      showStage("stageGone");
+    } else {
+      startView(rec, true);
+    }
   } else {
-    show("stageCreate");
+    showStage("stageCreate");
   }
 })();
 </script>

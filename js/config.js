@@ -64,4 +64,14 @@ const BRAND_DOMAIN = {
   "GHD": "ghdhair.com",
   "Nuova Donatella": "nuovadonatella.com",
   "BaByliss PRO": "babylisspro.com"
+  "Dr.Melaxin": "drmelaxin.com",
+  "K-Secret": "ksecret.com",
+  "Seapuri": "seapuri.com",
+  "ViveLab": "vivelab.co.kr",
+  "LIANGYAN": "liangyan.com",
+  "LOLLIS": "lollis.com",
+  "epii": "epii.com",
+  "YC": "yc.com",
+  "Ultru": "ultru.com",
+  "Skin Doctor": "skindoctor.com",
 };

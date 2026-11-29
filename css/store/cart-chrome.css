@@ -381,3 +381,46 @@ html[data-theme="night"] .brands-tile .brand-logo{ background:#1c1714 !important
   -webkit-box-orient: vertical;
   word-break: break-word;
 }
+
+
+/* brands panel fixed solid layer — no moving background */
+.brands-panel,
+.cats-panel,
+.sections-panel{
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 200 !important;
+  background: #fdf8f6 !important;
+  overscroll-behavior: none !important;
+  touch-action: pan-y !important;
+  isolation: isolate;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+html[data-theme="night"] .brands-panel,
+html[data-theme="night"] .cats-panel,
+html[data-theme="night"] .sections-panel{
+  background: #12100e !important;
+}
+.brands-panel-body,
+.cats-panel .brands-panel-body{
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+body.brands-open,
+body.cats-open,
+body.sections-open{
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+/* keep logo tiles solid white so brand colors show cleanly */
+.brands-logo-wrap{
+  background: #ffffff !important;
+  border: 1px solid #efe4df !important;
+}
+.brands-tile .brand-logo{
+  background: #ffffff !important;
+  object-fit: contain !important;
+}

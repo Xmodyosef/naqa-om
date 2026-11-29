@@ -675,6 +675,7 @@ function openBrandsPanel(){
   panel.hidden = false;
   panel.classList.add("show");
   document.body.classList.add("brands-open");
+  try{ if(window.naqaScrollLock) naqaScrollLock.lock(); }catch(e){}
   try{ history.pushState({naqa:"brands"}, "", "#brands"); }catch(e){}
   naqaSetDockOn("brands");
 }
@@ -684,6 +685,7 @@ function closeBrandsPanel(fromRoute){
   panel.classList.remove("show");
   panel.hidden = true;
   document.body.classList.remove("brands-open");
+  try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){}
   if(!fromRoute){
     try{
       if((location.hash||"").replace(/^#/,"")==="brands") history.pushState({naqa:"shop"}, "", "#shop");
@@ -731,6 +733,7 @@ function openCatsPanel(){
   panel.hidden = false;
   panel.classList.add("show");
   document.body.classList.add("cats-open");
+  try{ if(window.naqaScrollLock) naqaScrollLock.lock(); }catch(e){}
   try{ history.pushState({naqa:"cats"}, "", "#sections"); }catch(e){}
   naqaSetDockOn("cats");
 }
@@ -740,6 +743,7 @@ function closeCatsPanel(fromRoute){
   panel.classList.remove("show");
   panel.hidden = true;
   document.body.classList.remove("cats-open");
+  try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){}
   if(!fromRoute){
     try{
       if((location.hash||"").replace(/^#/,"")==="sections") history.pushState({naqa:"shop"}, "", "#shop");

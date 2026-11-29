@@ -653,6 +653,8 @@ function openBrandsPanel(){
   var panel = document.getElementById("brandsPanel");
   var grid = document.getElementById("brandsPanelGrid");
   if(!panel || !grid) return;
+  try{ if(typeof closeCatsPanel==="function") closeCatsPanel(true); }catch(e){}
+  try{ if(typeof closeSectionsPanel==="function") closeSectionsPanel(true); }catch(e){}
   var en = (typeof lang!=="undefined" && lang==="en");
   var title = document.getElementById("brandsPanelTitle");
   if(title) title.textContent = en ? "Brands" : "الماركات";
@@ -697,10 +699,11 @@ function openBrandsPanel(){
 function closeBrandsPanel(fromRoute){
   var panel = document.getElementById("brandsPanel");
   if(!panel) return;
+  var wasOpen = document.body.classList.contains("brands-open") || panel.classList.contains("show") || !panel.hidden;
   panel.classList.remove("show");
   panel.hidden = true;
   document.body.classList.remove("brands-open");
-  try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){}
+  if(wasOpen){ try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){} }
   if(!fromRoute){
     try{
       if((location.hash||"").replace(/^#/,"")==="brands") history.pushState({naqa:"shop"}, "", "#shop");
@@ -755,10 +758,17 @@ function openCatsPanel(){
 function closeCatsPanel(fromRoute){
   var panel = document.getElementById("catsPanel");
   if(!panel) return;
+  var wasOpen = document.body.classList.contains("cats-open") || panel.classList.contains("show") || !panel.hidden;
   panel.classList.remove("show");
   panel.hidden = true;
   document.body.classList.remove("cats-open");
-  try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){}
+  /* also hide legacy sectionsPanel if present */
+  try{
+    var sp = document.getElementById("sectionsPanel");
+    if(sp){ sp.classList.remove("show"); sp.hidden = true; }
+    document.body.classList.remove("sections-open");
+  }catch(e){}
+  if(wasOpen){ try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){} }
   if(!fromRoute){
     try{
       if((location.hash||"").replace(/^#/,"")==="sections") history.pushState({naqa:"shop"}, "", "#shop");

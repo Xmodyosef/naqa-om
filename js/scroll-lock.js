@@ -21,9 +21,19 @@
           node.classList.contains("carousel-track") ||
           node.classList.contains("hero-swipe-track") ||
           node.classList.contains("campaign-products") ||
+          node.classList.contains("brands-panel-body") ||
+          node.classList.contains("brands-panel") ||
+          node.classList.contains("cats-panel") ||
+          node.classList.contains("sections-panel") ||
           node.id === "sheetCard" ||
           node.id === "cartBody" ||
-          node.id === "quizBody"
+          node.id === "quizBody" ||
+          node.id === "brandsPanel" ||
+          node.id === "brandsPanelGrid" ||
+          node.id === "catsPanel" ||
+          node.id === "catsPanelGrid" ||
+          node.id === "sectionsPanel" ||
+          node.id === "sectionsPanelGrid"
         )) return true;
       }
       node = node.parentNode;

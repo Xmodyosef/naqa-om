@@ -57,7 +57,7 @@
 |-------|--------|--------|
 | `core.js` | `js/core.js` | `js/admin/core.js` |
 | `app.js` | `js/app.js` | `js/admin/app.js` |
-| `products.js` | لا (كتالوج في `data/brands`) | `js/admin/products.js` |
+| `products.js` (جذر) | **محذوف** — كان stub فارغ | الكتالوج: `data/products.min.js` / admin: `data/products.admin.min.js` |
 
 ---
 

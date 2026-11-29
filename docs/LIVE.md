@@ -241,6 +241,16 @@ admin.html → Firebase Auth (إيميل/Google)
 - `og:locale` = `ar_OM`؛ أُزيل `og:locale:alternate` الإنجليزي المضلل.
 - صفحات `barcode/{SKU}/`: عربية؛ عند **إعادة بناء SEO بطلب صريح** يضيف السكربت نفس hreflang على كل صفحة. **لم** نُعد تشغيل `build-seo-pages.js` في هذه الدفعة (قفل AGENTS §29).
 
+
+## 10c) تنظيف ميت (2026-11-29 — دفعة هـ)
+
+- مفتاح i18n `scent` / `عطور` حُذف من `js/core.js` (0 منتجات، لا زر في الواجهة — AGENTS §15).
+- `A.CATS` في اللوحة بلا «عطور».
+- حُذف stub الجذر `products.js` (غير محمّل). رسالة الفراغ: `catalog missing (data/products.min.js)`.
+- حُذف `data/products.bundle.min.js` (يتيم — الحي: `products.min.js` + `products.admin.min.js`).
+- **أُبقي** `naqaStartCampRails` stub (قفل عدم auto-crawl).
+- **لم** نُمسّ طبقات CSS hero القديمة في `base.css` (خطر بصري — مراجعة لاحقاً إن لزم).
+
 ## 10) صفحات الباركود SEO (ترتيب المستودع)
 
 - **الصفحات الكاملة:** `barcode/{SKU}/index.html` فقط.
@@ -254,3 +264,13 @@ admin.html → Firebase Auth (إيميل/Google)
 - إعدادات → عملاء · تقييمات · مالية (+ إعدادات المتجر/الحساب)
 - رئيسية → ملخص يوم + تحليلات سريعة
 - بدون سايدبار
+
+
+## 11) تنظيف ميت (2026-11-29 — دفعة هـ)
+
+- **حُذف** `products.js` (جذر): stub يضع `NAQA_PRODUCTS=[]` ولا يُحمَّل من أي HTML.
+- **حُذف** `data/products.bundle.min.js` (~260KB): لا يوجد `src`/`fetch` له. المصدر: `data/products.bundle.js` · المتجر: `products.min.js` · اللوحة: `products.admin.min.js`.
+- رسالة خطأ `js/app.js` / `store.min.js`: تشير الآن إلى `data/products.min.js`.
+- **أُبقي** مفاتيح `scent`/`عطور` في i18n + `catLabel` + admin CATS (حتى بلا زر في الشريط حالياً — للوحة والبيانات).
+- **لم** نُعد تشغيل `build-seo-pages.js` · **لم** نلمس البنر.
+

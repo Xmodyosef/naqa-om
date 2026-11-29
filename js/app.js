@@ -510,7 +510,7 @@ document.addEventListener("focusin", function(e){
 
 function boot(){
   try{
-    if(!products.length) throw new Error("products.js missing");
+    if(!products.length) throw new Error("catalog missing (data/products.min.js)");
     /* Public store: cloud overrides. Cache last map so hidden products do not flash. */
     var OV_CACHE = "naqa_ov_pub_v2";
     function naqaApplyOverrides(remote, opts){

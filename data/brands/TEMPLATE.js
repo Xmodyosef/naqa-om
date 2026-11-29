@@ -2,7 +2,7 @@
    New product template — paste inside the brand file
    1) غيّري id لرقم غير مستخدم (أكبر من آخر id)
    2) املئي nameAr / nameEn و descAr / descEn و useAr / useEn
-   3) price بالريال العماني · cat من: عناية | مكياج | شعر | عطور | أدوات | أخرى
+   3) price بالريال العماني · cat من: عناية | وجه | شفاه | عيون | حواجب | أدوات | شعر  (لا عطور — قفل المتجر)
    4) أضيفي الفاصلة بين المنتجات داخل push(...)
 */
 window.NAQA_PRODUCTS = window.NAQA_PRODUCTS || [];

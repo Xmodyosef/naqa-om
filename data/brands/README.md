@@ -17,7 +17,7 @@
 | useAr / useEn | الاستعمال | How to use |
 | skinAr / skinEn | يناسب | Best for |
 | brand | اسم الماركة الإنجليزي المعتمد | Brand |
-| cat | عناية / مكياج / شعر / عطور / أدوات | Category |
+| cat | عناية / وجه / شفاه / عيون / حواجب / أدوات / شعر | Category (no عطور) |
 | price | السعر ر.ع **شامل الضريبة ٥٪** | Price OMR incl. 5% VAT |
 | sku | داخلي للطلبات فقط (ما يظهر للزبون) | Internal only |
 | imgs | 4–5 صور | 4–5 images |
@@ -84,7 +84,7 @@
 
 ## Bundle (performance)
 
-The live store loads **one** file: `data/products.bundle.js` (not each brand file).
+The live store loads **one** cards file: `data/products.min.js` (built from brand files). Admin loads `data/products.admin.min.js` (from full `products.bundle.js`).
 
 After you edit any `data/brands/*.js`:
 
@@ -92,7 +92,7 @@ After you edit any `data/brands/*.js`:
 node scripts/build-products-bundle.js
 ```
 
-Then commit `data/products.bundle.js` with the brand change.
+Then commit `data/products.min.js` + `data/products.admin.min.js` (+ `products.bundle.js` / detail if changed).
 
 
 ## Refresh product copy (descriptions)

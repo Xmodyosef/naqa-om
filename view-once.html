@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>نقاء · صورة لمرة واحدة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#fdf8f6; --fg:#1f1a17; --muted:#6b625c; --line:#efe4df;
+    --rose:#8d3048; --rose-soft:#f3e2e6; --card:#fff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);
+    font-family:"Noto Kufi Arabic",system-ui,sans-serif}
+  body{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+  .wrap{max-width:480px;margin:0 auto}
+  h1{font-size:1.25rem;margin:0 0 6px;font-weight:800}
+  .sub{color:var(--muted);font-size:.88rem;line-height:1.55;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;box-shadow:0 8px 24px rgba(50,30,25,.06);margin-bottom:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:0 18px;border-radius:14px;border:0;font:inherit;font-weight:800;
+    cursor:pointer;width:100%;text-decoration:none}
+  .btn-primary{background:var(--rose);color:#fff}
+  .btn-ghost{background:var(--rose-soft);color:var(--rose)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .drop{border:2px dashed #e0c8cf;border-radius:16px;padding:28px 14px;text-align:center;
+    background:linear-gradient(180deg,#fff,#faf4f5);cursor:pointer}
+  .drop strong{display:block;margin-bottom:6px}
+  .drop span{color:var(--muted);font-size:.82rem}
+  input[type=file]{display:none}
+  .preview{width:100%;max-height:320px;object-fit:contain;border-radius:14px;background:#f7f0f1;display:none}
+  .row{display:flex;gap:8px;margin-top:12px}
+  .row .btn{flex:1}
+  .linkbox{word-break:break-all;background:#f7f0f1;border-radius:12px;padding:12px;
+    font-size:.78rem;line-height:1.5;direction:ltr;text-align:left}
+  .pill{display:inline-block;background:var(--rose-soft);color:var(--rose);
+    font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .note{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:10px}
+  .gone{text-align:center;padding:40px 12px}
+  .gone b{display:block;font-size:1.1rem;margin-bottom:8px}
+  .timer{font-size:2rem;font-weight:800;color:var(--rose);margin:12px 0}
+  .stage{display:none}
+  .stage.on{display:block}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .back{color:var(--rose);font-weight:800;text-decoration:none;font-size:.9rem}
+  .err{color:#b42318;font-size:.85rem;margin-top:8px}
+  .ok{color:#1b7a3d;font-size:.85rem;margin-top:8px}
+  .view-img{width:100%;border-radius:16px;background:#111;max-height:70vh;object-fit:contain}
+  .shield{position:fixed;inset:0;background:rgba(20,10,12,.92);display:none;align-items:center;
+    justify-content:center;z-index:50;padding:20px;color:#fff;text-align:center}
+  .shield.on{display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="./">← المتجر</a>
+      <span class="pill">تجربة · لمرة واحدة</span>
+    </div>
+
+    <!-- CREATE -->
+    <section id="stageCreate" class="stage on">
+      <h1>صورة تُحذف بعد المشاهدة</h1>
+      <p class="sub">ارفعي صورة، خذي رابطًا مؤقتًا. أول ما ينفتح الرابط تُعرض ثم تُحذف من هذا المتصفح (وما يعود يشتغل).</p>
+
+      <div class="card">
+        <label class="drop" id="drop">
+          <strong>اضغطي لاختيار صورة</strong>
+          <span>JPG / PNG / WEBP · يُفضّل أقل من 3MB</span>
+          <input type="file" id="file" accept="image/*" />
+        </label>
+        <img class="preview" id="preview" alt="معاينة" />
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="btn btn-primary" id="btnCreate" disabled>إنشاء رابط لمرة واحدة</button>
+        </div>
+        <p class="note">الرابط يعمل على <b>نفس الجهاز/المتصفح</b> لهذه التجربة. بعد أول مشاهدة يُحذف نهائيًا من التخزين المحلي.</p>
+        <p class="err" id="createErr" hidden></p>
+      </div>
+    </section>
+
+    <!-- LINK READY -->
+    <section id="stageLink" class="stage">
+      <h1>الرابط جاهز ✓</h1>
+      <p class="sub">انسخيه وافتحيه في تبويب جديد لتجربة «المشاهدة مرة واحدة».</p>
+      <div class="card">
+        <div class="linkbox" id="linkOut"></div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="btnCopy">نسخ الرابط</button>
+          <a class="btn btn-ghost" id="btnOpen" href="#" target="_blank" rel="noopener">فتح التجربة</a>
+        </div>
+        <p class="ok" id="copyOk" hidden>تم النسخ</p>
+        <p class="note">الرمز: <b id="tokenOut"></b> · صلاحية 24 ساعة أو أول مشاهدة</p>
+        <button type="button" class="btn btn-ghost" id="btnNew" style="margin-top:10px">صورة جديدة</button>
+      </div>
+    </section>
+
+    <!-- VIEW -->
+    <section id="stageView" class="stage">
+      <h1>عرض لمرة واحدة</h1>
+      <p class="sub" id="viewSub">ستُحذف الصورة بعد الإغلاق أو بعد انتهاء العدّاد.</p>
+      <div class="card">
+        <img class="view-img" id="viewImg" alt="صورة مؤقتة" />
+        <div class="timer" id="timer">10</div>
+        <button type="button" class="btn btn-primary" id="btnBurn">حذف الآن وإغلاق</button>
+        <p class="note">تصوير الشاشة ممكن تقنيًا — هذه تجربة خصوصية للمتجر وليست ضمانًا أمنيًا مطلقًا.</p>
+      </div>
+    </section>
+
+    <!-- GONE -->
+    <section id="stageGone" class="stage">
+      <div class="card gone">
+        <b>الصورة غير متاحة</b>
+        <p class="sub" id="goneMsg">إما اتشاهدت قبل، أو انتهت صلاحيتها، أو الرابط غلط.</p>
+        <a class="btn btn-primary" href="view-once.html">إنشاء صورة جديدة</a>
+        <a class="btn btn-ghost" href="./" style="margin-top:8px">العودة للمتجر</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="shield" id="shield">
+    <b style="font-size:1.2rem;margin-bottom:8px">تم الحذف</b>
+    <span>ما عاد هذا الرابط يفتح الصورة</span>
+  </div>
+
+<script>
+(function(){
+  var DB_NAME = "naqa_view_once";
+  var STORE = "images";
+  var MAX_W = 1200;
+  var QUALITY = 0.72;
+  var TTL_MS = 24 * 60 * 60 * 1000;
+  var VIEW_SECS = 12;
+
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    ["stageCreate","stageLink","stageView","stageGone"].forEach(function(s){
+      $(s).classList.toggle("on", s===id);
+    });
+  }
+  function token(){
+    var a = new Uint8Array(12);
+    crypto.getRandomValues(a);
+    return Array.from(a).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+  }
+  function absLink(t){
+    var u = new URL(location.href);
+    u.search = "";
+    u.hash = "";
+    u.pathname = u.pathname.replace(/[^/]+$/, "view-once.html");
+    if(u.pathname.indexOf("view-once.html")<0){
+      u.pathname = u.pathname.replace(/\/?$/, "/") + "view-once.html";
+    }
+    u.search = "v=" + encodeURIComponent(t);
+    return u.toString();
+  }
+
+  function openDb(){
+    return new Promise(function(resolve, reject){
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }
+  function idbPut(rec){
+    return openDb().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(rec);
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    });
+  }
+  function idbGet(id){
+    return openDb().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(STORE, "readonly");
+        var r = tx.objectStore(STORE).get(id);
+        r.onsuccess = function(){ resolve(r.result || null); };
+        r.onerror = function(){ reject(r.error); };
+      });
+    });
+  }
+  function idbDel(id){
+    return openDb().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    });
+  }
+
+  function compress(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, MAX_W / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        var dataUrl = canvas.toDataURL("image/jpeg", QUALITY);
+        resolve(dataUrl);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("تعذر قراءة الصورة")); };
+      img.src = url;
+    });
+  }
+
+  var fileInput = $("file");
+  var drop = $("drop");
+  var preview = $("preview");
+  var btnCreate = $("btnCreate");
+  var createErr = $("createErr");
+  var pendingData = null;
+
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(){
+    createErr.hidden = true;
+    var f = fileInput.files && fileInput.files[0];
+    if(!f){ btnCreate.disabled = true; pendingData=null; preview.style.display="none"; return; }
+    if(!/^image\//.test(f.type)){
+      createErr.hidden=false; createErr.textContent="الملف ليس صورة";
+      btnCreate.disabled=true; return;
+    }
+    compress(f).then(function(dataUrl){
+      pendingData = dataUrl;
+      preview.src = dataUrl;
+      preview.style.display = "block";
+      btnCreate.disabled = false;
+    }).catch(function(e){
+      createErr.hidden=false; createErr.textContent=e.message||"خطأ";
+      btnCreate.disabled=true;
+    });
+  });
+
+  btnCreate.addEventListener("click", function(){
+    if(!pendingData) return;
+    btnCreate.disabled = true;
+    var id = token();
+    var rec = {
+      id: id,
+      dataUrl: pendingData,
+      created: Date.now(),
+      expires: Date.now() + TTL_MS,
+      views: 0,
+      maxViews: 1
+    };
+    idbPut(rec).then(function(){
+      try{ localStorage.setItem("naqa_vo_"+id, "1"); }catch(e){}
+      var link = absLink(id);
+      $("linkOut").textContent = link;
+      $("tokenOut").textContent = id.slice(0,10)+"…";
+      $("btnOpen").href = link;
+      show("stageLink");
+    }).catch(function(e){
+      createErr.hidden=false;
+      createErr.textContent = "تعذر الحفظ: " + (e && e.message ? e.message : e);
+      btnCreate.disabled = false;
+    });
+  });
+
+  $("btnCopy").addEventListener("click", function(){
+    var t = $("linkOut").textContent;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){
+        $("copyOk").hidden=false;
+        setTimeout(function(){ $("copyOk").hidden=true; }, 2000);
+      });
+    } else {
+      var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); $("copyOk").hidden=false; }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+  $("btnNew").addEventListener("click", function(){
+    pendingData=null; fileInput.value=""; preview.style.display="none"; btnCreate.disabled=true;
+    show("stageCreate");
+  });
+
+  var burnTimer = null;
+  function burn(id, immediate){
+    return idbDel(id).then(function(){
+      try{ localStorage.removeItem("naqa_vo_"+id); }catch(e){}
+      if(immediate){
+        $("shield").classList.add("on");
+        setTimeout(function(){
+          $("shield").classList.remove("on");
+          $("goneMsg").textContent = "تم عرض الصورة وحذفها. الرابط لم يعد يعمل.";
+          show("stageGone");
+        }, immediate===true?900:0);
+      }
+    });
+  }
+
+  function startView(rec){
+    show("stageView");
+    $("viewImg").src = rec.dataUrl;
+    var left = VIEW_SECS;
+    $("timer").textContent = left;
+    if(burnTimer) clearInterval(burnTimer);
+    burnTimer = setInterval(function(){
+      left--;
+      $("timer").textContent = Math.max(0, left);
+      if(left<=0){
+        clearInterval(burnTimer); burnTimer=null;
+        burn(rec.id, true);
+      }
+    }, 1000);
+    $("btnBurn").onclick = function(){
+      if(burnTimer){ clearInterval(burnTimer); burnTimer=null; }
+      burn(rec.id, true);
+    };
+    // mark as viewed immediately so refresh can't re-show
+    rec.views = (rec.views||0) + 1;
+    idbPut(rec).catch(function(){});
+  }
+
+  function bootView(id){
+    idbGet(id).then(function(rec){
+      if(!rec || !rec.dataUrl){
+        $("goneMsg").textContent = "ما لقينا الصورة — يمكن اتشاهدت أو انحذفت أو الرابط من جهاز ثاني.";
+        show("stageGone");
+        return;
+      }
+      if(rec.expires && Date.now() > rec.expires){
+        burn(id, false).then(function(){
+          $("goneMsg").textContent = "انتهت صلاحية الرابط (أكثر من 24 ساعة).";
+          show("stageGone");
+        });
+        return;
+      }
+      if((rec.views||0) >= (rec.maxViews||1)){
+        burn(id, false).then(function(){
+          $("goneMsg").textContent = "اتعرضت قبل — العرض لمرة واحدة فقط.";
+          show("stageGone");
+        });
+        return;
+      }
+      startView(rec);
+    }).catch(function(){
+      $("goneMsg").textContent = "تعذر فتح التخزين المحلي.";
+      show("stageGone");
+    });
+  }
+
+  // route
+  var params = new URLSearchParams(location.search||"");
+  var v = params.get("v") || "";
+  if(v){
+    document.title = "نقاء · عرض لمرة واحدة";
+    bootView(v);
+  } else {
+    show("stageCreate");
+  }
+})();
+</script>
+</body>
+</html>

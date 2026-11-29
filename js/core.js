@@ -22,6 +22,7 @@ function brandMark(brand, opts){
   /* default (cards): icon + name side by side */
   return '<button type="button" class="brand-link" data-brand="'+esc(brand)+'">'+mark+'<span>'+esc(brand)+'</span></button>';
 }
+try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
 function routeHash(){ return decodeURIComponent((location.hash||"").replace(/^#/,"")); }
 /** Barcode/SKU path segment only (no #, no p/). */
 function productRouteKey(p){
@@ -114,7 +115,7 @@ function productHref(p){
   return location.origin + siteBasePath() + (key?("?sku="+key):"");
 }
 function applyRoute(){
-  try{ var __h=(location.hash||"").replace(/^#/,""); if(__h==="brands"){ if(typeof openBrandsPanel==="function") openBrandsPanel(); return; } if(document.body.classList.contains("brands-open") && __h!=="brands" && __h.indexOf("b/")!==0){ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); } }catch(__e){}
+  try{ var __h=(location.hash||"").replace(/^#/,""); if(__h==="brands"){ if(typeof openBrandsPanel==="function") openBrandsPanel(); return; } if(__h==="sections"){ if(typeof openCatsPanel==="function") openCatsPanel(); return; } if(document.body.classList.contains("brands-open") && __h!=="brands" && __h.indexOf("b/")!==0){ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); } if(document.body.classList.contains("cats-open") && __h!=="sections"){ if(typeof closeCatsPanel==="function") closeCatsPanel(true); } }catch(__e){}
 
   /* Product lives on the store URL: ?sku=BARCODE (also legacy path or #) */
   var searchKey=productKeyFromSearch();
@@ -539,7 +540,7 @@ const ui={
   ship:"Oman delivery", order:"WhatsApp order", contact:"Contact", shopH:"Shop", orders:"Order on WhatsApp",
   skin:"Skincare", faceL:"Face", hairL:"Hair", admin:"Admin", blurb:"Care and makeup · Oman store", copy:"Naqa · Oman",
   about:"About", how:"How to use", skinT:"Best for", also:"You may also like", same:"More from this brand", back:"Back",
-  sku:"رمز المنتج", logo:"Naqa", tag:"Care & Makeup", footAbout:"Naqa — your Omani destination for authentic care and curated makeup. VAT-inclusive prices and delivery across Oman.", shipBar:"Naqa · Oman delivery · under 30: +2 · 30+: free · COD +1.5 · prices include 5% VAT", shipFree:"Under 30: delivery 2 · 30+: free · COD +1.5", sortNew:"Newest", sortLow:"Lowest price", sortHigh:"Highest price", sortOff:"Biggest discount", banHotSub:"Customer favorites · in-demand brands", banYearSub:"30% off selected items for a limited time",
+  sku:"SKU", logo:"Naqa", tag:"Care & Makeup", footAbout:"Naqa — your Omani destination for authentic care and curated makeup. VAT-inclusive prices and delivery across Oman.", shipBar:"Naqa · Oman delivery · under 30: +2 · 30+: free · COD +1.5 · prices include 5% VAT", shipFree:"Under 30: delivery 2 · 30+: free · COD +1.5", sortNew:"Newest", sortLow:"Lowest price", sortHigh:"Highest price", sortOff:"Biggest discount", banHotSub:"Customer favorites · in-demand brands", banYearSub:"30% off selected items for a limited time",
   openImg:"Tap image to enlarge", barEmpty:"Cart is empty", barHint:"Add products from the list", barItems:n=>n+" items in cart", barOpen:"Open cart", barCheckout:"Checkout", hot:"Best sellers", year:"Year-end deals", viewAll:"View all", offTag:n=>"−"+n+"%",
   quizBtn:"Skin quiz ✨", themeDay:"Day", themeNight:"Night", themeAuto:"Auto", docTitle:"Naqa · Care & Makeup | Naqa Oman",
   saved:"Saved", savedOn:"Hide saved", wishEmpty:"Nothing saved yet. Tap the heart on a product.",

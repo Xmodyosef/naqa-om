@@ -475,9 +475,9 @@ html[dir="ltr"] .card-price-float{ /* same absolute end */ }
   border-radius:999px; padding:2px 8px;
 }
 .card-v2 .card-name{
-  font-size:.9rem; font-weight:800; line-height:1.45;
-  display:block;
-  overflow:visible; text-align:start; width:100%;
+  font-size:.9rem; font-weight:800; line-height:1.4;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; text-align:start; width:100%;
   max-width:100%;
   border:0; background:none; padding:0; color:var(--fg);
   cursor:pointer;
@@ -485,6 +485,7 @@ html[dir="ltr"] .card-price-float{ /* same absolute end */ }
   word-break:normal;
   overflow-wrap:break-word;
   hyphens:none;
+  min-height:2.8em; max-height:2.8em;
 }
 .card-v2 .card-body{
   padding:12px 14px 14px;
@@ -492,7 +493,17 @@ html[dir="ltr"] .card-price-float{ /* same absolute end */ }
   gap:8px;
   overflow:visible;
   min-width:0;
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  min-height:148px;
 }
+.card-v2 .card-benefit{
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1;
+  overflow:hidden; max-height:1.4em; font-size:.72rem; color:var(--muted);
+  min-height:1.2em;
+}
+.card-v2 .card-actions-v2{ margin-top:auto; }
 .card-v2 .card-price{ font-size:1.02rem; }
 .card-actions-v2{
   display:grid;
@@ -1244,6 +1255,13 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
   background:var(--card,#fff); border:1px solid var(--line);
   border-radius:18px; overflow:hidden; min-width:0;
   display:flex; flex-direction:column;
+  min-height:100%;
+}
+.camp-product-body{ min-height:72px; }
+.camp-product-name{
+  display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  white-space:normal !important; overflow:hidden !important; text-overflow:ellipsis;
+  min-height:2.2em; max-height:2.4em;
 }
 .camp-product-media{ background:#fff; border-radius:16px; aspect-ratio:1; display:grid; place-items:center; overflow:hidden; border:1px solid var(--line); padding:4px; }
 .camp-product-media img{ width:100%; height:170px; object-fit:contain; display:block; padding:4px; box-sizing:border-box; filter:drop-shadow(0 6px 12px rgba(20,8,14,.08)); }
@@ -1808,4 +1826,62 @@ html[lang="en"] .hero-slide-copy{align-items:flex-start!important;direction:ltr!
   color: #fff;
   border-color: var(--rose-deep);
   box-shadow: 0 6px 14px rgba(141,48,72,.25);
+}
+
+
+/* ===== Fix batch 2026-11-29u: equal cards + clamp + overscroll ===== */
+html, body{
+  overscroll-behavior-y: contain;
+}
+.grid, #grid{
+  align-items: stretch;
+}
+.card, .card-v2{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.card-v2 .card-body, .card .card-body{
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.card-v2 .card-name, .card .card-name{
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  white-space: normal !important;
+  max-height: 2.9em;
+  line-height: 1.45;
+}
+.card-benefit{
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 2.6em;
+  font-size: .72rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.card-actions, .card-actions-v2{
+  margin-top: auto;
+}
+.card-v2 .card-visual, .card .card-visual{
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+}
+/* Product sheet denser side padding on mobile */
+@media (max-width: 480px){
+  .sheet-card, #sheetCard{
+    padding-inline: 14px;
+  }
+  .sheet-detail-grid{
+    gap: 8px 12px;
+  }
 }

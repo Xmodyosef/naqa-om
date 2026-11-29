@@ -318,3 +318,24 @@ html[data-theme="night"] .sheet.show .sheet-actions{
 .carousel[data-count="1"] .carousel-slide img{
   touch-action: pan-y pinch-zoom;
 }
+
+
+/* naqa-sheet-pad-fix */
+.sheet.show:not(.qv) .sheet-card,
+.sheet.show:not(.qv) #sheetCard{
+  padding-inline: 16px;
+  box-sizing: border-box;
+}
+.sheet-detail-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 14px;
+  margin:12px 0;
+}
+.sheet-detail{ min-width:0; }
+.sheet-detail b{ display:block; font-size:.72rem; color:var(--muted); margin-bottom:2px; }
+.sheet-detail span{ display:block; font-size:.88rem; font-weight:700; word-break:break-word; }
+@media(max-width:420px){
+  .sheet.show:not(.qv) .sheet-card,
+  .sheet.show:not(.qv) #sheetCard{ padding-inline:14px; }
+}

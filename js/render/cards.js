@@ -175,7 +175,7 @@ function cardHTML(p){
     +priceHTML(p)
     +'<div class="card-actions card-actions-v2">'
     +productCartControls(p.id, {})
-    +'<button class="btn-open-ghost" data-open="'+p.id+'" type="button">'+T("open")+'</button>'
+    +'<button class="btn-open-ghost" data-qv="'+p.id+'" type="button">'+T("qv")+'</button>'
     +'</div></div></article>';
 }
 function shelfBanner(kind, list){

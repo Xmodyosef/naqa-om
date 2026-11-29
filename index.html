@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261129s" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261129s" />
+<link rel="preload" href="css/store.min.css?v=20261129u" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261129u" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -446,6 +446,26 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   </div>
 </div>
 
+<div class="brands-panel sections-panel" id="sectionsPanel" role="dialog" aria-modal="true" aria-labelledby="sectionsPanelTitle" hidden>
+  <div class="brands-panel-head">
+    <h2 id="sectionsPanelTitle">الأقسام</h2>
+    <button type="button" class="brands-close" id="sectionsClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="brands-panel-body">
+    <div class="brands-panel-grid sections-panel-grid" id="sectionsPanelGrid"></div>
+  </div>
+</div>
+
+<div class="brands-panel cats-panel" id="catsPanel" role="dialog" aria-modal="true" aria-labelledby="catsPanelTitle" hidden>
+  <div class="brands-panel-head">
+    <h2 id="catsPanelTitle">الأقسام</h2>
+    <button type="button" class="brands-close" id="catsClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="brands-panel-body">
+    <div class="brands-panel-grid cats-panel-grid" id="catsPanelGrid"></div>
+  </div>
+</div>
+
 <nav class="dock" id="dock" aria-label="تنقل سريع">
   <button type="button" class="dock-item on" data-dock="home" id="dockHome">
     <span class="dock-ico" aria-hidden="true">⌂</span>
@@ -541,8 +561,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261129s"></script>
-<script defer src="js/hero-swipe.js?v=20261129s"></script>
+<script defer src="js/store.min.js?v=20261129u"></script>
+<script defer src="js/hero-swipe.js?v=20261129e"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {

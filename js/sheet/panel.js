@@ -188,7 +188,7 @@ async function openSheet(id, mode, reset){
       <div class="sheet-detail-grid" aria-label="${lang==="en"?"Product details":"تفاصيل المنتج"}">
         <div class="sheet-detail"><b>${lang==="en"?"Brand":"الماركة"}</b><span>${esc(p.brand||"—")}</span></div>
         <div class="sheet-detail"><b>${lang==="en"?"Category":"التصنيف"}</b><span>${esc((typeof catLabel!=="undefined"&&catLabel[p.cat])? (typeof T==="function"?T(catLabel[p.cat]):p.cat) : (p.cat||"—"))}</span></div>
-        <div class="sheet-detail"><b>SKU</b><span>${esc(p.sku||"—")}</span></div>
+        <div class="sheet-detail"><b>${typeof T==="function"?T("sku"):(lang==="en"?"SKU":"رمز المنتج")}</b><span>${esc(p.sku||"—")}</span></div>
         <div class="sheet-detail"><b>${lang==="en"?"Best for":"الأنسب لـ"}</b><span>${esc(typeof pskin==="function"?pskin(p):(p.skinAr||p.skinEn||"—"))}</span></div>
       </div>
       <h4 class="block-h">${T("how")}</h4>

@@ -494,6 +494,15 @@ document.addEventListener("focusin", function(e){
 
 function boot(){
   try{
+    try{
+      if(window.history && "scrollRestoration" in window.history){
+        window.history.scrollRestoration = "manual";
+      }
+    }catch(e){}
+    try{
+      document.documentElement.style.overscrollBehaviorY = "contain";
+      document.body.style.overscrollBehaviorY = "contain";
+    }catch(e){}
     if(!products.length) throw new Error("catalog missing (data/products.min.js)");
     /* Public store: cloud overrides. Cache last map so hidden products do not flash. */
     var OV_CACHE = "naqa_ov_pub_v2";
@@ -681,6 +690,106 @@ function closeBrandsPanel(fromRoute){
     }catch(e){}
   }
 }
+
+/* Categories panel — mirror brands panel (dock → dedicated space) */
+var NAQA_CAT_TILES = [
+  { id:"all", ar:"الكل", en:"All", em:"▣" },
+  { id:"عناية", ar:"عناية", en:"Care", em:"✨" },
+  { id:"وجه", ar:"وجه", en:"Face", em:"💄" },
+  { id:"شفاه", ar:"شفاه", en:"Lips", em:"💋" },
+  { id:"عيون", ar:"عيون", en:"Eyes", em:"👁" },
+  { id:"حواجب", ar:"حواجب", en:"Brows", em:"✏️" },
+  { id:"أدوات", ar:"أدوات", en:"Tools", em:"🔧" },
+  { id:"شعر", ar:"شعر", en:"Hair", em:"🧴" }
+];
+function naqaCountCat(catId){
+  var n = 0;
+  (products||[]).forEach(function(p){
+    if(!p || p.hidden) return;
+    if(catId==="all"){ n++; return; }
+    if(p.cat === catId) n++;
+  });
+  return n;
+}
+function openCatsPanel(){
+  var panel = document.getElementById("catsPanel");
+  var grid = document.getElementById("catsPanelGrid");
+  if(!panel || !grid) return;
+  try{ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); }catch(e){}
+  var en = (typeof lang!=="undefined" && lang==="en");
+  var title = document.getElementById("catsPanelTitle");
+  if(title) title.textContent = en ? "Categories" : "الأقسام";
+  grid.innerHTML = NAQA_CAT_TILES.map(function(row){
+    var label = en ? row.en : row.ar;
+    var count = naqaCountCat(row.id);
+    return '<button type="button" class="cats-tile" data-pick-cat="'+esc(row.id)+'">'
+      + '<span class="c-em" aria-hidden="true">'+row.em+'</span>'
+      + '<span class="c-name">'+esc(label)+'</span>'
+      + '<span class="c-count">'+(en ? (count+" items") : (count+" منتج"))+'</span>'
+      + '</button>';
+  }).join("");
+  panel.hidden = false;
+  panel.classList.add("show");
+  document.body.classList.add("cats-open");
+  try{ history.pushState({naqa:"cats"}, "", "#sections"); }catch(e){}
+  naqaSetDockOn("cats");
+}
+function closeCatsPanel(fromRoute){
+  var panel = document.getElementById("catsPanel");
+  if(!panel) return;
+  panel.classList.remove("show");
+  panel.hidden = true;
+  document.body.classList.remove("cats-open");
+  if(!fromRoute){
+    try{
+      if((location.hash||"").replace(/^#/,"")==="sections") history.pushState({naqa:"shop"}, "", "#shop");
+    }catch(e){}
+  }
+}
+function pickCatFromPanel(catId){
+  if(!catId) return;
+  closeCatsPanel(true);
+  try{ if(typeof closeSectionsPanel==="function") closeSectionsPanel(true); }catch(e){}
+  try{ if(typeof closeSheet==="function") closeSheet(true); }catch(e){}
+  /* Prefer curated section page when available (care/face maps → catalogs) */
+  if(typeof openSectionPage==="function" && catId !== "all"){
+    openSectionPage(catId);
+    naqaSetDockOn("home");
+    return;
+  }
+  currentCat = catId;
+  currentBrand = "";
+  currentCatalog = "";
+  currentConcern = "";
+  query = "";
+  if(typeof wishView!=="undefined") wishView = false;
+  catalogBrowse = (catId !== "all");
+  window.__naqaShelfFilter = "";
+  var s = document.getElementById("search"); if(s) s.value = "";
+  var clr = document.getElementById("searchClear"); if(clr) clr.hidden = true;
+  document.querySelectorAll("#cats [data-cat]").forEach(function(b){
+    b.classList.toggle("on", b.dataset.cat === catId);
+  });
+  try{
+    history.pushState({naqa:"cat"}, "", catId==="all" ? "#shop" : "#c/"+encodeURIComponent(catId));
+  }catch(e){}
+  if(typeof render==="function") render();
+  if(catId !== "all"){
+    var p = document.getElementById("products");
+    if(p) p.scrollIntoView({behavior:"smooth", block:"start"});
+  } else {
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  naqaSetDockOn("home");
+}
+window.openCatsPanel = openCatsPanel;
+window.closeCatsPanel = closeCatsPanel;
+window.pickCatFromPanel = pickCatFromPanel;
+window.openSectionsPanel = openCatsPanel;
+window.closeSectionsPanel = closeCatsPanel;
+window.pickSectionFromPanel = pickCatFromPanel;
+
+
 function pickBrandFromPanel(name){
   if(!name) return;
   closeBrandsPanel(true);
@@ -703,6 +812,7 @@ function pickBrandFromPanel(name){
   naqaSetDockOn("home");
 }
 
+
 function naqaBindDock(){
   var dock = document.getElementById("dock");
   if(!dock || dock.__naqaBound) return;
@@ -718,6 +828,17 @@ function naqaBindDock(){
         var t = e.target.closest("[data-pick-brand]");
         if(!t) return;
         pickBrandFromPanel(t.getAttribute("data-pick-brand"));
+      });
+    }
+    var cc = document.getElementById("catsClose");
+    if(cc && !cc.__naqa){ cc.__naqa=1; cc.onclick=function(){ closeCatsPanel(); naqaSetDockOn("home"); }; }
+    var cg = document.getElementById("catsPanelGrid");
+    if(cg && !cg.__naqa){
+      cg.__naqa=1;
+      cg.addEventListener("click", function(e){
+        var t = e.target.closest("[data-pick-cat]");
+        if(!t) return;
+        pickCatFromPanel(t.getAttribute("data-pick-cat"));
       });
     }
   }catch(e){}
@@ -738,6 +859,8 @@ function naqaBindDock(){
       naqaSetDockOn("home");
       try{ if(typeof closeSheet==="function") closeSheet(true); }catch(err){}
       try{ if(typeof closeCart==="function") closeCart(); }catch(err){}
+      try{ if(typeof closeCatsPanel==="function") closeCatsPanel(true); }catch(err){}
+      try{ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); }catch(err){}
       try{
         currentCat="all"; currentBrand=""; currentCatalog=""; currentConcern=""; query="";
         if(typeof wishView!=="undefined") wishView=false;
@@ -753,8 +876,7 @@ function naqaBindDock(){
     }
     if(k==="cats"){
       naqaSetDockOn("cats");
-      var el=document.getElementById("cats");
-      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+      if(typeof openCatsPanel==="function") openCatsPanel();
       return;
     }
     if(k==="brands"){

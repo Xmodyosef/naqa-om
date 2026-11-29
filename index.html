@@ -69,8 +69,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261129g" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261129g" />
+<link rel="preload" href="css/store.min.css?v=20261129h" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261129h" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:clamp(200px,calc(24vw + 16px),280px);padding:0;margin:0}
@@ -323,7 +323,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     <h1 id="heroTitle">نقاء — <em>عناية ومكياج</em></h1>
     <p id="heroText">متجر عُماني موثوق: عناية كورية ومكياج يومي بأسعار واضحة وتوصيل داخل السلطنة. اختاري منتجك — وأكملي الطلب بواتساب خلال دقائق.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" id="btnShop" href="#homeCatalog">تسوّقي العروض</a>
+      <a class="btn btn-primary" id="btnShop" href="#shelves">تسوّقي العروض</a>
       <button class="btn btn-ghost" id="heroQuiz" type="button">اختبار البشرة ✨</button>
       <a class="btn btn-ghost" id="waHero" href="#" target="_blank" rel="noopener">واتساب نقاء</a>
     </div>
@@ -352,7 +352,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   <div class="concern-bar" id="concernBar" aria-label="اهتمامات البشرة"></div>
   <div id="bundles"></div>
   <div id="brandsGrid"></div>
-  <div class="section-head">
+  <div class="section-head" hidden>
     <h2 id="products">المنتجات</h2>
     <div class="section-tools">
       <span id="countLabel">0</span>
@@ -364,9 +364,9 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       </select></label>
     </div>
   </div>
-  <div class="price-bar" id="priceBar" aria-label="تصفية بالسعر"></div>
+  <div class="price-bar" id="priceBar" aria-label="تصفية بالسعر" hidden></div>
   <div class="brand-bar" id="brandBar" hidden></div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid" hidden></div>
   <div class="empty" id="empty" hidden></div>
 
   <section class="faq-home" id="faqHome" aria-labelledby="faqTitle">
@@ -520,7 +520,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261129g"></script>
+<script defer src="js/store.min.js?v=20261129h"></script>
 <script defer src="js/hero-swipe.js?v=20261129e"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
@@ -552,7 +552,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 /* Kill leftover SW + Cache Storage once (old shell flash). */
 (function () {
   if (!("serviceWorker" in navigator)) return;
-  var KEY = "naqa_sw_retire_v4";
+  var KEY = "naqa_sw_retire_v5";
   try {
     if (sessionStorage.getItem(KEY) === "1") {
       navigator.serviceWorker.getRegistrations().then(function (list) {
@@ -569,9 +569,6 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     return caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) { return caches.delete(k); }));
     });
-  }).then(function () {
-    /* Register retire SW once so activate clears any remaining Cache API entries */
-    return navigator.serviceWorker.register("sw.js?v=20261127c23").catch(function () {});
   }).catch(function () {});
 })();
 </script>

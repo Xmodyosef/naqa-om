@@ -484,8 +484,9 @@ function renderHomeCatalogs(force){
   var en = (typeof lang !== "undefined" && lang === "en");
   var html = '<div class="home-campaigns home-rails" id="homeCatalog">';
   var keepHero = document.getElementById("heroSwipe");
+  var heroMarkup = "";
   if (!(keepHero && keepHero.querySelector(".hero-slide-art"))) {
-    html += heroSwipeHTML();
+    heroMarkup = (typeof heroSwipeHTML === "function") ? heroSwipeHTML() : "";
   }
 
   getHomeCampaigns().forEach(function(c){
@@ -512,6 +513,7 @@ function renderHomeCatalogs(force){
 
   html += '</div>';
   box.innerHTML = html;
+  if (heroMarkup && slot) slot.innerHTML = heroMarkup;
   var swipe = document.getElementById("heroSwipe");
   if (swipe && slot) {
     swipe.hidden = false;

@@ -26,7 +26,7 @@ Cache keys (store assets): read each asset URL in `index.html` and the table in 
 13. **Design lock** — brand button `#8d3048`. No admin sidebar. Desktop admin only in `css/admin/desktop.css` (≥1100px).
 
 ## Storefront locks (shipped 2026-11-27 — do not undo without explicit request)
-14. **Home** = swipeable hero banner (`hero-swipe`) + campaign product rails. `js/hero-swipe.js` loads after the store bundle, filters empty campaigns, keyboard + swipe, and **premium autoplay** (smooth ~0.72s glide + **2.5s** dwell; pause on drag/hover/focus/off-screen/hidden tab/`prefers-reduced-motion`). No auto-crawl rails (`naqaStartCampRails` stub only).
+14. **Home** = swipeable hero banner (`hero-swipe`) + campaign product rails. `js/hero-swipe.js` loads after the store bundle, filters empty campaigns, keyboard + swipe, and **premium autoplay** (finger 1:1 drag + ~1.1s settle + **2.5s** dwell; pause on drag/hover/focus/off-screen/hidden tab/`prefers-reduced-motion`). No auto-crawl rails (`naqaStartCampRails` stub only).
 15. **Category chips** (`#cats`): `الكل · عناية · وجه · شفاه · عيون · حواجب · أدوات · شعر`. **No «عطور» button.** Click clears `currentCatalog` / `query` / `currentConcern` / search input, then filters.
 16. **Search**: live filter on input; multi-word AND; SKU/brand/name; clears catalog filters while searching; exact SKU/name on submit opens product sheet.
 17. **Chrome hide on scroll**: collapse height of `.search-row` + `.nav-cats` (no empty reserved block).

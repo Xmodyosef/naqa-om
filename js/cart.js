@@ -269,6 +269,9 @@ function openCheckout(){
   if(typeof applyLang==="function") applyLang();
   else if(typeof fillAreas==="function") fillAreas();
   const done=$("#orderDone"); if(done){ done.hidden=true; done.innerHTML=""; }
+  const invCard=document.querySelector("#checkoutModal .checkout-card");
+  if(invCard) invCard.classList.remove("has-invoice");
+  const sendBtn=$("#checkoutSend"); if(sendBtn) sendBtn.hidden=false;
   const cod=$("#payCod"); if(cod) cod.checked=true;
   updatePaySum();
   const m=$("#checkoutModal"); if(m) m.classList.add("show");
@@ -280,10 +283,50 @@ function closeCheckout(){
   document.body.classList.remove("modal-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
 }
-function orderSlipHtml(no, total){
-  var title = lang==="en" ? "Order received" : "تم استلام الطلب";
-  var note = lang==="en" ? "WhatsApp is open. The cart is clear." : "واتساب مفتوح، والسلة فاضية.";
-  return '<div class="order-slip"><p class="order-slip-kicker">نقاء</p><p class="order-slip-title">'+title+'</p><p class="order-slip-no">'+no+'</p><p class="order-slip-total">'+total+'</p><p class="order-slip-note">'+note+'</p></div>';
+function orderSlipHtml(order){
+  if(!order) return "";
+  var en = lang==="en";
+  var when = "";
+  try {
+    when = new Date(order.at).toLocaleString(en?"en-GB":"ar-OM", {timeZone:"Asia/Muscat", day:"numeric", month:"short", year:"numeric"});
+  } catch (e) {}
+  var pay = order.payment==="transfer" ? (en?"Bank transfer":"تحويل بنكي") : (en?"Cash on delivery":"عند الاستلام");
+  var items = (order.items||[]).map(function(it, i){
+    var name = en ? (it.nameEn||it.name||it.nameAr||"") : (it.nameAr||it.name||it.nameEn||"");
+    var line = it.line!=null ? it.line : (Number(it.price)||0)*(Number(it.qty)||0);
+    return '<div class="inv-row"><div class="inv-idx">'+(i+1)+'</div><div class="inv-name">'+esc(name)+'<span>× '+esc(it.qty)+'</span></div><div class="inv-amt">'+money(line)+'</div></div>';
+  }).join("");
+  function tot(k, v){ return '<div class="inv-tot"><span>'+k+'</span><b>'+v+'</b></div>'; }
+  var sums = tot(en?"Subtotal":"المجموع", money(order.subtotal));
+  var del = Number(order.delivery)||0;
+  sums += tot(en?"Delivery":"التوصيل", del>0 ? money(del) : (en?"Free":"مجاني"));
+  if(Number(order.codFee)>0) sums += tot(en?"Cash on delivery":"رسوم الاستلام", money(order.codFee));
+  return '<article class="inv">'
+    +'<header class="inv-head"><div><p class="inv-mark">نقاء</p><p class="inv-sub">NAQA · OMAN</p></div><p class="inv-kind">'+(en?"Invoice":"فاتورة")+'</p></header>'
+    +'<div class="inv-rule"></div>'
+    +'<div class="inv-meta"><div><span>'+(en?"Number":"الرقم")+'</span><strong>'+esc(order.id)+'</strong></div><div><span>'+(en?"Date":"التاريخ")+'</span><strong>'+esc(when)+'</strong></div></div>'
+    +'<div class="inv-to"><span>'+(en?"Billed to":"فاتورة إلى")+'</span><strong>'+esc(order.name||"")+'</strong><p>'+esc(order.phone||"")+'</p><p>'+esc(order.area||"")+'</p>'
+    +(order.note?'<p class="inv-note">'+esc(order.note)+'</p>':'')
+    +'<em>'+esc(pay)+'</em></div>'
+    +'<div class="inv-cols"><span>'+(en?"Item":"الصنف")+'</span><span>'+(en?"Amount":"المبلغ")+'</span></div>'
+    +items
+    +'<div class="inv-sums">'+sums
+    +'<div class="inv-grand"><span>'+(en?"Total":"الإجمالي")+'</span><b>'+money(order.total)+'</b></div>'
+    +'<p class="inv-vat">'+(en?"Includes 5% VAT · ":"شامل ضريبة ٥٪ · ")+money(order.vat||0)+'</p></div>'
+    +'<footer class="inv-foot">'+(en?"Thank you for shopping at Naqa.":"شكراً لتسوقك من نقاء.")+'</footer>'
+    +'</article>';
+}
+function showInvoice(order){
+  var done=$("#orderDone");
+  if(!done || !order) return;
+  done.hidden=false;
+  done.innerHTML=orderSlipHtml(order);
+  var card=document.querySelector("#checkoutModal .checkout-card");
+  if(card) card.classList.add("has-invoice");
+  var send=$("#checkoutSend");
+  if(send) send.hidden=true;
+  var cancel=$("#checkoutCancel");
+  if(cancel) cancel.textContent = lang==="en" ? "Close" : "إغلاق";
 }
 function sendCheckout(){
   /* A blocked WhatsApp popup leaves one pending order; never create a second one. */
@@ -304,7 +347,7 @@ function sendCheckout(){
         cart=[];
         try{ saveCart(); }catch(e){}
         try{ renderCart(); }catch(e){}
-        done.innerHTML=orderSlipHtml(pending.orderNo, money(pending.grand));
+        showInvoice(pending.order);
       });
     }
     return;
@@ -441,7 +484,7 @@ function sendCheckout(){
   if(!waWindow){
     /* Do not empty the cart if Safari blocks the new tab. Keep one pending order
        and provide a user-initiated retry link instead of creating duplicates. */
-    window.__naqaPendingWhatsApp={url:waUrl,orderNo:orderNo,grand:grand};
+    window.__naqaPendingWhatsApp={url:waUrl,orderNo:orderNo,grand:grand,order:order};
     if(done){
       done.hidden=false;
       done.innerHTML=(lang==="en"
@@ -459,7 +502,7 @@ function sendCheckout(){
         cart=[];
         try{ saveCart(); }catch(e){}
         try{ renderCart(); }catch(e){}
-        done.innerHTML=orderSlipHtml(orderNo, money(grand));
+        showInvoice(order);
       });
     }
     return;
@@ -473,7 +516,7 @@ function sendCheckout(){
 
   if(done){
     done.hidden=false;
-    done.innerHTML=orderSlipHtml(orderNo, money(grand));
+    showInvoice(order);
   }
 }
 

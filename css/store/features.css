@@ -278,3 +278,7 @@ html[dir="ltr"] body.naqa-page .cat-back .back-ico::before{ content: "←"; }
 
 /* trust+offers fully gone */
 #trustRow, .trust-row, #offersBar, .offers-bar{ display:none !important; margin:0 !important; padding:0 !important; height:0 !important; border:0 !important; }
+
+
+/* home brands fully gone */
+#brandsGrid{display:none!important;height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}

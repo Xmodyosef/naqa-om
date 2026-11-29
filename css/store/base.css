@@ -1926,3 +1926,8 @@ body.home-photo #heroIntro.hero-strong{ display:block; }
 }
 #shelves + #bundles, #heroSlot + #shelves{ margin-top: 0; }
 #bundles{ margin-top: 8px; }
+
+
+/* vat + home brands removed */
+#vatBar, .vat-bar, .vat-chip, .vat-note { display:none !important; height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; }
+#brandsGrid, .brands-head, .brands-row { display:none !important; height:0 !important; margin:0 !important; padding:0 !important; }

@@ -99,6 +99,9 @@ function renderConcernBar() {
 
 function renderBrandsGrid() {
   var el = $("#brandsGrid"); if (!el) return;
+  el.innerHTML = "";
+  el.hidden = true;
+  return;
   if (query || currentCat !== "all" || currentBrand || currentConcern || wishView || (typeof currentCatalog!=="undefined" && currentCatalog)) { el.hidden = true; return; }
   el.hidden = false;
   var counts = {};

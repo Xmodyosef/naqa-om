@@ -113,13 +113,12 @@ function offPct(p){
   return Math.round((1-p.price/p.was)*100);
 }
 function vatChip(){
-  return '<span class="vat-chip">'+(typeof T==="function"?T("vatInc"):"شامل الضريبة ٥٪")+'</span>';
+  return ""; /* VAT note removed from UI sections */
 }
 function priceHTML(p){
   const pct=offPct(p);
-  const vat=typeof vatNoteHTML==="function"?vatNoteHTML():'<span class="vat-note">شامل الضريبة ٥٪</span>';
-  if(!pct) return '<div class="card-price">'+money(p.price)+vat+'</div>';
-  return '<div class="card-price"><span class="off">−'+pct+'%</span>'+money(p.price)+' <s class="was">'+money(p.was)+'</s>'+vat+'</div>';
+  if(!pct) return '<div class="card-price">'+money(p.price)+'</div>';
+  return '<div class="card-price"><span class="off">−'+pct+'%</span>'+money(p.price)+' <s class="was">'+money(p.was)+'</s></div>';
 }
 
 function visual(p, idx, opts){

@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "20261130d";
+  var HERE = "20261130e";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261130d" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261130d" />
+<link rel="preload" href="css/store.min.css?v=20261130e" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261130e" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -269,8 +269,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 
 <div class="ship-bar" id="shipBarWrap" aria-label="معلومات التوصيل">
   <div class="ship-marquee" id="shipMarquee">
-    <span class="ship-track" id="shipBar">نقاء · توصيل عُمان · تحت ٣٠: +٢ ر.ع · ٣٠+: مجاني · استلام +١.٥ · أسعار شاملة الضريبة ٥٪</span>
-    <span class="ship-track" id="shipBar2" aria-hidden="true">نقاء · توصيل عُمان · تحت ٣٠: +٢ ر.ع · ٣٠+: مجاني · استلام +١.٥ · أسعار شاملة الضريبة ٥٪</span>
+    <span class="ship-track" id="shipBar">نقاء · توصيل عُمان · تحت ٣٠: +٢ ر.ع · ٣٠+: مجاني · استلام +١.٥</span>
+    <span class="ship-track" id="shipBar2" aria-hidden="true">نقاء · توصيل عُمان · تحت ٣٠: +٢ ر.ع · ٣٠+: مجاني · استلام +١.٥</span>
   </div>
 </div>
 <div id="top"></div>
@@ -326,7 +326,6 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       <span class="pill">✓ منتجات أصلية</span>
       <span class="pill" id="pillShip">توصيل عُمان</span>
       <span class="pill" id="pillWa">طلب خلال دقائق</span>
-      <span class="pill">💵 أسعار شاملة الضريبة</span>
     </div>
     <h1 id="heroTitle">نقاء — <em>عناية ومكياج</em></h1>
     <p id="heroText">متجر عُماني موثوق: عناية كورية ومكياج يومي بأسعار واضحة وتوصيل داخل السلطنة. اختاري منتجك — وأكملي الطلب بواتساب خلال دقائق.</p>
@@ -338,14 +337,13 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     <ul class="hero-trust" aria-label="مزايا نقاء">
       <li><b>أصلي</b><span>مصادر موثوقة</span></li>
       <li><b>توصيل</b><span>ولايات عُمان</span></li>
-      <li><b>واضح</b><span>سعر شامل 5%</span></li>
+      <li><b>واضح</b><span>أسعار شفافة</span></li>
       <li><b>سهل</b><span>طلب خلال دقائق</span></li>
     </ul>
   </section>
   <div id="heroSlot"></div>
   <div id="shelves"></div>
   <div id="bundles"></div>
-  <div id="brandsGrid"></div>
   <div class="section-head" hidden>
     <h2 id="products">المنتجات</h2>
     <div class="section-tools">
@@ -414,7 +412,6 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   </div>
 </footer>
 
-<div class="vat-bar" id="vatBar">الأسعار شاملة ضريبة القيمة المضافة ٥٪</div>
 <!-- ship policy moved to hero policy-card -->
 <div class="ship-free" id="shipFree" hidden></div>
 
@@ -544,8 +541,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261130d"></script>
-<script defer src="js/hero-swipe.js?v=20261130d"></script>
+<script defer src="js/store.min.js?v=20261130e"></script>
+<script defer src="js/hero-swipe.js?v=20261130e"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {

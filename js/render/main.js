@@ -58,7 +58,7 @@ function applyLang(){
       // title filled after list length known in render(); temporary
       base=T("products");
     } else base=T("products");
-    prodH.innerHTML=base+' <span class="vat-chip">'+(T("vatInc")||"شامل الضريبة ٥٪")+'</span>';
+    prodH.innerHTML=base;
   }
   const hb=$("#wishBtn"); if(hb){ hb.classList.toggle("on", typeof wishView!=="undefined" && !!wishView); hb.title=(typeof wishView!=="undefined" && wishView)?T("savedOn"):T("saved"); }
   $("#cartTitle").textContent=T("cart");
@@ -118,7 +118,7 @@ function applyLang(){
     const send=$("#checkoutSend"); if(send) send.textContent=T("coSend");
   }
   const sf=$("#shipFree"); if(sf) sf.textContent=T("shipFree");
-  const vb=$("#vatBar"); if(vb) vb.textContent=T("vatBar")||T("vatInc");
+  /* vat bar removed */
     const pt=$("#payTitle"); if(pt) pt.textContent=T("payTitle");
   const pcl=$("#payCodLab"); if(pcl) pcl.textContent=T("payCod");
   const ph=$("#payHint"); if(ph) ph.textContent=T("payHint")||ph.textContent;
@@ -315,7 +315,7 @@ function render(){
   if(searching){
     const prodH=$("#products");
     if(prodH && typeof T==="function" && T("searchResults")){
-      prodH.innerHTML=esc(T("searchResults")(q, list.length))+' <span class="vat-chip">'+(T("vatInc")||"")+'</span>';
+      prodH.innerHTML=esc(T("searchResults")(q, list.length));
     }
   }
 
@@ -386,7 +386,7 @@ function render(){
         else label=T("products");
         var backLab=lang==="en"?"Back":"رجوع";
         var backBtn='<button type="button" class="cat-back" id="backCatalogs" aria-label="'+(lang==="en"?"Back to catalogs":"رجوع للكتالوجات")+'"><span class="back-ico" aria-hidden="true"></span><span>'+backLab+'</span></button> ';
-        titleEl.innerHTML=backBtn+esc(label)+' <span class="vat-chip">'+(T("vatInc")||"")+'</span>';
+        titleEl.innerHTML=backBtn+esc(label);
         var bk=document.getElementById("backCatalogs");
         if(bk) bk.onclick=function(){ if(typeof backToCatalogs==="function") backToCatalogs(); };
       }
@@ -421,7 +421,7 @@ function render(){
     try{ $("#empty").hidden=list.length>0; $("#grid").innerHTML=list.map(cardHTML).join(""); }catch(err){}
   }
   renderShelves();
-  if(typeof renderBrandsGrid==="function") renderBrandsGrid();
+  /* brands grid removed from home */
   if(typeof renderBundles==="function") renderBundles();
   if(typeof renderConcernBar==="function") renderConcernBar();
   if(typeof renderTrust==="function") renderTrust();

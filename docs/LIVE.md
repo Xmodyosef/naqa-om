@@ -113,8 +113,8 @@ admin.html → Firebase Auth (إيميل/Google)
 ### اختصارات / مسح كاش
 | ملف | يوجّه إلى |
 |-----|-----------|
-| `store.html` | `index.html?v=20261129e` |
-| `clear-cache.html` | متجر `20261129e` · لوحة `?admin` → `20261127c25` |
+| `store.html` | `index.html?v=20261129f` |
+| `clear-cache.html` | متجر `20261129f` · لوحة `?admin` → `20261127c25` |
 | `panel.html` | `admin.html?v=20261127c25` |
 
 ### لوحة (`admin.html` + `load-modules.js`)
@@ -133,7 +133,7 @@ admin.html → Firebase Auth (إيميل/Google)
 - Critical CSS للبنر يبقى inline في `index.html` بحجم محدود.
 
 ### قواعد bump
-- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم bump **`20261128p` → مفتاح جديد** على `store.min.js` + `store.min.css` (+ hero/cloud إن لزم) في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم. hero الحالي: `20261129e`.
+- بعد تعديل مصادر المتجر: `bash scripts/build-store.sh` ثم bump **`20261128p` → مفتاح جديد** على `store.min.js` + `store.min.css` (+ hero/cloud إن لزم) في `index.html`، وحدّث `store.html` + `clear-cache.html` + هذا القسم. hero الحالي: `20261129f`.
 - لوحة منتجات فقط: bump `products.admin.min.js?v=` في `load-modules.js` دون لمس باقي الموديولات.
 - بعد أي نشر: hard refresh أو `clear-cache.html`.
 
@@ -232,6 +232,14 @@ admin.html → Firebase Auth (إيميل/Google)
 ### Dock c13
 شريط سفلي مثبت بخلفية صلبة. زر الماركات يفتح **لوحة ماركات كاملة** (#brands) وليست سكرول فقط.
 
+
+
+## 10b) hreflang / لغة (2026-11-29 — دفعة د)
+
+- المتجر **URL واحد** (`/naqa-om/`). تبديل EN عبر `localStorage` فقط — **ليست** صفحة إنجليزية منفصلة.
+- `hreflang` الحي: `ar-OM` · `ar` · `x-default` فقط (نفس الرابط). **لا** `hreflang=en`.
+- `og:locale` = `ar_OM`؛ أُزيل `og:locale:alternate` الإنجليزي المضلل.
+- صفحات `barcode/{SKU}/`: عربية؛ عند **إعادة بناء SEO بطلب صريح** يضيف السكربت نفس hreflang على كل صفحة. **لم** نُعد تشغيل `build-seo-pages.js` في هذه الدفعة (قفل AGENTS §29).
 
 ## 10) صفحات الباركود SEO (ترتيب المستودع)
 

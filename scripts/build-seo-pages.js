@@ -119,6 +119,9 @@ for (const p of products) {
     "<title>" + esc(name) + " | نقاء</title>\n" +
     "<meta name=\"description\" content=\"" + esc(desc) + "\" />\n" +
     "<link rel=\"canonical\" href=\"" + esc(url) + "\" />\n" +
+    "<link rel=\"alternate\" hreflang=\"ar-OM\" href=\"" + esc(url) + "\" />\n" +
+    "<link rel=\"alternate\" hreflang=\"ar\" href=\"" + esc(url) + "\" />\n" +
+    "<link rel=\"alternate\" hreflang=\"x-default\" href=\"" + esc(url) + "\" />\n" +
     "<meta property=\"og:type\" content=\"product\" />\n" +
     "<meta property=\"og:title\" content=\"" + esc(name) + "\" />\n" +
     "<meta property=\"og:description\" content=\"" + esc(desc) + "\" />\n" +

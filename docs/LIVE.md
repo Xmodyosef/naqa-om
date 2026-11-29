@@ -250,6 +250,7 @@ admin.html → Firebase Auth (إيميل/Google)
 - حُذف `data/products.bundle.min.js` (يتيم — الحي: `products.min.js` + `products.admin.min.js`).
 - **أُبقي** `naqaStartCampRails` stub (قفل عدم auto-crawl).
 - **لم** نُمسّ طبقات CSS hero القديمة في `base.css` (خطر بصري — مراجعة لاحقاً إن لزم).
+- كاش بعد التطهير: `store.min.js/css` = **`20261129g`**.
 
 ## 10) صفحات الباركود SEO (ترتيب المستودع)
 
@@ -265,12 +266,4 @@ admin.html → Firebase Auth (إيميل/Google)
 - رئيسية → ملخص يوم + تحليلات سريعة
 - بدون سايدبار
 
-
-## 11) تنظيف ميت (2026-11-29 — دفعة هـ)
-
-- **حُذف** `products.js` (جذر): stub يضع `NAQA_PRODUCTS=[]` ولا يُحمَّل من أي HTML.
-- **حُذف** `data/products.bundle.min.js` (~260KB): لا يوجد `src`/`fetch` له. المصدر: `data/products.bundle.js` · المتجر: `products.min.js` · اللوحة: `products.admin.min.js`.
-- رسالة خطأ `js/app.js` / `store.min.js`: تشير الآن إلى `data/products.min.js`.
-- **أُبقي** مفاتيح `scent`/`عطور` في i18n + `catLabel` + admin CATS (حتى بلا زر في الشريط حالياً — للوحة والبيانات).
-- **لم** نُعد تشغيل `build-seo-pages.js` · **لم** نلمس البنر.
 

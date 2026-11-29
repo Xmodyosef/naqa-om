@@ -249,8 +249,8 @@ admin.html → Firebase Auth (إيميل/Google)
 - حُذف stub الجذر `products.js` (غير محمّل). رسالة الفراغ: `catalog missing (data/products.min.js)`.
 - حُذف `data/products.bundle.min.js` (يتيم — الحي: `products.min.js` + `products.admin.min.js`).
 - **أُبقي** `naqaStartCampRails` stub (قفل عدم auto-crawl).
-- **لم** نُمسّ طبقات CSS hero القديمة في `base.css` (خطر بصري — مراجعة لاحقاً إن لزم).
-- كاش بعد التطهير: `store.min.js/css` = **`20261129j`**.
+- طبقات CSS القديمة للبنر في `base.css` نُظّفت لاحقاً في `d399a2f` (بقيت طبقة واحدة مطابقة للشكل الحي).
+- كاش وقت هذه الدفعة كان `20261129j`. الحي الآن: CSS **`20261129l`** · JS **`20261129j`** · hero **`20261129k`** (انظر §5 و §10h).
 
 ## 10) صفحات الباركود SEO (ترتيب المستودع)
 

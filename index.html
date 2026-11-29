@@ -3,6 +3,26 @@
 <head>
 <meta charset="UTF-8" />
 <script>
+/* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
+(function () {
+  var HERE = "20261129m";
+  var live;
+  try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
+  catch (e) { return; }
+  live.then(function (r) { return r.ok ? r.text() : ""; }).then(function (raw) {
+    var next = String(raw || "").trim();
+    if (!next || next === HERE) return;
+    try {
+      if (sessionStorage.getItem("naqa_live_try") === next) return;
+      sessionStorage.setItem("naqa_live_try", next);
+    } catch (e) { return; }
+    var u = new URL(location.href);
+    u.searchParams.set("v", next);
+    location.replace(u.toString());
+  }).catch(function () {});
+})();
+</script>
+<script>
 /* First paint: lang/dir/theme before CSS paints wrong chrome */
 (function(){
   try {

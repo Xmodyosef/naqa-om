@@ -522,3 +522,30 @@ body.quiz-open .dock{
   object-fit: contain !important;
   background: #fff !important;
 }
+
+
+/* brand name typography v2 — fit long names cleanly in tile */
+.brands-tile .b-name{
+  font-size: clamp(0.55rem, 2.1vw, 0.70rem) !important;
+  line-height: 1.15 !important;
+  max-height: 2.3em !important;
+  letter-spacing: -0.02em !important;
+  font-weight: 800 !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+.brands-logo-wrap{
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.brands-tile .brand-logo{
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain !important;
+  padding: 3px !important;
+}

@@ -669,6 +669,14 @@ function openBrandsPanel(){
     if(showName === "BaByliss PRO") showName = "BaByliss";
     if(showName === "Nuova Donatella") showName = "Donatella";
     if(showName === "The Ordinary") showName = "Ordinary";
+    if(showName === "Skin Doctor") showName = "Skin Doctor";
+    if(showName === "Dr.Melaxin") showName = "Dr.Melaxin";
+    if(showName === "EQQUALBERRY") showName = "Eqqualberry";
+    if(showName === "LIANGYAN") showName = "Liangyan";
+    if(showName === "Mary&May") showName = "Mary&May";
+    if(showName === "Neutrogena") showName = "Neutrogena";
+    if(showName === "Numbuzin") showName = "Numbuzin";
+    if(showName === "ViveLab") showName = "ViveLab";
     var q = String.fromCharCode(39);
     var markHtml = src
       ? ('<span class="brands-logo-wrap"><img class="brand-logo" alt="'+esc(row.name)+'" width="64" height="64" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))"></span>')

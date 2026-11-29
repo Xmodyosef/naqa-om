@@ -1,7 +1,7 @@
 # نقاء — ما هو فعّال الآن على الموقع (LOCKED)
 
-> آخر تثبيت وثائق كاش: **2026-11-29** · كاش واجهة المتجر: **`20261128p`**  
-> الرابط: https://xmodyosef.github.io/naqa-om/?v=20261128p  
+> آخر تثبيت وثائق كاش: **2026-11-29** · كاش واجهة المتجر: **`20261129g`** (store.min) · hero `20261129e`  
+> الرابط: https://xmodyosef.github.io/naqa-om/?v=20261129g  
 > ملاحظة: مفاتيح الأصول **مستقلة** — لا تفترض أن كل ملف يشارك نفس `?v=`. المصدر الحي = `index.html` + `admin.html` + `js/admin/load-modules.js`.  
 > المستودع: https://github.com/Xmodyosef/naqa-om  
 
@@ -100,8 +100,8 @@ admin.html → Firebase Auth (إيميل/Google)
 ### متجر (`index.html`)
 | أصل | `?v=` الحي |
 |-----|-----------|
-| `css/store.min.css` | **`20261128p`** |
-| `js/store.min.js` | **`20261128p`** |
+| `css/store.min.css` | **`20261129g`** |
+| `js/store.min.js` | **`20261129g`** |
 | `js/hero-swipe.js` | **`20261129e`** (autoplay محسّن — طلب 2026-11-29) |
 | `js/firebase-config.js` (مؤجّل) | **`20261128p`** |
 | `js/cloud-overrides.js` (مؤجّل) | **`20261128p`** |
@@ -156,7 +156,7 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ## 8) إصلاحات 2026-11-27 (فحص مصدر)
 
-1. **إخفاء المنتجات:** بعد تحميل overrides من السحابة لا يُصفَّر `hidden` — `js/cloud-overrides.js` (حي: `?v=20261128p`)
+1. **إخفاء المنتجات:** بعد تحميل overrides من السحابة لا يُصفَّر `hidden` — `js/cloud-overrides.js` (حي: `?v=20261129g`)
 2. **قراءة طلبات اللوحة:** `firestore.rules` — `orders_private` read منفصل عن write (بدون `request.resource` على get)
 3. حُذفت `tmp/*.webp` من `main`
 

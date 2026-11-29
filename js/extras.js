@@ -152,19 +152,90 @@ function makeOrderNo() {
 }
 
 var OMAN_AREAS = window.OMAN_AREAS || [];
-function fillAreas() {
-  var gov = $("#coGov"); if (!gov) return;
-  var cur = gov.value;
-  var html = '<option value="">' + (lang === "en" ? "— Choose —" : "— اختاري —") + "</option>";
-  OMAN_AREAS.forEach(function (g) {
-    html += '<optgroup label="' + (lang === "en" ? g.en : g.ar) + '">';
-    g.w.forEach(function (pair) {
-      var value = pair[0] + " / " + pair[1];
-      var label = lang === "en" ? pair[1] : pair[0];
-      html += '<option value="' + value + '">' + label + "</option>";
+function areaChoose(){ return lang === "en" ? "— Choose —" : "— اختاري —"; }
+function normArea(s){
+  return String(s || "").toLowerCase()
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/[\u064B-\u0652]/g, "").trim();
+}
+function syncAreaHidden(){
+  var hidden = $("#coGov"), region = $("#coRegion"), place = $("#coPlace");
+  if (!hidden || !region || !place) return;
+  var g = OMAN_AREAS[region.value];
+  var pair = g && g.w[place.value];
+  hidden.value = (g && pair) ? (g.ar + " · " + pair[0] + " / " + g.en + " · " + pair[1]) : "";
+}
+function fillPlaces(keep){
+  var region = $("#coRegion"), place = $("#coPlace");
+  if (!region || !place) return;
+  var g = region.value !== "" ? OMAN_AREAS[region.value] : null;
+  var html = '<option value="">' + areaChoose() + "</option>";
+  if (g) {
+    g.w.forEach(function (pair, i) {
+      html += '<option value="' + i + '">' + (lang === "en" ? pair[1] : pair[0]) + "</option>";
     });
-    html += "</optgroup>";
+  }
+  place.innerHTML = html;
+  place.disabled = !g;
+  if (keep !== "" && keep != null) place.value = String(keep);
+  syncAreaHidden();
+}
+function paintAreaHits(list){
+  var hits = $("#coAreaHits");
+  if (!hits) return;
+  if (!list) { hits.hidden = true; hits.innerHTML = ""; return; }
+  hits.hidden = false;
+  if (!list.length) {
+    hits.innerHTML = '<li class="area-empty">' + (lang === "en" ? "No match" : "ما في نتيجة") + "</li>";
+    return;
+  }
+  hits.innerHTML = list.map(function (x) {
+    var place = lang === "en" ? x.pair[1] : x.pair[0];
+    var gov = lang === "en" ? x.g.en : x.g.ar;
+    return '<li><button type="button" data-g="' + x.gi + '" data-p="' + x.pi + '">' + esc(place) + "<small>" + esc(gov) + "</small></button></li>";
+  }).join("");
+}
+function onAreaSearch(){
+  var find = $("#coAreaFind");
+  var q = normArea(find && find.value);
+  if (q.length < 1) { paintAreaHits(null); return; }
+  var out = [];
+  OMAN_AREAS.forEach(function (g, gi) {
+    g.w.forEach(function (pair, pi) {
+      if (normArea(pair[0] + " " + pair[1] + " " + g.ar + " " + g.en).indexOf(q) >= 0) {
+        out.push({ gi: gi, pi: pi, g: g, pair: pair });
+      }
+    });
   });
-  gov.innerHTML = html;
-  if (cur) gov.value = cur;
+  paintAreaHits(out.slice(0, 8));
+}
+function fillAreas() {
+  var region = $("#coRegion"), place = $("#coPlace");
+  if (!region || !place) return;
+  var curR = region.value, curP = place.value;
+  var html = '<option value="">' + areaChoose() + "</option>";
+  OMAN_AREAS.forEach(function (g, i) {
+    html += '<option value="' + i + '">' + (lang === "en" ? g.en : g.ar) + "</option>";
+  });
+  region.innerHTML = html;
+  if (curR) region.value = curR;
+  fillPlaces(curP);
+  if (region.__naqaAreas) return;
+  region.__naqaAreas = 1;
+  region.addEventListener("change", function () {
+    fillPlaces("");
+    paintAreaHits(null);
+  });
+  place.addEventListener("change", function () { syncAreaHidden(); paintAreaHits(null); });
+  var find = $("#coAreaFind");
+  if (find) find.addEventListener("input", onAreaSearch);
+  var hits = $("#coAreaHits");
+  if (hits) hits.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-g]");
+    if (!b) return;
+    region.value = b.getAttribute("data-g");
+    fillPlaces(b.getAttribute("data-p"));
+    if (find) find.value = "";
+    paintAreaHits(null);
+  });
 }

@@ -101,14 +101,14 @@ function applyLang(){
     co.textContent=T("coTitle");
     const hint=document.querySelector(".co-hint"); if(hint) hint.textContent=T("coHint");
     const setLab=(id,key)=>{ const el=document.querySelector('label[data-for="'+id+'"]'); if(el){ const input=el.querySelector("input,select,textarea"); const ph=T(key+"Ph"); if(input && input.placeholder!==undefined && key!=="coGov") input.placeholder=ph; el.firstChild.textContent=T(key); } };
-    [["coName","coName"],["coPhone","coPhone"],["coGov","coGov"],["coNote","coNote"]].forEach(([id,key])=>{
+    [["coName","coName"],["coPhone","coPhone"],["coAreaFind","coAreaFind"],["coRegion","coRegion"],["coPlace","coPlace"],["coNote","coNote"]].forEach(([id,key])=>{
       const lab=document.querySelector('label[data-field="'+id+'"]');
       if(!lab) return;
       const ctrl=lab.querySelector("input,select,textarea");
       if(!ctrl) return;
       Array.from(lab.childNodes).forEach(function(n){ if(n.nodeType===3) n.parentNode.removeChild(n); });
       lab.insertBefore(document.createTextNode(T(key)+" "), ctrl);
-      if(key!=="coGov" && ctrl.placeholder!==undefined) ctrl.placeholder=T(key+"Ph");
+      if(ctrl.placeholder!==undefined && T(key+"Ph")) ctrl.placeholder=T(key+"Ph");
       ctrl.setAttribute("aria-label", T(key));
     });
     const payCod=$("#payCod"); if(payCod) payCod.setAttribute("aria-label", T("payCod"));

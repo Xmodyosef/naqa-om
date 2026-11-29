@@ -359,7 +359,8 @@ function sendCheckout(){
   if(!name){ alert(T("coNeedName")); const el=$("#coName"); if(el) el.focus(); return; }
   const digits=phone.replace(/\D/g,"");
   if(digits.length<8){ alert(T("coNeedPhone")); const el=$("#coPhone"); if(el) el.focus(); return; }
-  if(!gov){ alert(T("coNeedGov")); const el=$("#coGov"); if(el) el.focus(); return; }
+  if(!$("#coRegion") || !$("#coRegion").value){ alert(T("coNeedRegion")||T("coNeedGov")); const el=$("#coRegion"); if(el) el.focus(); return; }
+  if(!gov){ alert(T("coNeedGov")); const el=$("#coPlace"); if(el) el.focus(); return; }
   const pay=getPayMethod();
   if(!pay){ alert(T("payNeed")||"اختاري طريقة الدفع"); return; }
 

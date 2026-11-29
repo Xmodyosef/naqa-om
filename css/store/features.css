@@ -49,6 +49,13 @@ html[dir="ltr"] .wish-btn{left:auto;right:10px}
 .quiz-p span{font-size:.75rem;font-weight:700;line-height:1.3}
 .quiz-p b{color:var(--rose-deep);font-size:.8rem}
 .checkout-card label{display:block;font-size:.82rem;font-weight:700;margin:10px 0 4px;color:var(--muted)}
+.checkout-card select:disabled{opacity:.55}
+.area-hits{list-style:none;margin:0 0 8px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:180px;overflow:auto}
+.area-hits[hidden]{display:none}
+.area-hits button{width:100%;text-align:start;padding:10px 12px;border-radius:10px;font:inherit;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.area-hits button small{color:var(--muted);font-weight:600;font-size:.75rem}
+.area-hits .area-empty{padding:10px 12px;color:var(--muted);font-size:.85rem}
+
 .checkout-card input,.checkout-card select,.checkout-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--bg);color:var(--fg)}
 .co-hint{color:var(--muted);font-size:.85rem;margin:0 0 8px}
 .co-actions{display:flex;gap:8px;margin-top:16px}
@@ -82,6 +89,7 @@ html[dir="ltr"] .wish-btn{left:auto;right:10px}
 .checkout-card.has-invoice > h3,
 .checkout-card.has-invoice > .co-hint,
 .checkout-card.has-invoice > label,
+.checkout-card.has-invoice > .area-hits,
 .checkout-card.has-invoice > fieldset{display:none}
 .checkout-card.has-invoice{background:#f6f1ee}
 .inv{background:#fffdfb;color:#1c1412;border:1px solid #e7dcd4;border-radius:18px;overflow:hidden}

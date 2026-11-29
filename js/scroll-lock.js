@@ -9,38 +9,35 @@
     var node = el;
     while (node && node !== document.body && node !== document.documentElement) {
       if (node.nodeType === 1) {
-        var st = w.getComputedStyle(node);
-        var oy = st.overflowY;
-        if ((oy === "auto" || oy === "scroll" || oy === "overlay") && node.scrollHeight > node.clientHeight + 1) {
+        /* Always allow scroll inside brands/cats panels */
+        if (node.id === "brandsPanel" || node.id === "catsPanel" || node.id === "sectionsPanel" ||
+            node.id === "brandsPanelGrid" || node.id === "catsPanelGrid" || node.id === "sectionsPanelGrid" ||
+            node.id === "brandsPanelBody" || node.id === "catsPanelBody") {
           return true;
         }
         if (node.classList && (
+          node.classList.contains("brands-panel") ||
+          node.classList.contains("brands-panel-body") ||
+          node.classList.contains("cats-panel") ||
+          node.classList.contains("sections-panel") ||
           node.classList.contains("modal-card") ||
           node.classList.contains("drawer-body") ||
           node.classList.contains("sheet-card") ||
           node.classList.contains("carousel-track") ||
           node.classList.contains("hero-swipe-track") ||
-          node.classList.contains("campaign-products") ||
-          node.classList.contains("brands-panel-body") ||
-          node.classList.contains("brands-panel") ||
-          node.classList.contains("cats-panel") ||
-          node.classList.contains("sections-panel") ||
-          node.id === "sheetCard" ||
-          node.id === "cartBody" ||
-          node.id === "quizBody" ||
-          node.id === "brandsPanel" ||
-          node.id === "brandsPanelGrid" ||
-          node.id === "catsPanel" ||
-          node.id === "catsPanelGrid" ||
-          node.id === "sectionsPanel" ||
-          node.id === "sectionsPanelGrid"
+          node.classList.contains("campaign-products")
         )) return true;
+        var st = w.getComputedStyle(node);
+        var oy = st.overflowY;
+        if ((oy === "auto" || oy === "scroll" || oy === "overlay") && node.scrollHeight > node.clientHeight + 1) {
+          return true;
+        }
+        if (node.id === "sheetCard" || node.id === "cartBody" || node.id === "quizBody") return true;
       }
       node = node.parentNode;
     }
     return false;
   }
-
   function onTouchMove(e) {
     if (!depth) return;
     if (e.touches && e.touches.length > 1) return;

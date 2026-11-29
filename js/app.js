@@ -692,18 +692,27 @@ function openBrandsPanel(){
   panel.hidden = false;
   panel.classList.add("show");
   document.body.classList.add("brands-open");
-  try{ if(window.naqaScrollLock) naqaScrollLock.lock(); }catch(e){}
+  /* Do NOT use naqaScrollLock here — it freezes iOS touch scroll inside the panel.
+     Body scroll is blocked via CSS (overflow:hidden) only. */
+  try{
+    var bodyEl = panel.querySelector(".brands-panel-body");
+    if(bodyEl){
+      bodyEl.setAttribute("id", "brandsPanelBody");
+      bodyEl.style.overflowY = "scroll";
+      bodyEl.style.webkitOverflowScrolling = "touch";
+      bodyEl.scrollTop = 0;
+    }
+  }catch(e){}
   try{ history.pushState({naqa:"brands"}, "", "#brands"); }catch(e){}
   naqaSetDockOn("brands");
 }
 function closeBrandsPanel(fromRoute){
   var panel = document.getElementById("brandsPanel");
   if(!panel) return;
-  var wasOpen = document.body.classList.contains("brands-open") || panel.classList.contains("show") || !panel.hidden;
   panel.classList.remove("show");
   panel.hidden = true;
   document.body.classList.remove("brands-open");
-  if(wasOpen){ try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){} }
+  /* no scroll-lock unlock — brands panel no longer uses naqaScrollLock */
   if(!fromRoute){
     try{
       if((location.hash||"").replace(/^#/,"")==="brands") history.pushState({naqa:"shop"}, "", "#shop");
@@ -751,24 +760,29 @@ function openCatsPanel(){
   panel.hidden = false;
   panel.classList.add("show");
   document.body.classList.add("cats-open");
-  try{ if(window.naqaScrollLock) naqaScrollLock.lock(); }catch(e){}
+  try{
+    var bodyEl = panel.querySelector(".brands-panel-body");
+    if(bodyEl){
+      bodyEl.setAttribute("id", "catsPanelBody");
+      bodyEl.style.overflowY = "scroll";
+      bodyEl.style.webkitOverflowScrolling = "touch";
+      bodyEl.scrollTop = 0;
+    }
+  }catch(e){}
   try{ history.pushState({naqa:"cats"}, "", "#sections"); }catch(e){}
   naqaSetDockOn("cats");
 }
 function closeCatsPanel(fromRoute){
   var panel = document.getElementById("catsPanel");
   if(!panel) return;
-  var wasOpen = document.body.classList.contains("cats-open") || panel.classList.contains("show") || !panel.hidden;
   panel.classList.remove("show");
   panel.hidden = true;
   document.body.classList.remove("cats-open");
-  /* also hide legacy sectionsPanel if present */
   try{
     var sp = document.getElementById("sectionsPanel");
     if(sp){ sp.classList.remove("show"); sp.hidden = true; }
     document.body.classList.remove("sections-open");
   }catch(e){}
-  if(wasOpen){ try{ if(window.naqaScrollLock) naqaScrollLock.unlock(); }catch(e){} }
   if(!fromRoute){
     try{
       if((location.hash||"").replace(/^#/,"")==="sections") history.pushState({naqa:"shop"}, "", "#shop");

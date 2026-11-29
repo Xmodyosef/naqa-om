@@ -348,6 +348,21 @@ function render(){
     var priceBar=$("#priceBar");
     var gridEl=$("#grid");
     var empty=$("#empty");
+    document.body.classList.toggle("naqa-page", !home);
+    try {
+      var map = window.NAQA_SECTION_PAGE || {};
+      var chip = window.__naqaSectionChip || "";
+      var cid = (typeof currentCatalog !== "undefined" && currentCatalog) ? currentCatalog : "";
+      document.querySelectorAll("#cats [data-cat]").forEach(function(x){
+        var cat = x.dataset.cat;
+        var on = false;
+        if (home) on = cat === "all";
+        else if (chip) on = cat === chip;
+        else if (cid && map[cat] === cid && cat !== "حواجب") on = true;
+        else if (!cid && typeof currentCat !== "undefined") on = cat === currentCat;
+        x.classList.toggle("on", !!on);
+      });
+    } catch (eChip) {}
     if(home){
       document.body.classList.add("home-photo");
       /* Campaign homepage: one swipe banner + product rails (no auto-crawl) */

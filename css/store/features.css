@@ -188,3 +188,11 @@ html[dir="ltr"] .wish-btn{left:auto;right:10px}
 .skin-entry .concern-bar:not([hidden]){display:flex}
 .skin-entry .concern-bar[hidden]{display:none!important}
 .skin-entry .cchip{width:100%;white-space:nowrap;text-align:start;border-radius:12px;min-height:44px}
+
+/* Catalog / section page: its own screen under the header, not a scroll down the homepage */
+body.naqa-page #skinEntry,
+body.naqa-page .hero-strong,
+body.naqa-page #socialProof,
+body.naqa-page #offersBar,
+body.naqa-page #trustRow,
+body.naqa-page #bundles{display:none!important}

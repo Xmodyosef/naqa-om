@@ -166,18 +166,21 @@ function applyRoute(){
   if(h.indexOf("cat/")===0){
     var cid=h.slice(4);
     if(cid==="off") cid="eoy";
+    var chip=window.__naqaSectionChip||"";
+    var map=window.NAQA_SECTION_PAGE||{};
+    if(map[chip]!==cid) window.__naqaSectionChip="";
     currentCatalog=cid; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCat="all";
     window.__naqaShelfFilter=""; catalogBrowse=true;
     var s=$("#search"); if(s) s.value="";
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
     var catDef=typeof catalogById==="function"?catalogById(cid):null;
     if(catDef && catDef.sort) currentSort=catDef.sort;
     render();
-    var prod=$("#products"); if(prod) prod.scrollIntoView({behavior:"smooth"});
+    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
     return;
   }
   if(h==="shop" || h==="" || h==="top"){
     catalogBrowse=false; window.__naqaShelfFilter=""; currentCat="all"; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCatalog="";
+    window.__naqaSectionChip="";
     document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
     const s=$("#search"); if(s) s.value="";
     const clr=$("#searchClear"); if(clr) clr.hidden=true;
@@ -193,7 +196,7 @@ function applyRoute(){
     document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
     render();
     if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return; }
-    const prod=$("#products"); if(prod) prod.scrollIntoView({behavior:"smooth", block:"start"});
+    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
     return;
   }
   if(h.indexOf("b/")===0){
@@ -202,16 +205,26 @@ function applyRoute(){
     document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
     render();
     if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return; }
-    const prod=$("#products"); if(prod) prod.scrollIntoView({behavior:"smooth"});
+    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
     return;
   }
   if(h.indexOf("c/")===0){
-    currentCat=h.slice(2); currentBrand=""; query=""; catalogBrowse=(currentCat!=="all"); window.__naqaShelfFilter=""; currentCatalog="";
-    const s=$("#search"); if(s) s.value="";
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat===currentCat));
+    var sec=h.slice(2);
+    var mapped=(window.NAQA_SECTION_PAGE||{})[sec];
+    currentBrand=""; query=""; wishView=false; window.__naqaShelfFilter=""; catalogBrowse=true;
+    const s2=$("#search"); if(s2) s2.value="";
+    if(mapped){
+      window.__naqaSectionChip=sec;
+      currentCatalog=mapped; currentCat="all";
+      var def=typeof catalogById==="function"?catalogById(mapped):null;
+      if(def && def.sort) currentSort=def.sort;
+    } else {
+      window.__naqaSectionChip="";
+      currentCatalog=""; currentCat=sec;
+    }
     render();
     if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return; }
-    const prod=$("#products"); if(prod) prod.scrollIntoView({behavior:"smooth"});
+    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
     return;
   }
   // shop/products: never auto-scroll here — was fighting user scroll + causing image thrash

@@ -130,7 +130,24 @@ function isHomeCatalogView(){
   }catch(e){ return false; }
 }
 
-function openCatalog(id){
+/* Section chip → the catalog page that is its pair. Eyes banner is «العيون والحواجب», so both eye and brow chips open that same page. */
+var NAQA_SECTION_PAGE = {
+  "عناية": "care",
+  "وجه": "face",
+  "شفاه": "lips",
+  "عيون": "eyes",
+  "حواجب": "eyes",
+  "أدوات": "tools",
+  "شعر": "hair"
+};
+window.NAQA_SECTION_PAGE = NAQA_SECTION_PAGE;
+
+function naqaOpenPageTop(){
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+function openCatalog(id, opts){
+  opts = opts || {};
   var c = catalogById(id) || { id: id || "all", sort: "new" };
   currentCatalog = c.id === "all" ? "all" : c.id;
   currentBrand = "";
@@ -140,17 +157,24 @@ function openCatalog(id){
   currentCat = "all";
   currentPrice = "all";
   currentSort = c.sort || "new";
+  window.__naqaSectionChip = opts.section || "";
   var s = document.getElementById("search"); if(s) s.value = "";
   var clr = document.getElementById("searchClear"); if(clr) clr.hidden = true;
-  document.querySelectorAll("#cats [data-cat]").forEach(function(x){
-    x.classList.toggle("on", x.dataset.cat === "all");
-  });
   var sel = document.getElementById("sortSel"); if(sel) sel.value = currentSort;
-  try{ history.pushState({ naqa: "catalog" }, "", "#cat/"+encodeURIComponent(currentCatalog)); }catch(e){}
+  try{ history.pushState({ naqa: "catalog", section: window.__naqaSectionChip }, "", "#cat/"+encodeURIComponent(currentCatalog)); }catch(e){}
   if(typeof closeSheet === "function") closeSheet(true);
   if(typeof render === "function") render();
-  var prod = document.getElementById("products");
-  if(prod) prod.scrollIntoView({ behavior: "smooth", block: "start" });
+  /* A catalog is its own page: start at the top. Never jump down the homepage. */
+  naqaOpenPageTop();
+}
+
+function openSectionPage(cat){
+  if(!cat || cat === "all"){
+    if(typeof backToCatalogs === "function") backToCatalogs();
+    return;
+  }
+  var id = NAQA_SECTION_PAGE[cat];
+  if(id){ openCatalog(id, { section: cat }); return; }
 }
 
 function backToCatalogs(){
@@ -168,6 +192,7 @@ function backToCatalogs(){
   });
   var sel = document.getElementById("sortSel"); if(sel) sel.value = "new";
   try{ history.pushState({ naqa: "shop" }, "", "#shop"); }catch(e){}
+  window.__naqaSectionChip = "";
   if(typeof render === "function") render();
   try {
     var hero = document.getElementById("heroSwipe");
@@ -176,8 +201,7 @@ function backToCatalogs(){
     if (shelves) shelves.hidden = false;
     if (typeof bindHeroSwipe === "function") bindHeroSwipe(true);
   } catch (e) {}
-  var box = document.getElementById("shelves") || document.getElementById("homeCatalog") || document.getElementById("heroSlot");
-  if(box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  naqaOpenPageTop();
 }
 
 /** Mosaic cover: 1 big + up to 3 small, or single if few images */

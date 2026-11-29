@@ -43,16 +43,8 @@ document.addEventListener("click", function(e){
   var jump = e.target.closest && e.target.closest("[data-cat-jump]");
   if(jump && jump.dataset.catJump){
     e.preventDefault();
-    currentCat = jump.dataset.catJump;
-    currentBrand = "";
-    query = "";
-    if(typeof wishView !== "undefined") wishView = false;
-    var s = $("#search"); if(s) s.value = "";
-    document.querySelectorAll("#cats [data-cat]").forEach(function(x){ x.classList.toggle("on", x.dataset.cat === currentCat); });
-    try{ history.pushState({naqa:"cat"}, "", "#c/"+encodeURIComponent(currentCat)); }catch(err){}
     if(typeof closeSheet === "function") closeSheet(true);
-    render();
-    var prod = $("#products"); if(prod) prod.scrollIntoView({behavior:"smooth"});
+    if(typeof openSectionPage === "function") openSectionPage(jump.dataset.catJump);
   }
 });
 /* capture: reliable Add on cards/shelves (sheet has own handler) */
@@ -215,50 +207,19 @@ document.addEventListener("click", e=>{
   closeSheet(true);
   try{ history.pushState({naqa:"brand"}, "", "#b/"+encodeURIComponent(currentBrand)); }catch(e){}
   render();
-  const prod=$("#products"); if(prod) prod.scrollIntoView({behavior:"smooth"});
+  if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
 });
 
 $("#langBtn").onclick=()=>{ lang=lang==="ar"?"en":"ar"; try{localStorage.setItem("naqa_lang",lang)}catch(e){} try{if(typeof naqaSyncDockLang==="function")naqaSyncDockLang()}catch(e){} try{ var b=document.getElementById("shelves"); if(b) b.__naqaHomeSig=""; }catch(e){} if(typeof renderHomeCatalogs==="function") renderHomeCatalogs(true); render(); };
 $("#cats").addEventListener("click", e=>{
   const a=e.target.closest("[data-cat]"); if(!a) return; e.preventDefault();
-  document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.remove("on")); a.classList.add("on");
-  currentCat=a.dataset.cat;
-  currentBrand="";
-  currentCatalog="";
-  currentConcern="";
-  query="";
-  wishView=false;
   closeSheet(true);
-  window.__naqaShelfFilter="";
-  catalogBrowse = (currentCat !== "all");
-  const sEl=$("#search"); if(sEl) sEl.value="";
-  const clr=$("#searchClear"); if(clr) clr.hidden=true;
-  try{ history.pushState({naqa:"cat"}, "", currentCat==="all"?"#shop":"#c/"+encodeURIComponent(currentCat)); }catch(e){}
-  render();
-  if(currentCat!=="all"){
-    const p=$("#products"); if(p) p.scrollIntoView({behavior:"smooth", block:"start"});
-  } else {
-    const home=$("#heroSwipe") || $("#shelves") || $("#main");
-    if(home) home.scrollIntoView({behavior:"smooth", block:"start"});
-  }
+  if(typeof openSectionPage==="function"){ openSectionPage(a.dataset.cat); return; }
 });
 document.querySelectorAll("[data-cat-jump]").forEach(el=>{
   el.addEventListener("click", e=>{
     e.preventDefault();
-    currentCat=el.dataset.catJump;
-    currentBrand="";
-    currentCatalog="";
-    currentConcern="";
-    query="";
-    wishView=false;
-    window.__naqaShelfFilter="";
-    catalogBrowse = (currentCat !== "all");
-    const sEl=$("#search"); if(sEl) sEl.value="";
-    const clr=$("#searchClear"); if(clr) clr.hidden=true;
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat===currentCat));
-    try{ history.pushState({naqa:"cat"}, "", currentCat==="all"?"#shop":"#c/"+encodeURIComponent(currentCat)); }catch(err){}
-    render();
-    if(currentCat!=="all"){ const p=$("#products"); if(p) p.scrollIntoView({behavior:"smooth", block:"start"}); }
+    if(typeof openSectionPage==="function"){ openSectionPage(el.dataset.catJump); return; }
   });
 });
 $("#checkoutBtn").onclick=()=>{
@@ -609,7 +570,7 @@ document.addEventListener("click", function(e){
   window.__naqaShelfFilter="";
   try{ history.pushState({naqa:"brand"},"","#b/"+encodeURIComponent(brand)); }catch(err){}
   if(typeof render==="function") render();
-  var prod=document.getElementById("products"); if(prod) prod.scrollIntoView({behavior:"smooth",block:"start"});
+  if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
 });
 
 

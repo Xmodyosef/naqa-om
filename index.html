@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "20261129w";
+  var HERE = "20261129x";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261129w" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261129w" />
+<link rel="preload" href="css/store.min.css?v=20261129x" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261129x" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -320,22 +320,18 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </header>
 
 <main id="main" tabindex="-1" class="wrap">
-  <div id="heroSlot"></div>
-  <div class="skin-entry" id="skinEntry">
-    <button type="button" class="skin-toggle" id="skinToggle" aria-expanded="false" aria-controls="concernBar">نوع البشرة</button>
-    <div class="concern-bar" id="concernBar" aria-label="اهتمامات البشرة" hidden></div>
-  </div>
-  <section class="hero hero-strong" aria-label="مقدمة نقاء">
+  <!-- Order: intro block first (under header/search), then banner swipe -->
+  <section class="hero hero-strong" id="heroIntro" aria-label="مقدمة نقاء">
     <div class="pills">
       <span class="pill">✓ منتجات أصلية</span>
-      <span class="pill" id="pillShip">🚚 توصيل لكل عُمان</span>
-      <span class="pill" id="pillWa">💬 طلب واتساب سريع</span>
+      <span class="pill" id="pillShip">توصيل عُمان</span>
+      <span class="pill" id="pillWa">طلب واتساب</span>
       <span class="pill">💵 أسعار شاملة الضريبة</span>
     </div>
     <h1 id="heroTitle">نقاء — <em>عناية ومكياج</em></h1>
     <p id="heroText">متجر عُماني موثوق: عناية كورية ومكياج يومي بأسعار واضحة وتوصيل داخل السلطنة. اختاري منتجك — وأكملي الطلب بواتساب خلال دقائق.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" id="btnShop" href="#shelves">تسوّقي العروض</a>
+      <a class="btn btn-primary" id="btnShop" href="#shelves">تسوّقي الآن</a>
       <button class="btn btn-ghost" id="heroQuiz" type="button">اختبار البشرة ✨</button>
       <a class="btn btn-ghost" id="waHero" href="#" target="_blank" rel="noopener">واتساب نقاء</a>
     </div>
@@ -345,7 +341,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       <li><b>واضح</b><span>سعر شامل 5%</span></li>
       <li><b>سهل</b><span>طلب واتساب</span></li>
     </ul>
-</section>
+  </section>
+  <div id="heroSlot"></div>
   <div class="social-proof" id="socialProof" aria-label="إثبات اجتماعي">
     <div class="sp-item"><b id="spProducts">+٣٠٠</b><span>منتج أصلي</span></div>
     <div class="sp-item"><b id="spBrands">+٤٠</b><span>ماركة</span></div>
@@ -561,8 +558,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261129w"></script>
-<script defer src="js/hero-swipe.js?v=20261129w"></script>
+<script defer src="js/store.min.js?v=20261129x"></script>
+<script defer src="js/hero-swipe.js?v=20261129x"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {

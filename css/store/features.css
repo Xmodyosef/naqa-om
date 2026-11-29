@@ -263,3 +263,10 @@ body.naqa-page .cat-back .back-ico::before{
   font-weight: 900;
 }
 html[dir="ltr"] body.naqa-page .cat-back .back-ico::before{ content: "←"; }
+
+
+/* kill skin-entry entirely (removed from DOM) */
+#skinEntry, .skin-entry, #skinToggle, #concernBar{ display:none !important; }
+/* home intro sits first under search, banner after */
+#heroIntro.hero-strong{ margin-top: 8px; margin-bottom: 6px; }
+#heroSlot{ margin-top: 0; }

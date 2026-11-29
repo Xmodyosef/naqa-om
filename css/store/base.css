@@ -1913,3 +1913,11 @@ body.naqa-page, body.sheet-open, body.brands-open, body.cats-open, body.sections
   min-width: 0;
 }
 .card-actions, .card-actions-v2{ margin-top: auto; }
+
+
+/* heroIntro first placement under header search */
+#heroIntro.hero-strong{
+  margin-top: 6px;
+  margin-bottom: 8px;
+}
+body.home-photo #heroIntro.hero-strong{ display:block; }

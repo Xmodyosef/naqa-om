@@ -280,6 +280,11 @@ function closeCheckout(){
   document.body.classList.remove("modal-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
 }
+function orderSlipHtml(no, total){
+  var title = lang==="en" ? "Order received" : "تم استلام الطلب";
+  var note = lang==="en" ? "WhatsApp is open. The cart is clear." : "واتساب مفتوح، والسلة فاضية.";
+  return '<div class="order-slip"><p class="order-slip-kicker">نقاء</p><p class="order-slip-title">'+title+'</p><p class="order-slip-no">'+no+'</p><p class="order-slip-total">'+total+'</p><p class="order-slip-note">'+note+'</p></div>';
+}
 function sendCheckout(){
   /* A blocked WhatsApp popup leaves one pending order; never create a second one. */
   if(window.__naqaPendingWhatsApp){
@@ -299,9 +304,7 @@ function sendCheckout(){
         cart=[];
         try{ saveCart(); }catch(e){}
         try{ renderCart(); }catch(e){}
-        done.innerHTML=(lang==="en"
-          ? ("Your order number is <b>"+pending.orderNo+"</b>. Total <b>"+money(pending.grand)+"</b>. WhatsApp opened. Cart cleared.")
-          : ("رقم طلبك <b>"+pending.orderNo+"</b>. الإجمالي <b>"+money(pending.grand)+"</b>. تم فتح واتساب. السلة تصفّرت."));
+        done.innerHTML=orderSlipHtml(pending.orderNo, money(pending.grand));
       });
     }
     return;
@@ -409,35 +412,29 @@ function sendCheckout(){
     try{ window.NAQA_ORDERS_HOOK(order); }catch(e){}
   }
 
-  const lines=priced.map(function(x){
-    return "• "+x.name+" × "+x.qty+" = "+money(x.line)
-      +"\nSKU: "+(x.sku||"—")
-      +(x.link?("\n"+x.link):"");
-  }).join("\n\n");
-  const delLine = (function(){
-    if(b.deliveryWaived){
-      return lang==="en"
-        ? ("Delivery: "+money(b.deliveryList)+" → FREE (30+)")
-        : ("التوصيل: "+money(b.deliveryList)+" ← مجاني (٣٠+)");
-    }
-    return lang==="en" ? ("Delivery: "+money(delivery)) : ("التوصيل: "+money(delivery));
-  })();
-  const codLine = (function(){
-    if(b.codWaived){
-      return lang==="en"
-        ? ("COD fee: "+money(b.codList)+" → 0 (bank account)")
-        : ("رسوم الاستلام: "+money(b.codList)+" ← ٠ (حساب بنكي)");
-    }
-    return lang==="en" ? ("COD fee: "+money(codFee)) : ("رسوم الدفع عند الاستلام: "+money(codFee));
-  })();
-  const saveLine = saveLink
-    ? (lang==="en"
-      ? ("\n\nOpen this link on the admin phone. The order saves itself:\n"+saveLink)
-      : ("\n\nافتحي الرابط من جوال اللوحة. الطلب ينحفظ لوحده:\n"+saveLink))
+  /* Names and totals only. SKUs and links make a WhatsApp preview banner and look like codes. */
+  const lines=priced.map(function(x, n){
+    return (n+1)+". "+x.name+"\n   × "+x.qty+"  ·  "+money(x.line);
+  }).join("\n");
+  const delLine = b.deliveryWaived
+    ? (lang==="en" ? "Delivery: free" : "التوصيل: مجاني")
+    : (lang==="en" ? ("Delivery: "+money(delivery)) : ("التوصيل: "+money(delivery)));
+  const codLine = (pay==="transfer" || !(codFee>0))
+    ? ""
+    : (lang==="en" ? ("\nCash on delivery: "+money(codFee)) : ("\nرسوم الاستلام: "+money(codFee)));
+  const vatAmt = order.vat!=null?order.vat:(typeof vatOf==="function"?vatOf(grand):0);
+  const noteLine = note
+    ? (lang==="en" ? ("\nNote: "+note) : ("\nملاحظة: "+note))
     : "";
+  const payShort = pay==="transfer"
+    ? (lang==="en" ? "Bank transfer — awaiting proof" : "تحويل بنكي — بانتظار الإثبات")
+    : (lang==="en" ? "Cash on delivery" : "عند الاستلام");
+  /* saveLink stays in this file for the admin bridge (order.html#) but is not sent.
+     A URL in the chat becomes the preview banner and the hash reads as a code. */
+  void saveLink;
   const msg = lang==="en"
-    ? ("Hello, I want to order from Naqa:\nOrder: "+orderNo+"\nName: "+name+"\nPhone: "+phone+"\nArea: "+gov+"\nPayment: "+payLabel+bankBlock+"\nNote: "+note+"\n\n"+lines+"\n\nSubtotal: "+money(sub)+"\n"+delLine+"\n"+codLine+"\nTotal (incl. 5% VAT): "+money(grand)+"\nOf which VAT 5%: "+money(order.vat!=null?order.vat:(typeof vatOf==="function"?vatOf(grand):0))+(pay==="transfer"?("\nI will pay then send proof."):"")+saveLine)
-    : ("السلام عليكم، أبغى أطلب من نقاء:\nرقم الطلب: "+orderNo+"\nالاسم: "+name+"\nالجوال: "+phone+"\nالمنطقة: "+gov+"\nالدفع: "+payLabel+bankBlock+"\nملاحظة: "+note+"\n\n"+lines+"\n\nالمجموع الفرعي: "+money(sub)+"\n"+delLine+"\n"+codLine+"\nالإجمالي (شامل الضريبة ٥٪): "+money(grand)+"\nمنها ضريبة ٥٪: "+money(order.vat!=null?order.vat:(typeof vatOf==="function"?vatOf(grand):0))+(pay==="transfer"?("\nراح أحول وأرسل إثبات الدفع."):"")+saveLine);
+    ? ("Naqa — new order\n\nOrder "+orderNo+"\n\nName: "+name+"\nPhone: "+phone+"\nArea: "+gov+"\nPayment: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nSubtotal: "+money(sub)+"\n"+delLine+codLine+"\nTotal: "+money(grand)+"\nIncludes 5% VAT ("+money(vatAmt)+")"+(pay==="transfer"?"\nI will transfer and send proof.":""))
+    : ("نقاء — طلب جديد\n\nرقم الطلب: "+orderNo+"\n\nالاسم: "+name+"\nالجوال: "+phone+"\nالمنطقة: "+gov+"\nالدفع: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nالمجموع: "+money(sub)+"\n"+delLine+codLine+"\nالإجمالي: "+money(grand)+"\nشامل ضريبة ٥٪ ("+money(vatAmt)+")"+(pay==="transfer"?"\nسيتم التحويل وإرسال الإثبات.":""));
   const waUrl="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
   const waWindow=window.open(waUrl, "_blank");
   const done=$("#orderDone");
@@ -462,9 +459,7 @@ function sendCheckout(){
         cart=[];
         try{ saveCart(); }catch(e){}
         try{ renderCart(); }catch(e){}
-        done.innerHTML=(lang==="en"
-          ? ("Your order number is <b>"+orderNo+"</b>. Total <b>"+money(grand)+"</b>. WhatsApp opened. Cart cleared.")
-          : ("رقم طلبك <b>"+orderNo+"</b>. الإجمالي <b>"+money(grand)+"</b>. تم فتح واتساب. السلة تصفّرت."));
+        done.innerHTML=orderSlipHtml(orderNo, money(grand));
       });
     }
     return;
@@ -478,9 +473,7 @@ function sendCheckout(){
 
   if(done){
     done.hidden=false;
-    done.innerHTML=(lang==="en"
-      ? ("Your order number is <b>"+orderNo+"</b>. Total <b>"+money(grand)+"</b>. WhatsApp opened. Cart cleared.")
-      : ("رقم طلبك <b>"+orderNo+"</b>. الإجمالي <b>"+money(grand)+"</b>. تم فتح واتساب. السلة تصفّرت."));
+    done.innerHTML=orderSlipHtml(orderNo, money(grand));
   }
 }
 

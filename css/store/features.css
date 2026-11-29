@@ -77,7 +77,14 @@ html[dir="ltr"] .wish-btn{left:auto;right:10px}
 .ing-box{margin:12px 0;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--fg)}
 .ing-box b{display:block;margin-bottom:6px}
 .ing-box p{margin:6px 0 0;font-size:.86rem;line-height:1.55}
-#orderDone{margin-top:12px;padding:12px;border-radius:14px;background:#e8f5e9;color:#14532d;font-weight:700;line-height:1.5}
+#orderDone{margin-top:12px}
+#orderDone[hidden]{display:none}
+.order-slip{background:#fff;color:#1f1a17;border:1px solid #efe4df;border-radius:18px;overflow:hidden;box-shadow:0 10px 24px rgba(50,30,25,.06)}
+.order-slip-kicker{margin:0;padding:12px 16px;background:#8d3048;color:#fff;font-weight:800;letter-spacing:.04em}
+.order-slip-title{margin:14px 16px 0;font-size:1.15rem;font-weight:800}
+.order-slip-no{margin:4px 16px 0;color:#6b625c;font-weight:700}
+.order-slip-total{margin:10px 16px 0;font-size:1.25rem;font-weight:800;color:#8d3048}
+.order-slip-note{margin:6px 16px 14px;color:#6b625c;font-weight:600;font-size:.88rem}
 
 .tag-out{position:absolute;left:10px;bottom:10px;background:#1f1a17;color:#fff;font-size:.72rem;font-weight:800;padding:4px 8px;border-radius:999px}
 .btn-add:disabled{opacity:.45}

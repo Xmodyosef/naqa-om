@@ -274,3 +274,7 @@ html[dir="ltr"] body.naqa-page .cat-back .back-ico::before{ content: "←"; }
 
 /* social proof fully gone */
 #socialProof, .social-proof{ display:none !important; margin:0 !important; padding:0 !important; height:0 !important; border:0 !important; }
+
+
+/* trust+offers fully gone */
+#trustRow, .trust-row, #offersBar, .offers-bar{ display:none !important; margin:0 !important; padding:0 !important; height:0 !important; border:0 !important; }

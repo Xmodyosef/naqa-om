@@ -37,7 +37,7 @@ assert(
   !/mergeOverrides\(JSON\.parse\(localStorage\.getItem\("naqa_overrides"/.test(read("js/core.js")),
   "storefront does not merge localStorage overrides"
 );
-assert(read("js/config.js").includes("ORDERS_CAP = 300"), "ORDERS_CAP 300");
+assert(read("js/config.js").includes("ORDERS_CAP = 2000"), "ORDERS_CAP unified 2000");
 assert(read("order.html").includes("slice(0,300)"), "order.html cap 300");
 
 const code = read(fs.existsSync(path.join(root,"data/products.admin.min.js"))?"data/products.admin.min.js":"data/products.bundle.js");

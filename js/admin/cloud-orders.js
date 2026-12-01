@@ -3,7 +3,7 @@
   "use strict";
   var A = w.NaqaAdmin = w.NaqaAdmin || {};
   var DOC = { col: "naqa", id: "orders_private" };
-  var MAX = 2000;
+  var MAX = (typeof ORDERS_CAP === "number" && ORDERS_CAP > 0) ? ORDERS_CAP : 2000;
 
   function db() {
     try {
@@ -65,6 +65,7 @@
       A._ordersCloudStatus = "synced";
       A._ordersTotalCount = A.orders.length;
       if (A.settleOrderStock) A.settleOrderStock();
+      if (A._snapshotOrders) A._snapshotOrders();
       if (A.saveOrders) {
         /* save local only without re-push loop: call underlying if needed */
         try {
@@ -85,6 +86,17 @@
     var id = uid();
     if (!database || !id) return Promise.resolve(false);
     if (w.naqaIsAdminUid && !naqaIsAdminUid(id)) return Promise.resolve(false);
+    /* Never overwrite the cloud list with a partial local one: orders are
+       never deleted, so a shorter local list means pull has not merged yet. */
+    if (!A._ordersFromCloud && A._ordersCloudStatus !== "seeding") {
+      A._ordersCloudStatus = "waiting_pull";
+      return Promise.resolve(false);
+    }
+    var liveCount = (A.orders || []).filter(function (o) { return o && o.id && !(o.source === "demo" || o.demo === true); }).length;
+    if (A._ordersTotalCount && liveCount < A._ordersTotalCount) {
+      A._ordersCloudStatus = "waiting_pull";
+      return Promise.resolve(false);
+    }
     var list = (A.orders || []).filter(function (o) {
       return o && o.id && !(o.source === "demo" || o.demo === true);
     }).slice(0, MAX).map(function (o) {
@@ -95,9 +107,14 @@
         name: o.name || "",
         phone: o.phone || "",
         area: o.area || "",
+        city: o.city || "",
+        address: o.address || "",
         note: o.note || o.t || "",
         total: o.total != null ? Number(o.total) : null,
         payment: o.payment || o.pay || "",
+        paymentLabel: o.paymentLabel || "",
+        paid: !!o.paid,
+        source: o.source || "",
         itemsText: o.itemsText || "",
         items: Array.isArray(o.items) ? o.items.slice(0, 40) : [],
         subtotal: o.subtotal != null ? Number(o.subtotal) : null,
@@ -117,6 +134,7 @@
       updatedBy: id
     }, { merge: true }).then(function () {
       A._ordersCloudStatus = "synced";
+      A._ordersTotalCount = list.length;
       return true;
     }).catch(function (err) {
       try { console.warn("[naqa] pushOrdersCloud", err && err.message ? err.message : err); } catch (e) {}

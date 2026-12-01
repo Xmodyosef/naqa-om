@@ -397,10 +397,52 @@
     if (A.STATUS[st]) return st;
     return "new";
   };
-  A.saveOrders = function () {
-    var _cap = (typeof ORDERS_CAP === "number" && ORDERS_CAP > 0) ? ORDERS_CAP : 2000;
-    localStorage.setItem(A.ORDERS_KEY, JSON.stringify(A.orders.slice(0, _cap)));
+  A.ordersCap = function () {
+    return (typeof ORDERS_CAP === "number" && ORDERS_CAP > 0) ? ORDERS_CAP : 2000;
   };
+  /* Snapshot of last-saved order JSON per id, so saveOrders can stamp
+     updatedAt on exactly the orders that changed since load/pull/save. */
+  A._ordersSig = {};
+  A._orderSig = function (o) {
+    try {
+      var c = Object.assign({}, o);
+      delete c.updatedAt;
+      return JSON.stringify(c);
+    } catch (e) { return ""; }
+  };
+  A._snapshotOrders = function () {
+    A._ordersSig = {};
+    (A.orders || []).forEach(function (o) { if (o && o.id) A._ordersSig[o.id] = A._orderSig(o); });
+  };
+  A.saveOrders = function () {
+    var cap = A.ordersCap();
+    var list = A.orders || [];
+    var now = new Date().toISOString();
+    list.forEach(function (o) {
+      if (!o || !o.id) return;
+      var sig = A._orderSig(o);
+      if (A._ordersSig[o.id] == null) {
+        if (!o.updatedAt) o.updatedAt = o.at || now;
+      } else if (A._ordersSig[o.id] !== sig) {
+        o.updatedAt = now;
+      } else if (!o.updatedAt) {
+        o.updatedAt = o.at || now;
+      }
+      A._ordersSig[o.id] = A._orderSig(o);
+    });
+    var truncated = list.length > cap;
+    try {
+      localStorage.setItem(A.ORDERS_KEY, JSON.stringify(list.slice(0, cap)));
+      A._ordersStorageWarn = truncated ? "truncated" : "";
+    } catch (e) {
+      A._ordersStorageWarn = "quota";
+      try { console.warn("[naqa] saveOrders localStorage failed", e && e.message ? e.message : e); } catch (e2) {}
+    }
+    if (A._ordersStorageWarn && A.setMsg) {
+      A.setMsg("orderStatus", A.t(A._ordersStorageWarn === "quota" ? "o_storageFull" : "o_storageTrunc") || "");
+    }
+  };
+  A._snapshotOrders();
   /* RULE (LOCKED) — product images
      1) The on-screen gallery (_editImgs) is the source of truth on Save.
      2) Deleting with ✕ removes only that photo; Save stores exactly what remains.

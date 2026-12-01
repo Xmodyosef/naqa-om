@@ -376,11 +376,15 @@
     if (typeof mergeOverrides !== "function") return;
     w.naqaLoadCloudOverrides().then(function (map) {
       if (!map) map = {};
-      /* Repair sellable stock + unhide accidental zeros (Nov 2025) */
+      /* Respect admin stock: explicit 0 = out of stock. Only an invalid
+         (non-numeric) override stock is dropped so the catalog value applies. */
       Object.keys(map).forEach(function (id) {
         var o = map[id];
         if (!o || typeof o !== "object") return;
-        if (o.stock != null && o.stock !== "" && Number(o.stock) < 1) o.stock = 3;
+        if (o.stock != null && o.stock !== "") {
+          var sn = Number(o.stock);
+          if (isFinite(sn)) o.stock = Math.max(0, sn); else delete o.stock;
+        }
         if (o.hidden === true && (o.stock == null || Number(o.stock) >= 1)) {
           /* keep explicit hide only when stock ok — still allow hide */
         }
@@ -396,12 +400,8 @@
       try {
         if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock();
         if (typeof naqaUnhideIfEmptyCatalog === "function") naqaUnhideIfEmptyCatalog();
-        /* Stock floor only — do NOT clear p.hidden after mergeOverrides (hide must stick). */
-        if (typeof products !== "undefined" && products && products.length) {
-          products.forEach(function (p) {
-            p.stock = 3; /* quantities = 3 until inventory is managed carefully */
-          });
-        }
+        /* Do NOT clear p.hidden after mergeOverrides (hide must stick), and do
+           not overwrite stock here — override/catalog stock already applied. */
       } catch (e) {}
       var done = function () {
         try {

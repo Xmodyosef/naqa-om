@@ -122,10 +122,27 @@
     if (A.orderDateTo && (!day || day > A.orderDateTo)) return false;
     return true;
   };
-  A.csvCell = function (v) {
+  /* حماية حقن الصيغ: خلية تبدأ بـ = + - @ تُسبق بـ ' حتى لا تُنفَّذ كصيغة في Excel */
+  A.csvSafe = function (v) {
     v = String(v == null ? "" : v);
+    var t = v.replace(/^\s+/, "");
+    if (/^[=+\-@\t\r]/.test(t) && !/^[+-]?\d+(\.\d+)?$/.test(t)) return "'" + v;
+    return v;
+  };
+  A.csvCell = function (v) {
+    v = A.csvSafe(v);
     if (/[",\n\r]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
     return v;
+  };
+  A.downloadJson = function (filename, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 1500);
   };
   A.downloadCsv = function (filename, rows) {
     var text = "\uFEFF" + rows.map(function (r) {
@@ -192,7 +209,7 @@
     var shared = [];
     var sharedIndex = Object.create(null);
     function si(text) {
-      var t = clean(text);
+      var t = A.csvSafe ? A.csvSafe(clean(text)) : clean(text);
       if (Object.prototype.hasOwnProperty.call(sharedIndex, t)) return sharedIndex[t];
       var idx = shared.length;
       shared.push(t);
@@ -336,6 +353,12 @@
       cell += ch; i++;
     }
     if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    /* فكّ حماية الصيغ عند الاستيراد: '=x تعود =x */
+    rows = rows.map(function (r) {
+      return r.map(function (c) {
+        return /^'[=+\-@]/.test(c) ? c.slice(1) : c;
+      });
+    });
     return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
   };
   A.editingId = null;

@@ -34,20 +34,63 @@
     if (s === "pending") return A.t("payPending");
     return A.t("payCod");
   };
+  /* Store fee rules mirror (js/cart.js feeBreakdown): transfer waives the COD
+     fee only; delivery is free at FREE_SHIP_MIN+, otherwise DELIVERY_FEE. */
+  A.transferFees = function (subtotal) {
+    var delBase = (typeof DELIVERY_FEE === "number") ? DELIVERY_FEE : 2;
+    var min = (typeof FREE_SHIP_MIN === "number") ? FREE_SHIP_MIN : 30;
+    var sub = Number(subtotal) || 0;
+    var delivery = sub >= min ? 0 : delBase;
+    return { delivery: delivery, codFee: 0, shipping: delivery, total: sub + delivery };
+  };
+  /* VAT-inclusive extraction per line, mirroring js/core.js
+     productTaxRate + vatOf + cartVatFromLines (exempt 0, custom %, else VAT_RATE). */
+  A.orderVatFromItems = function (items, subtotal) {
+    var baseRate = (typeof VAT_RATE === "number") ? VAT_RATE : 0.05;
+    function rateOf(x) {
+      var m = (x && x.taxMode) || "vat5";
+      if (m === "exempt") return 0;
+      if (m === "custom") {
+        var r = Number(x.taxCustom);
+        return (isFinite(r) && r >= 0) ? (r / 100) : baseRate;
+      }
+      return baseRate;
+    }
+    var vat;
+    if (Array.isArray(items) && items.length) {
+      vat = items.reduce(function (s, x) {
+        var r = rateOf(x);
+        var line = r <= 0 ? 0 : (Number(x.price) || 0) * r / (1 + r);
+        return s + line * (Number(x.qty) || 0);
+      }, 0);
+    } else {
+      vat = baseRate <= 0 ? 0 : (Number(subtotal) || 0) * baseRate / (1 + baseRate);
+    }
+    return Math.round(vat * 1000) / 1000;
+  };
   A.confirmPayment = function (id) {
     A.orders.forEach(function (o) {
       if (String(o.id) !== String(id)) return;
       if (A.payState(o) !== "pending") return;
-      var sub = Number(o.subtotal);
-      if (!isFinite(sub)) sub = Number(o.total) || 0;
+      var sub;
+      if (Array.isArray(o.items) && o.items.length) {
+        sub = o.items.reduce(function (s, x) { return s + (Number(x.price) || 0) * (Number(x.qty) || 0); }, 0);
+      } else {
+        sub = Number(o.subtotal);
+        if (!isFinite(sub)) sub = Number(o.total) || 0;
+      }
+      var f = A.transferFees(sub);
       o.payment = "transfer";
       o.paid = true;
       o.paymentStatus = "confirmed";
-      o.delivery = 0;
-      o.codFee = 0;
-      o.shipping = 0;
-      o.total = sub;
-      o.vat = Math.round(sub * 0.05 / 1.05 * 1000) / 1000;
+      o.subtotal = sub;
+      o.delivery = f.delivery;
+      o.codFee = f.codFee;
+      o.shipping = f.shipping;
+      o.total = f.total;
+      o.vat = A.orderVatFromItems(o.items, sub);
+      o.vatRate = (typeof VAT_RATE === "number") ? VAT_RATE : 0.05;
+      o.updatedAt = new Date().toISOString();
       o.paymentLabel = A.payText(o);
     });
     A.saveOrders();

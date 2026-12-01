@@ -78,30 +78,7 @@
       return;
     }
 
-    /* نافذة من ضغطة المستخدم — الآيفون */
-    var previewWin = null;
-    try { previewWin = window.open("about:blank", "_blank"); } catch (eWin) { previewWin = null; }
-    if (previewWin) {
-      try {
-        previewWin.document.write('<!doctype html><meta charset=utf-8><title>PDF</title><body style="margin:0;font-family:system-ui;padding:28px;text-align:center;direction:rtl">جاري إنشاء ملف PDF نصّي…</body>');
-        previewWin.document.close();
-      } catch (eW2) {}
-    }
-
-    A.setMsg("orderStatus", A.t("o_pdfDownloading") || "…");
-    var pdfBtns = [];
-    try {
-      ["exportPickPdf", "exportOrdersBtn", "printOrdersPdf"].forEach(function (id) {
-        var b = document.getElementById(id);
-        if (b) { b.classList.add("naqa-dl-busy"); b.setAttribute("aria-busy", "true"); pdfBtns.push(b); }
-      });
-    } catch (eB) {}
-    var clearPdfBusy = function () {
-      pdfBtns.forEach(function (b) {
-        try { b.classList.remove("naqa-dl-busy"); b.removeAttribute("aria-busy"); } catch (eC) {}
-      });
-    };
-
+    /* بدون نافذة blob وبدون حلقة تحميل — ملف .pdf مباشرة */
     var fileName = "naqa-orders.pdf";
     if (list.length === 1 && list[0] && list[0].id) {
       fileName = "naqa-" + String(list[0].id).replace(/[^\w\-]+/g, "_") + ".pdf";
@@ -116,44 +93,65 @@
 
     var deliverPdfFile = function (blob) {
       if (!blob || !blob.size) throw new Error("empty pdf");
-      /* تأكيد نوع PDF الحقيقي */
-      if (blob.type !== "application/pdf") {
-        blob = new Blob([blob], { type: "application/pdf" });
-      }
-      var file = null;
-      try { file = new File([blob], fileName, { type: "application/pdf" }); } catch (eF) {}
-      var doneMsg = A.t("o_pdfReady") || "PDF";
-      var openBlob = function () {
-        var url = URL.createObjectURL(blob);
-        if (previewWin && !previewWin.closed) {
-          try { previewWin.location.href = url; } catch (eLoc) {}
+      /* فرض نوع PDF + اسم ينتهي بـ .pdf */
+      if (!/\.pdf$/i.test(fileName)) fileName += ".pdf";
+      blob = new Blob([blob], { type: "application/pdf" });
+
+      /* تحقق من توقيع PDF الحقيقي %PDF- */
+      return blob.slice(0, 5).arrayBuffer().then(function (head) {
+        var sig = String.fromCharCode.apply(null, new Uint8Array(head));
+        if (sig.indexOf("%PDF") !== 0) throw new Error("not a real pdf signature: " + sig);
+
+        var file = null;
+        try { file = new File([blob], fileName, { type: "application/pdf" }); } catch (eF) { file = null; }
+
+        var done = function () {
+          A.setMsg("orderStatus", A.t("o_pdfReady") || "PDF");
+          try { if (A.toast) A.toast((A.lang === "en" ? "Saved: " : "تم الحفظ: ") + fileName, "ok"); } catch (eT) {}
+        };
+
+        var forceDownload = function () {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = fileName; /* الاسم يظهر .pdf */
+          a.style.display = "none";
+          a.setAttribute("download", fileName);
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            try { a.remove(); } catch (eR) {}
+            try { URL.revokeObjectURL(url); } catch (eU) {}
+          }, 2500);
+          done();
+        };
+
+        /* آيفون: المشاركة كملف حقيقي باسم .pdf (مو blob: في التبويب) */
+        var ios = /iPad|iPhone|iPod/i.test(navigator.userAgent || "")
+          || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (ios && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({
+            files: [file],
+            title: fileName
+          }).then(done).catch(function (err) {
+            if (err && err.name === "AbortError") {
+              A.setMsg("orderStatus", "");
+              return;
+            }
+            forceDownload();
+          });
         }
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        a.rel = "noopener";
-        a.type = "application/pdf";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (eU) {} }, 180000);
-        A.setMsg("orderStatus", doneMsg);
-        try { if (A.toast) A.toast(doneMsg, "ok"); } catch (eT) {}
-      };
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: fileName }).then(function () {
-          A.setMsg("orderStatus", doneMsg);
-          if (previewWin && !previewWin.closed) try { previewWin.close(); } catch (e) {}
-        }).catch(function (errShare) {
-          if (errShare && errShare.name === "AbortError") {
-            A.setMsg("orderStatus", "");
-            return;
-          }
-          openBlob();
-        });
-        return;
-      }
-      openBlob();
+
+        /* أندرويد/كمبيوتر: تنزيل مباشر باسم .pdf */
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Android/i.test(navigator.userAgent || "")) {
+          return navigator.share({ files: [file], title: fileName }).then(done).catch(function () {
+            forceDownload();
+          });
+        }
+
+        forceDownload();
+        return null;
+      });
     };
 
     var basePath = "";
@@ -469,16 +467,14 @@
         drawOrderPage(doc, o, idx, list.length, fontName);
       });
 
-      /* PDF حقيقي — نص قابل للتكبير والنسخ */
-      var blob = doc.output("blob");
-      clearPdfBusy();
-      deliverPdfFile(blob);
+      /* PDF حقيقي: بايتات %PDF- مع اسم الملف .pdf — بدون فتح blob: في تاب */
+      var ab = doc.output("arraybuffer");
+      var blob = new Blob([ab], { type: "application/pdf" });
+      return deliverPdfFile(blob);
     }).catch(function (err) {
-      clearPdfBusy();
-      if (previewWin && !previewWin.closed) { try { previewWin.close(); } catch (eCl) {} }
       A.setMsg("orderStatus", A.t("o_pdfFail") || "fail");
       try { console.warn("pdf fail", err); } catch (eC) {}
-      try { if (A.toast) A.toast(A.lang === "en" ? "PDF failed" : "فشل إنشاء PDF", "warn"); } catch (eT) {}
+      try { if (A.toast) A.toast(A.lang === "en" ? "PDF failed" : "فشل إنشاء PDF — حاولي مرة ثانية", "warn"); } catch (eT) {}
     });
   };
 

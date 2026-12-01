@@ -670,6 +670,11 @@
       + '<button type="button" id="exportPickPdf">' + A.esc(A.t("exportAsPdf") || "PDF") + '</button>'
       + '<button type="button" id="exportPickExcel">' + A.esc(A.t("exportAsExcel") || "Excel") + '</button>'
       + '</div></div>'
+      + '<button type="button" class="export-one" id="waImportBtn" aria-expanded="false">' + A.esc(A.t("o_waPaste") || "لصق واتساب") + '</button>'
+      + '<div id="waImportBox" hidden style="flex-basis:100%;display:flex;gap:8px;align-items:flex-start">'
+      + '<textarea id="waImportText" rows="4" style="flex:1;min-width:0" placeholder="' + A.esc(A.t("o_waImportPh") || "الصقي رسالة طلب واتساب هنا…") + '"></textarea>'
+      + '<button type="button" class="export-one" id="waImportGo">' + A.esc(A.t("o_waImportGo") || "استيراد الطلبات") + '</button>'
+      + '</div>'
       + '</div>';
     A.syncExportLabel();
     if (A.paintDateFaces) A.paintDateFaces();
@@ -689,6 +694,35 @@
     if (fromShow) fromShow.textContent = fmt(fromEl && fromEl.value, A.t("f_from") || "من");
     if (toShow) toShow.textContent = fmt(toEl && toEl.value, A.t("f_to") || "إلى");
   };
+
+  /* استيراد طلبات واتساب باللصق */
+  if (!A._waImportBound) {
+    A._waImportBound = true;
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var toggle = t.closest("#waImportBtn");
+      if (toggle) {
+        var box = document.getElementById("waImportBox");
+        if (box) {
+          box.hidden = !box.hidden;
+          toggle.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+          if (!box.hidden) { var ta = document.getElementById("waImportText"); if (ta) ta.focus(); }
+        }
+        return;
+      }
+      if (!t.closest("#waImportGo")) return;
+      var ta2 = document.getElementById("waImportText");
+      var n = A.importWhatsAppOrdersText ? A.importWhatsAppOrdersText(ta2 ? ta2.value : "") : 0;
+      if (n > 0) {
+        A.setMsg("orderStatus", String(A.t("o_waImportDone") || "تم استيراد {n} طلب").replace("{n}", n));
+        if (ta2) ta2.value = "";
+        A.paintOrders();
+      } else {
+        A.setMsg("orderStatus", A.t("o_waImportNone") || "ما لقينا طلبات صالحة في النص");
+      }
+    });
+  }
 
   /* زر الطباعة ثابت بجانب البحث + نسخ + إلغاء مطوّل (بدون حذف) */
   if (!A._pdfBtnBound) {

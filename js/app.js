@@ -51,7 +51,7 @@ document.addEventListener("click", function(e){
 document.addEventListener("click", function(e){
   var add = e.target.closest && e.target.closest("[data-add]");
   if(!add) return;
-  if(e.target.closest && e.target.closest("#sheetCard")) return;
+  if(e.target.closest && e.target.closest("#sheet")) return; /* sheet.onclick owns adds inside the sheet (pickQty) */
   if(add.getAttribute("data-busy")==="1") return;
   e.preventDefault();
   e.stopPropagation();

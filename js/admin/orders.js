@@ -146,12 +146,12 @@
               var qty = it.qty != null ? Number(it.qty) : 1;
               var line = it.line != null ? Number(it.line) : (unit * qty);
               return "<tr>"
-                + "<td class='c-n'>" + (i + 1) + "</td>"
-                + "<td class='c-name'>" + A.esc(name) + "</td>"
-                + "<td class='c-sku'>" + A.esc(it.sku || "—") + "</td>"
-                + "<td class='c-q'>" + A.esc(qty) + "</td>"
-                + "<td class='c-p'>" + A.esc(money(unit)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
-                + "<td class='c-l'>" + A.esc(money(line)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
+                + "<td class='c-n' data-label='#'>" + (i + 1) + "</td>"
+                + "<td class='c-name' data-label='" + A.esc(A.t("o_pdfItems") || (A.lang === "en" ? "Item" : "الصنف")) + "'>" + A.esc(name) + "</td>"
+                + "<td class='c-sku' data-label='SKU'>" + A.esc(it.sku || "—") + "</td>"
+                + "<td class='c-q' data-label='" + A.esc(A.t("o_pdfQty") || (A.lang === "en" ? "Qty" : "الكمية")) + "'>" + A.esc(qty) + "</td>"
+                + "<td class='c-p' data-label='" + A.esc(A.t("o_pdfPrice") || (A.lang === "en" ? "Price" : "السعر")) + "'>" + A.esc(money(unit)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
+                + "<td class='c-l' data-label='" + A.esc(A.t("o_pdfLine") || (A.lang === "en" ? "Total" : "الإجمالي")) + "'>" + A.esc(money(line)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
                 + "</tr>";
             }).join("")
           + "</tbody></table></div>";
@@ -265,13 +265,16 @@
       + ".grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:0 0 14px}"
       + ".cell.span2{grid-column:1 / -1}"
       + ".cell .k{font-size:10px;color:#8a7f78;font-weight:700;margin-bottom:3px}"
-      + ".cell .v{font-size:13px;font-weight:700;word-break:break-word;overflow-wrap:anywhere}"
-      + ".dir-ltr{direction:ltr;unicode-bidi:isolate;text-align:start}"
+      + ".cell .v{font-size:13px;font-weight:700;word-break:break-word;overflow-wrap:break-word}"
+      + ".dir-ltr{direction:ltr;unicode-bidi:isolate;text-align:start;overflow-wrap:anywhere;word-break:break-word}"
       + ".note-line{font-size:12px;background:#faf6f4;border-radius:8px;padding:10px 14px;margin:0 0 12px;border:1px solid #efe4df}"
       + ".note-line .k{font-weight:800;color:#8d3048}"
       + "table.items{width:100%;border-collapse:collapse;margin:0;font-size:12px;table-layout:fixed}"
       + "table.items th{background:#8d3048;color:#fff;font-weight:800;padding:9px 6px;text-align:start;white-space:nowrap;vertical-align:middle}"
       + "table.items td{padding:9px 6px;border-bottom:1px solid #e8ddd8;vertical-align:top}"
+      + "table.items thead{display:table-header-group}"
+      + "table.items tr{break-inside:avoid;page-break-inside:avoid}"
+      + ".summary,.cell,.doc-head,.note-line,.order-title,.foot{break-inside:avoid;page-break-inside:avoid}"
       + "table.items tbody tr:nth-child(even) td{background:#fdf8f6}"
       + ".c-n{width:7%;max-width:2.2rem;text-align:center!important;color:#8a7f78}"
       + ".c-name{width:36%;min-width:9rem;word-break:normal;overflow-wrap:break-word;line-height:1.5;white-space:normal;hyphens:none;-webkit-hyphens:none}"
@@ -292,8 +295,14 @@
       + "  .grid{grid-template-columns:1fr}"
       + "  .doc-head{flex-direction:column}"
       + "  .doc-meta{max-width:100%;text-align:start!important}"
-      + "  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding-bottom:4px}"
-      + "  table.items{min-width:640px;table-layout:fixed}  .c-name{width:40%;min-width:11rem}"
+      + "  .table-scroll{overflow:visible;margin:0;padding:0}"
+      + "  table.items{min-width:0;table-layout:auto}"
+      + "  table.items thead{display:none}"
+      + "  table.items tbody tr{display:block;border:1px solid #e8ddd8;border-radius:10px;padding:6px 12px;margin:0 0 10px;background:#fff}"
+      + "  table.items tbody td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:auto!important;max-width:none!important;min-width:0!important;border-bottom:1px dashed #efe4df;padding:7px 0;text-align:end!important}"
+      + "  table.items tbody td:last-child{border-bottom:0}"
+      + "  table.items tbody td::before{content:attr(data-label);font-size:11px;font-weight:800;color:#8a7f78;text-align:start;flex:0 0 auto}"
+      + "  table.items tbody tr:nth-child(even) td{background:transparent}"
       + "  .summary{max-width:none}"
       + "  .wrap{padding:8px 8px 36px}"
       + "}"
@@ -310,8 +319,14 @@
       + "  .page{padding:16px 14px 18px;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.08);margin:0 auto 14px}"
       + "}";
 
+    var docTitle = list.length > 1
+      ? brand + " — " + (A.lang === "en" ? "Invoices" : "فواتير") + " (" + list.length + ")"
+        + (list[0] && list[0].id ? " · " + String(list[0].id) : "")
+        + (list[list.length - 1] && list[list.length - 1].id ? " … " + String(list[list.length - 1].id) : "")
+      : brand + " — " + (list[0] && list[0].id ? String(list[0].id) : "invoice");
+
     var toolbar = "<div class='toolbar'>"
-      + "<button type='button' class='print' onclick='window.print()'>"
+      + "<button type='button' class='print' onclick='if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){window.print()})}else{window.print()}'>"
       + (A.lang === "en" ? "Print / Save as PDF" : "طباعة / حفظ PDF")
       + "</button>"
       + "<button type='button' class='close' onclick='window.close()'>"
@@ -320,7 +335,7 @@
 
     var html = "<!doctype html><html lang='" + lang + "' dir='" + dir + "'><head><meta charset='utf-8'>"
       + "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-      + "<title>" + A.esc(brand) + " — " + A.esc(list[0] && list[0].id ? String(list[0].id) : "invoice") + "</title>"
+      + "<title>" + A.esc(docTitle) + "</title>"
       + "<link rel='preconnect' href='https://fonts.googleapis.com'>"
       + "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>"
       + "<link href='https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap' rel='stylesheet'>"
@@ -334,6 +349,11 @@
       w.document.write(html);
       w.document.close();
       try { w.focus(); } catch (eF) {}
+      try {
+        if (w.document.fonts && w.document.fonts.ready) {
+          w.document.fonts.ready.then(function () { try { w.focus(); } catch (eF2) {} });
+        }
+      } catch (eF3) {}
     };
 
     if (viewWin && !viewWin.closed) {
@@ -656,6 +676,11 @@
       + '<button type="button" id="exportPickPdf">' + A.esc(A.t("exportAsPdf") || "PDF") + '</button>'
       + '<button type="button" id="exportPickExcel">' + A.esc(A.t("exportAsExcel") || "Excel") + '</button>'
       + '</div></div>'
+      + '<button type="button" class="export-one" id="waImportBtn" aria-expanded="false">' + A.esc(A.t("o_waPaste") || "لصق واتساب") + '</button>'
+      + '<div id="waImportBox" hidden style="flex-basis:100%;display:flex;gap:8px;align-items:flex-start">'
+      + '<textarea id="waImportText" rows="4" style="flex:1;min-width:0" placeholder="' + A.esc(A.t("o_waImportPh") || "الصقي رسالة طلب واتساب هنا…") + '"></textarea>'
+      + '<button type="button" class="export-one" id="waImportGo">' + A.esc(A.t("o_waImportGo") || "استيراد الطلبات") + '</button>'
+      + '</div>'
       + '</div>';
     A.syncExportLabel();
     if (A.paintDateFaces) A.paintDateFaces();
@@ -675,6 +700,35 @@
     if (fromShow) fromShow.textContent = fmt(fromEl && fromEl.value, A.t("f_from") || "من");
     if (toShow) toShow.textContent = fmt(toEl && toEl.value, A.t("f_to") || "إلى");
   };
+
+  /* استيراد طلبات واتساب باللصق */
+  if (!A._waImportBound) {
+    A._waImportBound = true;
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var toggle = t.closest("#waImportBtn");
+      if (toggle) {
+        var box = document.getElementById("waImportBox");
+        if (box) {
+          box.hidden = !box.hidden;
+          toggle.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+          if (!box.hidden) { var ta = document.getElementById("waImportText"); if (ta) ta.focus(); }
+        }
+        return;
+      }
+      if (!t.closest("#waImportGo")) return;
+      var ta2 = document.getElementById("waImportText");
+      var n = A.importWhatsAppOrdersText ? A.importWhatsAppOrdersText(ta2 ? ta2.value : "") : 0;
+      if (n > 0) {
+        A.setMsg("orderStatus", String(A.t("o_waImportDone") || "تم استيراد {n} طلب").replace("{n}", n));
+        if (ta2) ta2.value = "";
+        A.paintOrders();
+      } else {
+        A.setMsg("orderStatus", A.t("o_waImportNone") || "ما لقينا طلبات صالحة في النص");
+      }
+    });
+  }
 
   /* زر الطباعة ثابت بجانب البحث + نسخ + إلغاء مطوّل (بدون حذف) */
   if (!A._pdfBtnBound) {

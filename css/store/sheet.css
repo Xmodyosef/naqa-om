@@ -159,6 +159,7 @@
   background:var(--rose-deep);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(141,48,72,.22)
 }
 .btn-add-pair:active{transform:scale(.98)}
+.btn-add-pair.ghost{margin-top:8px;background:#fff;color:var(--rose-deep);border:1px solid #e7dcd4;box-shadow:none}
 
 .sheet-same{margin:12px 0 8px}
 .sug-row-sm{gap:8px}
@@ -390,3 +391,6 @@ html[data-theme="night"] .sheet.show .sheet-actions{
     margin: 0 !important;
   }
 }
+.sheet-unavailable{margin:16px;padding:18px;border:1px solid #e7dcd4;border-radius:16px;background:#f8f1ec;text-align:center}
+.sheet-unavailable p{margin:6px 0;color:#5b4a42}
+.sheet-unavailable .btn-add{margin-top:12px}

@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "20261201w7";
+  var HERE = "20261201w8";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=20261201w7" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=20261201w7" />
+<link rel="preload" href="css/store.min.css?v=20261201w8" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=20261201w8" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -258,11 +258,13 @@ html:not(.naqa-hydrated) #dock{opacity:1}
 </head>
 <body>
 <style id="skuBoot">
-html.sku-boot body>*:not(#sheet):not(#lightbox):not(#toast){visibility:hidden!important}
+html.sku-boot body>*:not(#sheet):not(#lightbox):not(#toast):not(#bootError){visibility:hidden!important}
 html.sku-boot #sheet{display:block!important;background:#fff}
 html.sku-boot #sheetCard{min-height:100vh;background:#fff}
+#bootError{position:fixed;inset-inline:0;top:0;z-index:9999;background:#8d3048;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px;text-align:center}
+#bootError button{background:#fff;color:#8d3048;border:0;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer;font:inherit}
 </style>
-<script>try{if(/[?&]sku=/.test(location.search))document.documentElement.classList.add("sku-boot")}catch(e){}</script>
+<script>try{if(/[?&]sku=/.test(location.search)){document.documentElement.classList.add("sku-boot");setTimeout(function(){try{if(!document.documentElement.classList.contains("sku-boot"))return;document.documentElement.classList.remove("sku-boot");if(window.__naqaBooted)return;var en=false;try{en=localStorage.getItem("naqa_lang")==="en"}catch(e){}var b=document.getElementById("bootError");if(!b){b=document.createElement("div");b.id="bootError";b.setAttribute("role","alert");b.innerHTML="<span>"+(en?"The store could not load. Check your connection and reload.":"تعذّر تحميل المتجر. تحقّقي من الاتصال ثم أعيدي التحميل.")+"</span><button type=\"button\" onclick=\"location.reload()\">"+(en?"Reload":"إعادة التحميل")+"</button>";document.body.prepend(b);}b.hidden=false;}catch(e){}},5000);}}catch(e){}</script>
 
 <a class="skip-link" href="#main">تخطّي إلى المنتجات</a>
 <div id="a11yLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -541,8 +543,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </div>
 <script defer src="data/products.min.js?v=20261127c23"></script>
 
-<script defer src="js/store.min.js?v=20261201w7"></script>
-<script defer src="js/hero-swipe.js?v=20261201w7"></script>
+<script defer src="js/store.min.js?v=20261201w8"></script>
+<script defer src="js/hero-swipe.js?v=20261201w8"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {
@@ -561,7 +563,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"); })
       .then(function () { return load("js/cloud-overrides.js?v=20261128p"); })
-      .then(function () { return load("js/store-cloud-boot.js?v=20261201w7"); })
+      .then(function () { return load("js/store-cloud-boot.js?v=20261201w8"); })
       .catch(function () {});
   }
   if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2500 });

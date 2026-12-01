@@ -30,7 +30,7 @@
 ## أ — حرج / مهم جداً (نفّذ أولاً بالكامل)
 > فلوس · مخزون · شراء · ثقة · فحوصات حمراء
 
-- [ ] **W-09** مخزون وهمي: أوقف فرض `stock=3` في `js/core.js` (`naqaForceCatalogStock` وغيره) و`js/cloud-overrides.js` (`naqaBootCloudOverridesForStore`). افتراضي 3 فقط لـ `null`/`""`؛ احترم `0` والـ override.
+- [x] **W-09** مخزون وهمي: أوقف فرض `stock=3` في `js/core.js` (`naqaForceCatalogStock` وغيره) و`js/cloud-overrides.js` (`naqaBootCloudOverridesForStore`). افتراضي 3 فقط لـ `null`/`""`؛ احترم `0` والـ override.
 - [ ] **W-10 / W-58** صور: منتج 261 → `p261_0.webp`؛ منتج 202 → `p202_0.webp` (موجود). راجع إن `p202_*` في معرض 203 مقصود. حدّث `data/products.cards.js` + مصادر البناء/الحزم.
 - [ ] **W-04** `confirmPayment` في `js/admin/i18n.js`: لا تصفير `delivery`/`codFee`؛ أعد الرسوم/الضريبة بدوال المتجر؛ `updatedAt`.
 - [ ] **W-06** `scripts/build-store.sh`: لا تكسر مسافات `calc()`؛ أعد `css/store.min.css`.

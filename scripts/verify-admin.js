@@ -99,9 +99,20 @@ const P = ctx.window.NAQA_PRODUCTS;
 assert(Array.isArray(P) && P.length >= 100, "admin catalog products count");
 assert(P.every((p) => p.stock != null), "admin products have stock");
 
-// 8) Cancel confirmation and stock restoration live in the delegated button module.
-const orderButtons = read("js/admin/buttons.bundle.js");
-assert(orderButtons.includes("data-st-pick") && orderButtons.includes("cancelConfirm") && orderButtons.includes("restoreStockForOrder"), "orders cancel path confirms and restores stock");
+// 8) Hold-to-cancel path: orders.js renders the hold button and calls
+// A.holdToCancelOrder (core.js), which restores stock via i18n.js. No order deletion.
+const ordersJs = read("js/admin/orders.js");
+const coreJs = read("js/admin/core.js");
+const i18nJs = read("js/admin/i18n.js");
+assert(
+  ordersJs.includes("data-st-pick") &&
+  ordersJs.includes("data-hold-cancel") &&
+  ordersJs.includes("holdToCancelOrder") &&
+  coreJs.includes("A.holdToCancelOrder") &&
+  coreJs.includes("restoreStockForOrder") &&
+  i18nJs.includes("A.restoreStockForOrder"),
+  "orders cancel path confirms and restores stock"
+);
 
 // 9) settings no GitHub token field prompt as primary
 const settings = read("js/admin/settings.js");

@@ -390,3 +390,6 @@ html[data-theme="night"] .sheet.show .sheet-actions{
     margin: 0 !important;
   }
 }
+.sheet-unavailable{margin:16px;padding:18px;border:1px solid #e7dcd4;border-radius:16px;background:#f8f1ec;text-align:center}
+.sheet-unavailable p{margin:6px 0;color:#5b4a42}
+.sheet-unavailable .btn-add{margin-top:12px}

@@ -8,9 +8,11 @@ const FREE_SHIP_MIN = 30;
 const VAT_RATE = 0.05; /* 5% inclusive — prices already include VAT */
 const ORDERS_CAP = 300;
 
-/* Bank transfer (manual). Leave empty until you set real details — do not invent. */
-const BANK_NAME = "";
-const BANK_IBAN = "";
+/* Bank transfer (manual). Leave empty until you set real details — do not invent.
+   var (not const): cloud store settings override these via window after boot
+   (js/store-cloud-boot.js); readers go through bankNameVal()/bankIbanVal() in js/cart.js. */
+var BANK_NAME = "";
+var BANK_IBAN = "";
 const BANK_HINT_AR = "أضيفي اسم البنك ورقم الحساب في js/config.js ثم انشري";
 const BANK_HINT_EN = "Add bank name + IBAN in js/config.js then publish";
 

@@ -72,10 +72,20 @@ function feeCell(listAmt, charged, waived, freeLab){
   }
   return '<span class="fee-now">'+money(charged)+'</span>';
 }
+/* Bank details: cloud store settings (window.NAQA_BANK_*) override the
+   js/config.js defaults after boot. An empty cloud value means "not set"
+   and never wipes a published config.js default. */
+function bankCfgVal(winKey, fallback){
+  try{
+    var v=(typeof window!=="undefined")?window[winKey]:"";
+    if(typeof v==="string" && v.trim()) return v.trim();
+  }catch(e){}
+  return (typeof fallback==="string"?fallback:"").trim();
+}
+function bankNameVal(){ return bankCfgVal("NAQA_BANK_NAME", (typeof BANK_NAME==="string"?BANK_NAME:"")); }
+function bankIbanVal(){ return bankCfgVal("NAQA_BANK_IBAN", (typeof BANK_IBAN==="string"?BANK_IBAN:"")); }
 function bankReady(){
-  var bn=(typeof BANK_NAME==="string"?BANK_NAME:"").trim();
-  var bi=(typeof BANK_IBAN==="string"?BANK_IBAN:"").trim();
-  return !!(bn && bi);
+  return !!(bankNameVal() && bankIbanVal());
 }
 function syncBankOption(){
   var opt=document.getElementById("payBankOpt");
@@ -109,8 +119,8 @@ function updatePaySum(){
   const hint=$("#payHint");
   if(hint){
     if(bank){
-      var bn=(typeof BANK_NAME==="string"?BANK_NAME:"").trim();
-      var bi=(typeof BANK_IBAN==="string"?BANK_IBAN:"").trim();
+      var bn=bankNameVal();
+      var bi=bankIbanVal();
       if(bn||bi){
         hint.textContent = (lang==="en"
           ? ("Bank transfer · "+(bn||"Bank")+" · "+(bi||"IBAN pending")+" · no COD fee · free delivery at 30+.")
@@ -399,8 +409,8 @@ function sendCheckout(){
     ?(lang==="en"?"Bank account (manual) · awaiting proof of payment":"حساب بنكي يدوي · بانتظار إثبات الدفع")
     :(lang==="en"?"Cash on delivery (unpaid)":"دفع عند الاستلام (غير مدفوع)");
 
-  const bankName=(typeof BANK_NAME==="string")?BANK_NAME.trim():"";
-  const bankIban=(typeof BANK_IBAN==="string")?BANK_IBAN.trim():"";
+  const bankName=bankNameVal();
+  const bankIban=bankIbanVal();
   let bankBlock="";
   if(pay==="transfer"){
     if(bankName || bankIban){

@@ -48,8 +48,12 @@
         a.href = "https://wa.me/" + wa;
       });
     }
-    try { window.NAQA_BANK_NAME = bn; window.BANK_NAME = bn; } catch (e2) {}
-    try { window.NAQA_BANK_IBAN = bi; window.BANK_IBAN = bi; } catch (e3) {}
+    /* Empty cloud value = not set; never wipe a config.js default. */
+    if (bn) { try { window.NAQA_BANK_NAME = bn; window.BANK_NAME = bn; } catch (e2) {} }
+    if (bi) { try { window.NAQA_BANK_IBAN = bi; window.BANK_IBAN = bi; } catch (e3) {} }
+    /* Bank settings may arrive after first paint — refresh the payment UI. */
+    try { if (typeof syncBankOption === "function") syncBankOption(); } catch (e4) {}
+    try { if (typeof updatePaySum === "function") updatePaySum(); } catch (e5) {}
   }
   function pullStoreContact() {
     if (!ensureFb() || !firebase.firestore) return;

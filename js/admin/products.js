@@ -646,7 +646,7 @@
           byId[String(p.id)] = p;
           if (p.sku) bySku[String(p.sku).toLowerCase()] = p;
         });
-        var n = 0;
+        var plan = [];
         for (var r = 1; r < table.length; r++) {
           var row = table[r] || [];
           if (!row.length) continue;
@@ -681,11 +681,24 @@
             if (isHid) { next.hidden = true; changed = true; }
             else if (isShow) { delete next.hidden; changed = true; }
           }
-          if (changed) {
-            if (Object.keys(next).length) A.overrides[id] = next;
-            else { delete A.overrides[id]; delete A.overrides[p.id]; }
-            n += 1;
+          if (changed) plan.push({ id: id, pid: p.id, next: next });
+        }
+        var n = plan.length;
+        if (n) {
+          var ask = (A.t("impConfirm") || (ar ? "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً." : "Apply {n} row(s)? A backup file downloads first."))
+            .split("{n}").join(String(n));
+          if (!confirm(ask)) {
+            A.setMsg("status", A.t("impCancelled") || (ar ? "أُلغي الاستيراد" : "Import cancelled"));
+            return;
           }
+          if (A.downloadJson) {
+            var ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+            A.downloadJson("naqa-products-backup-" + ts + ".json", { overrides: A.overrides || {} });
+          }
+          plan.forEach(function (pl) {
+            if (Object.keys(pl.next).length) A.overrides[pl.id] = pl.next;
+            else { delete A.overrides[pl.id]; delete A.overrides[pl.pid]; }
+          });
         }
         try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e1) {}
         if (A.syncOverridesCloud) A.syncOverridesCloud();

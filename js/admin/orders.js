@@ -453,8 +453,15 @@
       A.setMsg("orderStatus", A.t("exportNone") || "");
       return;
     }
-    if (A.downloadXlsx) A.downloadXlsx("naqa-orders.xlsx", rows, ar ? "الطلبات" : "Orders");
-    if (A.downloadCsv) A.downloadCsv("naqa-orders.csv", rows);
+    /* تنزيل واحد بالصيغة التي يختارها المستخدم */
+    var fmt = (opts && opts.format) || "xlsx";
+    if (fmt === "csv") {
+      if (A.downloadCsv) A.downloadCsv("naqa-orders.csv", rows);
+    } else if (A.downloadXlsx) {
+      A.downloadXlsx("naqa-orders.xlsx", rows, ar ? "الطلبات" : "Orders");
+    } else if (A.downloadCsv) {
+      A.downloadCsv("naqa-orders.csv", rows);
+    }
     A.setMsg("orderStatus", hasSel ? (A.t("exportOkSel") || A.t("exportOk")) : A.t("exportOk"));
   };
 
@@ -470,27 +477,71 @@
           return;
         }
         var header = (table[0] || []).map(function (h) { return String(h || "").toLowerCase().trim(); });
-        var idx = function (name) { return header.indexOf(name); };
-        var idI = idx("id"), atI = idx("at"), stI = idx("status"), nameI = idx("name"), phoneI = idx("phone"), areaI = idx("area"), totalI = idx("total");
+        /* عناوين موحّدة: يقبل ملف التصدير نفسه (عربي/إنجليزي) والأسماء الآلية */
+        var idx = function () {
+          for (var i = 0; i < arguments.length; i++) {
+            var ix = header.indexOf(String(arguments[i]).toLowerCase());
+            if (ix >= 0) return ix;
+          }
+          return -1;
+        };
+        var idI = idx("id", "order id", "رقم الطلب"), atI = idx("at", "date", "التاريخ"),
+          stI = idx("status", "الحالة"), nameI = idx("name", "الاسم"),
+          phoneI = idx("phone", "الجوال", "رقم الجوال"), areaI = idx("area", "المنطقة"),
+          totalI = idx("total", "الإجمالي");
         if (idI < 0) {
           A.setMsg("orderStatus", A.t("importFail"));
           return;
         }
-        var by = {};
-        (A.orders || []).forEach(function (o) { if (o && o.id) by[o.id] = o; });
+        /* تسميات الحالة المصدّرة تعود إلى مفاتيحها */
+        var stMap = { done: "ship" };
+        (A.STATUS_ORDER || []).forEach(function (k) {
+          stMap[k] = k;
+          var arL = A.I18N && A.I18N.ar && A.I18N.ar["st_" + k];
+          var enL = A.I18N && A.I18N.en && A.I18N.en["st_" + k];
+          if (arL) stMap[arL] = k;
+          if (enL) stMap[String(enL).toLowerCase()] = k;
+          if (A.STATUS && A.STATUS[k]) stMap[A.STATUS[k]] = k;
+        });
+        var plan = [];
         for (var r = 1; r < table.length; r++) {
           var row = table[r] || [];
           var id = String(row[idI] || "").trim();
           if (!id) continue;
-          var cur = by[id] || { id: id };
+          plan.push({ id: id, row: row });
+        }
+        if (!plan.length) {
+          A.setMsg("orderStatus", A.t("importFail"));
+          return;
+        }
+        var ask = (A.t("impConfirm") || (A.lang === "en" ? "Apply {n} row(s)? A backup file downloads first." : "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً."))
+          .split("{n}").join(String(plan.length));
+        if (!confirm(ask)) {
+          A.setMsg("orderStatus", A.t("impCancelled") || (A.lang === "en" ? "Import cancelled" : "أُلغي الاستيراد"));
+          return;
+        }
+        if (A.downloadJson) {
+          var ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+          A.downloadJson("naqa-orders-backup-" + ts + ".json", { orders: A.orders || [] });
+        }
+        var by = {};
+        (A.orders || []).forEach(function (o) { if (o && o.id) by[o.id] = o; });
+        plan.forEach(function (pl) {
+          var row = pl.row;
+          var isNew = !by[pl.id];
+          var cur = by[pl.id] || { id: pl.id };
           if (atI >= 0 && row[atI]) cur.at = row[atI];
-          if (stI >= 0 && row[stI]) cur.status = A.normalizeStatus(row[stI]);
+          if (stI >= 0 && row[stI]) {
+            var mapped = stMap[String(row[stI]).trim()] || stMap[String(row[stI]).trim().toLowerCase()];
+            if (mapped) cur.status = mapped;
+            else if (isNew) cur.status = "new";
+          }
           if (nameI >= 0) cur.name = row[nameI] || cur.name || "";
           if (phoneI >= 0) cur.phone = row[phoneI] || cur.phone || "";
           if (areaI >= 0) cur.area = row[areaI] || cur.area || "";
           if (totalI >= 0 && row[totalI] !== "" && row[totalI] != null) cur.total = Number(row[totalI]);
-          by[id] = cur;
-        }
+          by[pl.id] = cur;
+        });
         A.orders = Object.keys(by).map(function (k) { return by[k]; });
         if (A.saveOrders) A.saveOrders();
         A.setMsg("orderStatus", A.t("importOk"));
@@ -630,7 +681,12 @@
         }
         if (t.id === "exportPickExcel") {
           if (pop) pop.hidden = true;
-          A.exportOrdersCsv();
+          A.exportOrdersCsv({ format: "xlsx" });
+          return;
+        }
+        if (t.id === "exportPickCsv") {
+          if (pop) pop.hidden = true;
+          A.exportOrdersCsv({ format: "csv" });
           return;
         }
         if (t.id === "exportPickPdf") {
@@ -675,6 +731,7 @@
       + '<div class="export-pop" id="exportPop" hidden>'
       + '<button type="button" id="exportPickPdf">' + A.esc(A.t("exportAsPdf") || "PDF") + '</button>'
       + '<button type="button" id="exportPickExcel">' + A.esc(A.t("exportAsExcel") || "Excel") + '</button>'
+      + '<button type="button" id="exportPickCsv">CSV</button>'
       + '</div></div>'
       + '<button type="button" class="export-one" id="waImportBtn" aria-expanded="false">' + A.esc(A.t("o_waPaste") || "لصق واتساب") + '</button>'
       + '<div id="waImportBox" hidden style="flex-basis:100%;display:flex;gap:8px;align-items:flex-start">'

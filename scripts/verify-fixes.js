@@ -70,7 +70,10 @@ assert(/aria-roledescription/.test(heroSource) && /ArrowRight/.test(heroSource),
 assert(/NAQA_BANNER_HEROES/.test(heroSource) && /pimgs\(p\)/.test(heroSource), "hero uses real curated product images");
 assert(/hero-slide-copy/.test(heroSource) && /hero-slide-art/.test(heroSource), "hero includes campaign copy and product artwork");
 assert(read("index.html").includes('id="naqa-hero-v2"'), "hero v2 responsive styling is loaded");
-assert(/hero-swipe\.js\?v=20261129[a-z]/.test(read("index.html")), "hero v2 cache key is current");
+const storeVer = read("version.txt").trim();
+assert(read("index.html").includes("hero-swipe.js?v=" + storeVer), "hero v2 cache key is current");
+assert(read("index.html").includes('var HERE = "' + storeVer + '"'), "index HERE matches version.txt");
+assert(read("index.html").includes("store.min.js?v=" + storeVer), "store bundle cache key is current");
 
 const min = read("js/store.min.js");
 assert(min.includes("order.html#"), "min bundle has bridge");

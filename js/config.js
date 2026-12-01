@@ -6,7 +6,7 @@ const DELIVERY_FEE = 2;
 const COD_FEE = 1.5;
 const FREE_SHIP_MIN = 30;
 const VAT_RATE = 0.05; /* 5% inclusive — prices already include VAT */
-const ORDERS_CAP = 300;
+const ORDERS_CAP = 2000; /* single orders cap: store list, admin local list, and cloud list */
 
 /* Bank transfer (manual). Leave empty until you set real details — do not invent.
    var (not const): cloud store settings override these via window after boot

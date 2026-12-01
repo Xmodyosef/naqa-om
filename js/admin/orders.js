@@ -78,7 +78,6 @@
       return;
     }
 
-    /* نفتح نافذة مع ضغطة المستخدم */
     var viewWin = null;
     try { viewWin = window.open("about:blank", "_blank"); } catch (eW) { viewWin = null; }
 
@@ -101,8 +100,8 @@
       } catch (e0) {}
       try {
         if (A.payText) {
-          var t = String(A.payText(o) || "");
-          return t.replace(/\s*[·•]\s*الرسوم\s*انحذفت?/gi, "").replace(/\s*[·•]\s*fees\s*removed/gi, "").trim() || t;
+          var tt = String(A.payText(o) || "");
+          return tt.replace(/\s*[·•]\s*الرسوم\s*انحذفت?/gi, "").replace(/\s*[·•]\s*fees\s*removed/gi, "").trim() || tt;
         }
       } catch (e1) {}
       var s = String((o && (o.paymentStatus || o.payStatus || o.payment || o.pay)) || "").toLowerCase();
@@ -127,12 +126,10 @@
       if (o.codFee != null && isFinite(Number(o.codFee))) sums.cod = Number(o.codFee);
       if (o.vat != null && isFinite(Number(o.vat))) sums.tax = Number(o.vat);
       if (o.total != null && isFinite(Number(o.total))) sums.grand = Number(o.total);
-      /* beforeTax من orderTotals إن وُجد */
-      if (sums.beforeTax == null && sums.paid != null) sums.beforeTax = sums.paid;
 
       var itemsHtml = "";
       if (Array.isArray(o.items) && o.items.length) {
-        itemsHtml = "<table class='items'><thead><tr>"
+        itemsHtml = "<div class='table-scroll'><table class='items'><thead><tr>"
           + "<th class='c-n'>#</th>"
           + "<th class='c-name'>" + A.esc(A.t("o_pdfItems") || (A.lang === "en" ? "Item" : "الصنف")) + "</th>"
           + "<th class='c-sku'>SKU</th>"
@@ -154,7 +151,7 @@
                 + "<td class='c-l'>" + A.esc(money(line)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
                 + "</tr>";
             }).join("")
-          + "</tbody></table>";
+          + "</tbody></table></div>";
       } else if (o.itemsText) {
         itemsHtml = "<pre class='note'>" + A.esc(o.itemsText) + "</pre>";
       } else {
@@ -162,12 +159,11 @@
       }
 
       var sumRows = "";
-      /* ترتيب الملخص مثل البطاقة + الفاتورة السابقة */
       if (sums.beforeTax != null && isFinite(Number(sums.beforeTax)) && Number(sums.beforeTax) > 0.0005
           && Math.abs(Number(sums.beforeTax) - Number(sums.paid || 0)) > 0.0005) {
         sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_preTax") || "قبل الضريبة") + "</span><b>" + A.esc(money(sums.beforeTax)) + " " + A.esc(omr) + "</b></div>";
       }
-      sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_sub") || A.t("o_preTax") || (A.lang === "en" ? "Products" : "قيمة المنتجات")) + "</span><b>" + A.esc(money(sums.paid)) + " " + A.esc(omr) + "</b></div>";
+      sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_sub") || (A.lang === "en" ? "Products" : "قيمة المنتجات")) + "</span><b>" + A.esc(money(sums.paid)) + " " + A.esc(omr) + "</b></div>";
       if (sums.discount > 0.0005) {
         sumRows += "<div class='sum-row disc'><span>" + A.esc(A.t("o_disc") || "خصم") + "</span><b>−" + A.esc(money(sums.discount)) + " " + A.esc(omr) + "</b></div>";
       }
@@ -178,14 +174,13 @@
         sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_cod") || "رسوم الاستلام") + "</span><b>" + A.esc(money(sums.cod)) + " " + A.esc(omr) + "</b></div>";
       }
       if (sums.tax > 0.0005) {
-        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_pdfVat") || A.t("o_vat") || "الضريبة") + "</span><b>" + A.esc(money(sums.tax)) + " " + A.esc(omr) + "</b></div>";
+        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_pdfVat") || "الضريبة") + "</span><b>" + A.esc(money(sums.tax)) + " " + A.esc(omr) + "</b></div>";
       }
       sumRows += "<div class='sum-row grand'><span>" + A.esc(A.t("o_grand") || "المجموع") + "</span><b>" + A.esc(money(sums.grand)) + " " + A.esc(omr) + "</b></div>";
 
       var pageLab = (A.t("o_pdfPageOf") || (A.lang === "en" ? "Order {n} of {t}" : "طلب {n} من {t}"))
         .split("{n}").join(String(idx + 1))
         .split("{t}").join(String(totalN));
-
       var paidBadge = A.isOrderPaid && A.isOrderPaid(o);
       var payTxt = A.paidLabel ? A.paidLabel(o) : payLabel(o);
 
@@ -201,10 +196,14 @@
         + "</div>"
         + "</header>"
         + "<div class='order-title'>"
+        + "<div class='order-title-top'>"
         + "<div class='oid'><span>" + A.esc(A.lang === "en" ? "Order No." : "رقم الطلب") + "</span><b>" + A.esc(o.id) + "</b></div>"
+        + "<div class='order-title-badges'>"
         + "<span class='st'>" + A.esc(A.statusLabel(st)) + "</span>"
         + (payTxt ? ("<span class='st pay " + (paidBadge ? "ok" : "no") + "'>" + A.esc(payTxt) + "</span>") : "")
-        + "<span class='when'>" + A.esc(when) + "</span>"
+        + "</div>"
+        + "</div>"
+        + (when ? ("<div class='when'>" + A.esc(when) + "</div>") : "")
         + "</div>"
         + "<div class='body-block'>"
         + "<div class='grid'>"
@@ -226,73 +225,87 @@
 
     var css =
       "@page{size:A4 portrait;margin:12mm}"
-      + "html,body{margin:0;padding:0;background:#fff}"
-      + "body{font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif;"
-      + "color:#1a1412;font-size:12px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
-      + ".toolbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"
-      + "padding:10px 12px;background:#1a1412;color:#fff}"
-      + ".toolbar button{border:0;border-radius:999px;padding:10px 18px;font:700 13px inherit;cursor:pointer}"
+      + "*,*::before,*::after{box-sizing:border-box}"
+      + "html,body{margin:0;padding:0}"
+      + "body{font-family:'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI',Arial,sans-serif;"
+      + "color:#1a1412;font-size:13px;line-height:1.55;-webkit-text-size-adjust:100%;"
+      + "-webkit-print-color-adjust:exact;print-color-adjust:exact}"
+      + ".toolbar{position:sticky;top:0;z-index:50;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"
+      + "align-items:center;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));"
+      + "background:#1a1412;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}"
+      + ".toolbar button{border:0;border-radius:999px;padding:11px 18px;font:700 14px inherit;"
+      + "cursor:pointer;min-height:44px}"
       + ".toolbar .print{background:#8d3048;color:#fff}"
       + ".toolbar .close{background:#fff;color:#1a1412}"
-      + ".page{width:100%;max-width:190mm;margin:0 auto;box-sizing:border-box;"
-      + "page-break-after:always;padding:8px 4px 12px}"
+      + ".wrap{padding:12px 10px 32px}"
+      + ".page{width:100%;max-width:190mm;margin:0 auto;background:#fff;box-sizing:border-box;page-break-after:always}"
       + ".page:last-child{page-break-after:auto}"
-      + ".doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;"
+      + ".doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"
       + "border-bottom:2.5px solid #8d3048;padding:0 0 12px;margin:0 0 14px}"
-      + ".brand-name{font-size:20px;font-weight:800;color:#8d3048;line-height:1.15}"
+      + ".brand{min-width:0;flex:1 1 auto}"
+      + ".brand-name{font-size:clamp(17px,4.5vw,22px);font-weight:800;color:#8d3048;line-height:1.2}"
       + ".brand-sub{font-size:11px;color:#5c534e;margin-top:4px}"
-      + ".doc-meta{text-align:end;font-size:11px;color:#5c534e;line-height:1.55}"
-      + ".order-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;"
-      + "padding:12px 14px;background:#fdf8f6;border:1px solid #efe4df;border-radius:10px;position:relative}"
-      + (dir === "rtl"
-        ? (".order-title{padding-right:min(42%,9.5rem)}"
-          + ".oid{position:absolute;right:14px;top:50%;transform:translateY(-50%);text-align:right;max-width:40%}"
-          + ".oid span{display:block;font-size:10px;color:#8a7f78;font-weight:700}"
-          + ".oid b{display:block;font-size:15px;font-weight:800;color:#1a1412;direction:ltr;unicode-bidi:isolate}"
-          + ".brand{text-align:right}"
-          + ".doc-meta{text-align:left}"
-          + "table.items th,table.items td{text-align:right}"
-          + ".c-n{text-align:center!important}")
-        : (".oid span{display:block;font-size:10px;color:#8a7f78;font-weight:700}"
-          + ".oid b{display:block;font-size:15px;font-weight:800}"))
-      + ".st{background:#8d3048;color:#fff;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800}"
+      + ".doc-meta{flex:0 1 auto;font-size:11px;color:#5c534e;line-height:1.5;max-width:48%}"
+      + "[dir=rtl] .doc-meta{text-align:left}"
+      + "[dir=ltr] .doc-meta{text-align:right}"
+      + ".order-title{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;"
+      + "padding:12px 14px;background:#fdf8f6;border:1px solid #efe4df;border-radius:12px}"
+      + ".order-title-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px}"
+      + ".oid span{display:block;font-size:10px;color:#8a7f78;font-weight:700;margin-bottom:2px}"
+      + ".oid b{display:block;font-size:clamp(15px,4vw,18px);font-weight:800;color:#1a1412;"
+      + "direction:ltr;unicode-bidi:isolate}"
+      + ".order-title-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px}"
+      + ".st{display:inline-block;background:#8d3048;color:#fff;border-radius:999px;"
+      + "padding:6px 14px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}"
       + ".st.pay.ok{background:#1d7a3a}"
       + ".st.pay.no{background:#a33b52}"
-      + ".when{margin-inline-start:auto;font-size:11px;color:#5c534e;font-variant-numeric:tabular-nums}"
-      + ".grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:0 0 14px}"
+      + ".when{font-size:12px;color:#5c534e;font-variant-numeric:tabular-nums}"
+      + ".grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:0 0 14px}"
       + ".cell.span2{grid-column:1 / -1}"
-      + ".cell .k{font-size:10px;color:#8a7f78;font-weight:700;margin-bottom:2px}"
-      + ".cell .v{font-size:13px;font-weight:700;word-break:break-word}"
+      + ".cell .k{font-size:10px;color:#8a7f78;font-weight:700;margin-bottom:3px}"
+      + ".cell .v{font-size:13px;font-weight:700;word-break:break-word;overflow-wrap:anywhere}"
       + ".dir-ltr{direction:ltr;unicode-bidi:isolate;text-align:start}"
       + ".note-line{font-size:12px;background:#faf6f4;border-radius:8px;padding:10px 14px;margin:0 0 12px;border:1px solid #efe4df}"
       + ".note-line .k{font-weight:800;color:#8d3048}"
-      + "table.items{width:100%;border-collapse:collapse;margin:4px 0 0;font-size:11px}"
-      + "table.items th{background:#8d3048;color:#fff;font-weight:800;padding:9px 7px;text-align:start}"
-      + "table.items td{padding:9px 7px;border-bottom:1px solid #e8ddd8;vertical-align:top}"
+      + "table.items{width:100%;border-collapse:collapse;margin:0;font-size:12px;table-layout:fixed}"
+      + "table.items th{background:#8d3048;color:#fff;font-weight:800;padding:9px 6px;text-align:start}"
+      + "table.items td{padding:9px 6px;border-bottom:1px solid #e8ddd8;vertical-align:top}"
       + "table.items tbody tr:nth-child(even) td{background:#fdf8f6}"
       + ".c-n{width:28px;text-align:center!important;color:#8a7f78}"
-      + ".c-name{word-break:break-word;line-height:1.45}"
-      + ".c-sku{width:92px;font-size:10px;color:#6b625c;word-break:break-all}"
-      + ".c-q,.c-p,.c-l{width:78px;text-align:end!important;font-variant-numeric:tabular-nums;white-space:nowrap}"
-      + ".omr{font-size:10px;opacity:.85}"
-      + ".summary{margin:16px 0 0;padding:12px 14px;background:#fdf8f6;border:1.5px solid #e2d4cf;border-radius:10px;"
-      + "max-width:320px;width:100%;margin-inline-start:auto}"
-      + ".sum-row{display:flex;justify-content:space-between;gap:16px;font-size:12px;padding:4px 0}"
+      + ".c-name{word-break:break-word;overflow-wrap:anywhere;line-height:1.45}"
+      + ".c-sku{width:18%;font-size:10px;color:#6b625c;word-break:break-all}"
+      + ".c-q{width:12%;text-align:end!important;font-variant-numeric:tabular-nums;white-space:nowrap}"
+      + ".c-p,.c-l{width:16%;text-align:end!important;font-variant-numeric:tabular-nums;white-space:nowrap}"
+      + ".omr{font-size:10px;opacity:.9}"
+      + ".summary{margin:16px 0 0;padding:12px 14px;background:#fdf8f6;border:1.5px solid #e2d4cf;"
+      + "border-radius:10px;max-width:340px;width:100%;margin-inline-start:auto}"
+      + ".sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;padding:5px 0}"
       + ".sum-row.disc b{color:#8d3048}"
-      + ".sum-row.grand{margin-top:6px;padding-top:10px;border-top:2px solid #8d3048;font-size:14px;font-weight:800;color:#8d3048}"
-      + ".foot{margin-top:28px;padding:14px 10px 4px;border-top:1px solid #e2d4cf;text-align:center;"
+      + ".sum-row.grand{margin-top:6px;padding-top:10px;border-top:2px solid #8d3048;font-size:15px;font-weight:800;color:#8d3048}"
+      + ".foot{margin-top:24px;padding:14px 10px 6px;border-top:1px solid #e2d4cf;text-align:center;"
       + "font-size:12px;line-height:1.7;color:#5c3a40;font-weight:600}"
       + "pre.note{white-space:pre-wrap;font-size:11px;background:#faf6f4;padding:12px;border-radius:8px}"
       + ".empty-items{color:#8a7f78;font-size:11px;text-align:center;padding:12px}"
+      + "@media screen and (max-width:560px){"
+      + "  .grid{grid-template-columns:1fr}"
+      + "  .doc-head{flex-direction:column}"
+      + "  .doc-meta{max-width:100%;text-align:start!important}"
+      + "  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding-bottom:4px}"
+      + "  table.items{min-width:520px;table-layout:auto}"
+      + "  .summary{max-width:none}"
+      + "  .wrap{padding:8px 8px 36px}"
+      + "}"
       + "@media print{"
       + "  .toolbar{display:none!important}"
-      + "  body{background:#fff}"
-      + "  .page{max-width:none;width:100%;box-shadow:none;margin:0;padding:0}"
+      + "  .wrap{padding:0!important}"
+      + "  body{background:#fff!important}"
+      + "  .page{max-width:none;width:100%;box-shadow:none!important;margin:0;padding:0!important;border-radius:0!important}"
+      + "  .table-scroll{overflow:visible}"
+      + "  table.items{min-width:0;table-layout:fixed}"
       + "}"
       + "@media screen{"
-      + "  body{background:#e8e0dc;padding:0 0 24px}"
-      + "  .page{background:#fff;padding:18px 20px;border-radius:12px;"
-      + "    box-shadow:0 2px 14px rgba(0,0,0,.08);margin:14px auto;width:min(190mm,100%)}"
+      + "  body{background:#ebe4e0}"
+      + "  .page{padding:16px 14px 18px;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.08);margin:0 auto 14px}"
       + "}";
 
     var toolbar = "<div class='toolbar'>"
@@ -304,31 +317,35 @@
       + "</button></div>";
 
     var html = "<!doctype html><html lang='" + lang + "' dir='" + dir + "'><head><meta charset='utf-8'>"
-      + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-      + "<title>" + A.esc(brand) + " — " + A.esc(list[0] && list[0].id ? String(list[0].id) : "PDF") + "</title>"
+      + "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
+      + "<title>" + A.esc(brand) + " — " + A.esc(list[0] && list[0].id ? String(list[0].id) : "invoice") + "</title>"
+      + "<link rel='preconnect' href='https://fonts.googleapis.com'>"
+      + "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>"
+      + "<link href='https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap' rel='stylesheet'>"
       + "<style>" + css + "</style></head><body>"
       + toolbar
-      + pages
+      + "<div class='wrap'>" + pages + "</div>"
       + "</body></html>";
+
+    var writeWin = function (w) {
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      try { w.focus(); } catch (eF) {}
+    };
 
     if (viewWin && !viewWin.closed) {
       try {
-        viewWin.document.open();
-        viewWin.document.write(html);
-        viewWin.document.close();
-        try { viewWin.focus(); } catch (eF) {}
+        writeWin(viewWin);
         A.setMsg("orderStatus", A.t("o_pdfReady") || "PDF");
         try { if (A.toast) A.toast(A.lang === "en" ? "Invoice opened" : "انفتحت الفاتورة", "ok"); } catch (eT) {}
         return;
       } catch (eWrite) {}
     }
-    /* احتياط: تبويب جديد أو نفس النافذة */
     try {
       var w2 = window.open("", "_blank");
       if (w2) {
-        w2.document.open();
-        w2.document.write(html);
-        w2.document.close();
+        writeWin(w2);
         A.setMsg("orderStatus", A.t("o_pdfReady") || "PDF");
         return;
       }

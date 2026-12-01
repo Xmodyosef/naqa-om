@@ -38,6 +38,14 @@
     }
   }
 
+  /* حدود طول الحقول النصية — تُقصّ ولا تُرفض */
+  var FIELD_CAPS = {
+    nameAr: 200, nameEn: 200, brand: 100, cat: 60, sku: 64, em: 16,
+    badge: 60, taxMode: 16, descAr: 2000, descEn: 2000,
+    useAr: 2000, useEn: 2000, skinAr: 2000, skinEn: 2000
+  };
+  var DEFAULT_STR_CAP = 2000;
+
   /** Keep only fields safe for public cloud doc (no data:image, no huge blobs). */
   function sanitizeMap(map) {
     var out = {};
@@ -80,8 +88,22 @@
           n.imgs = urls;
           return;
         }
+        if (k === "updatedAt") {
+          var ts = Number(v);
+          if (isFinite(ts) && ts > 0) n.updatedAt = Math.floor(ts);
+          return;
+        }
+        if (k === "_del") {
+          if (v === true) n._del = true;
+          return;
+        }
         if (typeof v === "number" && !isFinite(v)) return;
-        if (typeof v === "boolean" || typeof v === "number" || typeof v === "string") {
+        if (typeof v === "string") {
+          var cap = FIELD_CAPS[k] || DEFAULT_STR_CAP;
+          n[k] = v.length > cap ? v.slice(0, cap) : v;
+          return;
+        }
+        if (typeof v === "boolean" || typeof v === "number") {
           n[k] = v;
           return;
         }
@@ -89,6 +111,95 @@
       if (Object.keys(n).length) out[String(id)] = n;
     });
     return out;
+  }
+
+  /* دمج على مستوى المنتج: لكل منتج updatedAt، والأحدث يفوز. الحذف ينتقل بشاهد (_del) */
+  var TOMB_KEY = "naqa_ov_tombstones";
+  var TOMB_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
+
+  function ovTs(e) {
+    var ts = e ? Number(e.updatedAt) : 0;
+    return isFinite(ts) && ts > 0 ? ts : 0;
+  }
+  function ovSig(e) {
+    if (!e || typeof e !== "object") return "";
+    var keys = Object.keys(e).filter(function (k) { return k !== "updatedAt" && k !== "_del"; }).sort();
+    var parts = [];
+    keys.forEach(function (k) {
+      try { parts.push(k + "=" + JSON.stringify(e[k])); } catch (err) { parts.push(k + "=?"); }
+    });
+    return parts.join("|");
+  }
+  function ovSnapshot(map) {
+    var snap = {};
+    Object.keys(map || {}).forEach(function (id) { snap[id] = ovSig(map[id]); });
+    return snap;
+  }
+  function ovHasLocalImgs(e) {
+    return !!(e && Array.isArray(e.imgs) && e.imgs.some(function (u) {
+      return typeof u === "string" && u.indexOf("data:image") === 0;
+    }));
+  }
+  /* يختم updatedAt على المدخلات المتغيرة مقارنة باللقطة، ويعيد معرّفات المحذوفة */
+  function ovStamp(map, snapshot, now) {
+    var out = {};
+    var deleted = [];
+    Object.keys(map || {}).forEach(function (id) {
+      var e = map[id];
+      if (!e || typeof e !== "object") return;
+      var copy = Object.assign({}, e);
+      if (!snapshot || snapshot[id] !== ovSig(e)) copy.updatedAt = now;
+      out[id] = copy;
+    });
+    Object.keys(snapshot || {}).forEach(function (id) {
+      if (!out[id]) deleted.push(id);
+    });
+    return { map: out, deleted: deleted };
+  }
+  /* دمج محلي × سحابي لكل منتج. يعيد { map, tombstones } بدون شواهد داخل map */
+  function ovMerge(local, cloud, tombstones, now) {
+    local = local || {}; cloud = cloud || {}; tombstones = tombstones || {};
+    var map = {};
+    var tomb = {};
+    var ids = {};
+    [local, cloud, tombstones].forEach(function (m) {
+      Object.keys(m).forEach(function (id) { ids[id] = true; });
+    });
+    Object.keys(ids).forEach(function (id) {
+      var L = local[id] && typeof local[id] === "object" ? local[id] : null;
+      var C = cloud[id] && typeof cloud[id] === "object" ? cloud[id] : null;
+      var tsL = ovTs(L), tsC = ovTs(C), tsT = Number(tombstones[id]) || 0;
+      if (C && C._del === true) { tsT = Math.max(tsT, tsC); C = null; tsC = 0; }
+      if (L && L._del === true) { tsT = Math.max(tsT, tsL); L = null; tsL = 0; }
+      var winner = null, wts = 0;
+      if (L && ovHasLocalImgs(L)) {
+        winner = Object.assign({}, L);
+        wts = Math.max(tsL, tsC, tsT, now || 0);
+        winner.updatedAt = wts;
+      } else if (L && tsL >= tsC && tsL >= tsT) { winner = L; wts = tsL; }
+      else if (C && tsC >= tsT) { winner = C; wts = tsC; }
+      else if (tsT > 0) { tomb[id] = tsT; return; }
+      else if (L) { winner = L; wts = tsL; }
+      else if (C) { winner = C; wts = tsC; }
+      if (winner) map[id] = winner;
+    });
+    return { map: map, tombstones: tomb };
+  }
+  function ovLoadTombstones() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(TOMB_KEY) || "{}");
+      if (!raw || typeof raw !== "object") return {};
+      var out = {};
+      var cutoff = Date.now() - TOMB_MAX_AGE;
+      Object.keys(raw).forEach(function (id) {
+        var ts = Number(raw[id]);
+        if (isFinite(ts) && ts > cutoff) out[id] = ts;
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+  function ovSaveTombstones(tomb) {
+    try { localStorage.setItem(TOMB_KEY, JSON.stringify(tomb || {})); } catch (e) {}
   }
 
   function errText(err) {
@@ -150,24 +261,19 @@
   };
 
   var A = w.NaqaAdmin = w.NaqaAdmin || {};
+  A._ovMerge = ovMerge;
+  A._ovStamp = ovStamp;
+  A._ovMakeSnapshot = ovSnapshot;
+  A._sanitizeMap = sanitizeMap;
 
   A.loadOverridesCloud = function () {
     if (A._loadOverridesPromise) return A._loadOverridesPromise;
     A._loadOverridesPromise = w.naqaLoadCloudOverrides().then(function (map) {
       if (!map) return false;
-      var local = A.overrides || {};
-      var merged = Object.assign({}, map);
-      Object.keys(local).forEach(function (id) {
-        var L = local[id];
-        var C = merged[id];
-        if (!L) return;
-        if (L.imgs && Array.isArray(L.imgs) && L.imgs.some(function (u) {
-          return typeof u === "string" && u.indexOf("data:image") === 0;
-        })) {
-          merged[id] = Object.assign({}, C || {}, L);
-        }
-      });
-      A.overrides = merged;
+      var merged = ovMerge(A.overrides || {}, map, ovLoadTombstones(), Date.now());
+      A.overrides = merged.map;
+      ovSaveTombstones(merged.tombstones);
+      A._ovSnapshot = ovSnapshot(merged.map);
       try {
         if (A.repairAllProductImgs) A.repairAllProductImgs();
       } catch (e) {}
@@ -184,12 +290,33 @@
     if (A.requireAuth && !A.requireAuth("status")) {
       return Promise.resolve(false);
     }
-    var map = A.overrides || {};
-    try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(map)); } catch (e) {}
+    /* ختم المتغيّر، ثم دمج مع أحدث نسخة سحابية لكل منتج قبل الحفظ — لا دهس لعمل جهاز آخر */
+    var now = Date.now();
+    var stamped = ovStamp(A.overrides || {}, A._ovSnapshot || null, now);
+    var tomb = ovLoadTombstones();
+    stamped.deleted.forEach(function (id) { tomb[id] = now; });
+    A.overrides = stamped.map;
+    try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {}
+    ovSaveTombstones(tomb);
 
-    return w.naqaSaveCloudOverrides(map).then(function () {
-      if (A.setMsg) A.setMsg("status", A.lang === "en" ? "Saved to your account ✓" : "انحفظ على حسابك ✓");
-      return true;
+    var saveMerged = function (final) {
+      var outgoing = Object.assign({}, final.map);
+      Object.keys(final.tombstones).forEach(function (id) {
+        outgoing[id] = { _del: true, updatedAt: final.tombstones[id] };
+      });
+      return w.naqaSaveCloudOverrides(outgoing).then(function () {
+        A.overrides = final.map;
+        A._ovSnapshot = ovSnapshot(final.map);
+        ovSaveTombstones(final.tombstones);
+        try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {}
+        if (A.setMsg) A.setMsg("status", A.lang === "en" ? "Saved to your account ✓" : "انحفظ على حسابك ✓");
+        return true;
+      });
+    };
+
+    return w.naqaLoadCloudOverrides().then(function (cloud) {
+      var final = cloud ? ovMerge(stamped.map, cloud, tomb, now) : { map: stamped.map, tombstones: tomb };
+      return saveMerged(final);
     }).catch(function (err) {
       var code = (err && err.message) || "";
       var fcode = (err && err.code) || "";

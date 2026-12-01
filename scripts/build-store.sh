@@ -33,7 +33,9 @@ Path('css/store.min.css').write_text(css+'\n')
 print('built store.min.css', len(css), 'store.min.js', Path('js/store.min.js').stat().st_size)
 PY
 echo OK
-if [[ "${NAQA_SKIP_SEO_BUILD:-0}" != "1" ]]; then
+# SEO pages are build-time snapshots (AGENTS §29): rebuild only on explicit
+# request via NAQA_BUILD_SEO=1. NAQA_SKIP_SEO_BUILD=1 still forces a skip.
+if [[ "${NAQA_BUILD_SEO:-0}" == "1" && "${NAQA_SKIP_SEO_BUILD:-0}" != "1" ]]; then
   node scripts/build-seo-pages.js
 fi
 node scripts/verify-fixes.js

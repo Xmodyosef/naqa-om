@@ -453,21 +453,32 @@ function bindHeroSwipe(force) {
 }
 
 function naqaHomeSurfaceSig(){
-  /* Stable signature for home rails + hero — skip rebuild when unchanged (kills FOUC) */
+  /* Stable signature for home rails + hero — skip rebuild when unchanged (kills FOUC).
+     Per-product segment carries everything a rail card paints (price, was,
+     stock, names, first image, hidden) so override edits repaint the home. */
   try {
     var en = (typeof lang !== "undefined" && lang === "en") ? "1" : "0";
     var parts = [en];
+    var prodSig = function (p) {
+      if (!p || p.id == null) return "";
+      var img = (p.imgs && p.imgs[0]) || "";
+      return [p.id, p.price, p.was || "", p.stock, p.hidden ? 1 : 0, p.nameAr || "", p.nameEn || "", img].join(":");
+    };
     if (typeof getHomeCampaigns === "function") {
       getHomeCampaigns().forEach(function (c) {
-        var ids = (c.list || []).slice(0, 8).map(function (p) {
-          return p && p.id != null ? String(p.id) : "";
-        }).join(",");
+        var ids = (c.list || []).slice(0, 8).map(prodSig).join(",");
         parts.push(String(c.id) + ":" + ids);
       });
     }
     if (typeof NAQA_BANNER_HEROES === "object" && NAQA_BANNER_HEROES) {
       ["hot","eoy","korean","u10","sheglam"].forEach(function (k) {
-        parts.push(k + ":" + ((NAQA_BANNER_HEROES[k] || []).join(",")));
+        var segs = (NAQA_BANNER_HEROES[k] || []).map(function (id) {
+          var p = (typeof products !== "undefined" && products)
+            ? products.find(function (x) { return Number(x.id) === Number(id); })
+            : null;
+          return prodSig(p) || String(id);
+        }).join(",");
+        parts.push(k + ":" + segs);
       });
     }
     /* include hide flags of visible shelf products so real hide still updates */

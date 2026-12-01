@@ -131,7 +131,7 @@ function visual(p, idx, opts){
     var prio = eager ? 'high' : 'low';
     return '<img src="'+esc(imgs[i])+'" alt="'+esc(pname(p))+'" width="800" height="800" loading="'+loading+'" decoding="async" fetchpriority="'+prio+'" sizes="(max-width:600px) 50vw, (max-width:1000px) 33vw, 220px" draggable="false" style="width:100%;height:100%;object-fit:contain;object-position:center">';
   }
-  return '<span class="card-em" style="font-size:2rem;display:grid;place-items:center;height:100%">'+ (p.em||'✨') +'</span>';
+  return '<span class="card-em" style="font-size:2rem;display:grid;place-items:center;height:100%">'+ esc(p.em||'✨') +'</span>';
 }
 
 /** Short benefit line under product name (card) */

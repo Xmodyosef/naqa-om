@@ -51,7 +51,7 @@ document.addEventListener("click", function(e){
 document.addEventListener("click", function(e){
   var add = e.target.closest && e.target.closest("[data-add]");
   if(!add) return;
-  if(e.target.closest && e.target.closest("#sheetCard")) return;
+  if(e.target.closest && e.target.closest("#sheet")) return; /* sheet.onclick owns adds inside the sheet (pickQty) */
   if(add.getAttribute("data-busy")==="1") return;
   e.preventDefault();
   e.stopPropagation();
@@ -546,13 +546,15 @@ function boot(){
     try { if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock(); } catch (e) {}
     try {
       products.forEach(function (p) {
-        if (p.stock == null || p.stock === "" || Number(p.stock) < 1) p.stock = 3;
+        if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock))) p.stock = 3;
       });
     } catch (e) {}
     render();
     applyRoute();
     try { window.__naqaBootQuietUntil = Date.now() + 900; } catch (e) {}
     try{
+      window.__naqaBooted = true;
+      var be=document.getElementById("bootError"); if(be) be.hidden=true;
       var sh=document.getElementById("sheet");
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
@@ -579,7 +581,10 @@ function boot(){
       else if (typeof render === "function") render();
     }).catch(function(){});
   }catch(err){
+    try{ document.documentElement.classList.remove("sku-boot"); }catch(e){}
     const b=document.createElement("div");
+    b.id="bootError";
+    b.setAttribute("role","alert");
     b.style.cssText="padding:20px;background:#fee;color:#900;direction:rtl";
     b.textContent="خطأ: "+(err&&err.message?err.message:err);
     document.body.prepend(b);

@@ -537,7 +537,7 @@ function boot(){
     try { if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock(); } catch (e) {}
     try {
       products.forEach(function (p) {
-        if (p.stock == null || p.stock === "" || Number(p.stock) < 1) p.stock = 3;
+        if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock))) p.stock = 3;
       });
     } catch (e) {}
     render();

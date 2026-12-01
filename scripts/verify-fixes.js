@@ -38,7 +38,7 @@ assert(
   "storefront does not merge localStorage overrides"
 );
 assert(read("js/config.js").includes("ORDERS_CAP = 2000"), "ORDERS_CAP unified 2000");
-assert(read("order.html").includes("slice(0,300)"), "order.html cap 300");
+assert(read("order.html").includes("ORDERS_CAP") && read("order.html").includes("slice(0,ORDERS_CAP)"), "order.html uses ORDERS_CAP");
 
 const code = read(fs.existsSync(path.join(root,"data/products.admin.min.js"))?"data/products.admin.min.js":"data/products.bundle.js");
 const ctx = { window: {} };

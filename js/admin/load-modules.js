@@ -2,7 +2,7 @@
 (function (w) {
   "use strict";
   var A = w.NaqaAdmin = w.NaqaAdmin || {};
-  var V = "20261201p8";
+  var V = "20261201w2";
   var loaded = false;
   var inflight = null;
   var SCRIPT_MS = 12000;

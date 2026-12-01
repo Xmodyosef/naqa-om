@@ -140,46 +140,159 @@
     }, 900);
   };
 
+  /* Split a paste into orders on the order header, not blank lines: a single
+     store message itself contains blank lines between its sections. */
+  A.splitWhatsAppOrderBlocks = function (raw) {
+    var text = String(raw || "");
+    var headRe = /(?:نقاء\s*[—-]\s*طلب جديد|Naqa\s*[—-]\s*new order|رقم الطلب\s*[:：]|Order\s+NQ-)/g;
+    var starts = [];
+    var m;
+    while ((m = headRe.exec(text)) !== null) starts.push(m.index);
+    if (starts.length) {
+      var blocks = [];
+      for (var i = 0; i < starts.length; i++) {
+        var slice = text.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : text.length).trim();
+        if (slice) blocks.push(slice);
+      }
+      return blocks;
+    }
+    return text.split(/\n{2,}|──────+|══════+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  };
+
+  /* Structured path: decode the order.html# payload the store appends. */
+  A.orderFromSaveLink = function (block) {
+    var m = String(block || "").match(/order\.html#([A-Za-z0-9+/=]+)/);
+    if (!m) return null;
+    try {
+      var compact = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      if (!compact || !compact.id) return null;
+      var pay = compact.pay || "cod";
+      var del = Number(compact.del) || 0;
+      var cod = Number(compact.cod) || 0;
+      return {
+        id: String(compact.id),
+        at: compact.at || new Date().toISOString(),
+        status: "new",
+        name: compact.n || "",
+        phone: compact.p || "",
+        area: compact.a || "",
+        note: compact.t || "",
+        payment: pay,
+        paid: false,
+        paymentStatus: pay === "transfer" ? "pending" : "cod",
+        subtotal: compact.sub != null ? Number(compact.sub) : null,
+        delivery: del,
+        codFee: cod,
+        shipping: compact.ship != null ? Number(compact.ship) : del + cod,
+        total: compact.tot != null ? Number(compact.tot) : null,
+        vat: compact.vat != null ? Number(compact.vat) : null,
+        items: (compact.its || []).map(function (x) {
+          var pr = Number(x.pr) || 0, q = Number(x.q) || 0;
+          return { id: x.i, qty: q, price: pr, sku: x.s || "", nameAr: x.na || "", nameEn: x.ne || "", name: x.na || x.ne || "", line: pr * q };
+        }),
+        source: "whatsapp-paste"
+      };
+    } catch (e) { return null; }
+  };
+
+  /* Text path: fields, numbered item lines, and totals (grand total wins). */
+  A.parseWhatsAppOrderText = function (block) {
+    var num = function (re) {
+      var m = block.match(re);
+      return m ? Number(m[1]) : null;
+    };
+    var name = "", phone = "", area = "", note = "", m;
+    m = block.match(/(?:الاسم|اسم|name)\s*[:：\-]\s*(.+)/i);
+    if (m) name = m[1].trim().split(/\n/)[0].slice(0, 80);
+    m = block.match(/(?:جوال|هاتف|phone|واتساب|wa)\s*[:：\-]\s*([+\d][\d\s\-]{6,})/i);
+    if (m) phone = m[1].replace(/\s+/g, "").slice(0, 20);
+    if (!phone) {
+      m = block.match(/(?:\+?968)?[79]\d{7,8}/);
+      if (m) phone = m[0].replace(/\s+/g, "");
+    }
+    m = block.match(/(?:المنطقة|منطقة|area|الولاية)\s*[:：\-]\s*(.+)/i);
+    if (m) area = m[1].trim().split(/\n/)[0].slice(0, 80);
+    m = block.match(/(?:ملاحظة|note)\s*[:：\-]\s*(.+)/i);
+    if (m) note = m[1].trim().split(/\n/)[0].slice(0, 200);
+    var id = "";
+    m = block.match(/(?:رقم الطلب|Order)\s*[:：]?\s*(NQ-[\w-]+)/i);
+    if (m) id = m[1];
+
+    var items = [];
+    var lines = block.split(/\n/);
+    for (var li = 0; li < lines.length; li++) {
+      var nm = lines[li].match(/^\s*\d+\.\s+(.+)$/);
+      if (!nm) continue;
+      var qm = (lines[li + 1] || "").match(/×\s*(\d+)\s*·\s*([\d.]+)/);
+      if (!qm) continue;
+      var qty = Number(qm[1]) || 1;
+      var lineTotal = Number(qm[2]) || 0;
+      var itemName = nm[1].trim();
+      var item = {
+        name: itemName, qty: qty,
+        price: qty > 0 ? Math.round(lineTotal / qty * 1000) / 1000 : lineTotal,
+        line: lineTotal
+      };
+      var prod = (A.products || []).find(function (p) {
+        return p && (p.nameAr === itemName || p.nameEn === itemName);
+      });
+      if (prod) {
+        item.id = prod.id;
+        item.sku = prod.sku || "";
+        item.nameAr = prod.nameAr || "";
+        item.nameEn = prod.nameEn || "";
+        item.taxMode = prod.taxMode || "vat5";
+        if (prod.taxMode === "custom") item.taxCustom = Number(prod.taxCustom);
+      }
+      items.push(item);
+    }
+
+    var subtotal = num(/(?:المجموع|Subtotal)\s*[:：\-]\s*([\d.]+)/i);
+    var delivery = null;
+    m = block.match(/(?:التوصيل|Delivery)\s*[:：\-]\s*(مجاني|free|[\d.]+)/i);
+    if (m) delivery = /مجاني|free/i.test(m[1]) ? 0 : Number(m[1]);
+    var codFee = num(/(?:رسوم الاستلام|Cash on delivery)\s*[:：\-]\s*([\d.]+)/i);
+    var total = num(/(?:^|\n)\s*(?:الإجمالي|Total)\s*[:：\-]\s*([\d.]+)/i);
+    if (total == null && subtotal != null) total = subtotal + (delivery || 0) + (codFee || 0);
+    if (total == null) total = subtotal;
+    var vat = num(/(?:ضريبة\s*٥٪|VAT)\s*\(([\d.]+)[^)]*\)/i);
+    var transfer = /تحويل بنكي|Bank transfer/i.test(block);
+
+    return {
+      id: id,
+      name: name, phone: phone, area: area, note: note,
+      payment: transfer ? "transfer" : "cod",
+      paid: false,
+      paymentStatus: transfer ? "pending" : "cod",
+      subtotal: subtotal,
+      delivery: delivery != null ? delivery : 0,
+      codFee: codFee != null ? codFee : 0,
+      shipping: (delivery || 0) + (codFee || 0),
+      total: total,
+      vat: vat,
+      items: items,
+      itemsText: block.slice(0, 800),
+      source: "whatsapp-paste"
+    };
+  };
+
   A.importWhatsAppOrdersText = function (raw) {
     raw = String(raw || "").trim();
     if (!raw) return 0;
-    var blocks = raw.split(/\n{2,}|──────+|══════+/).map(function (s) { return s.trim(); }).filter(Boolean);
-    if (blocks.length <= 1 && raw.indexOf("\n") >= 0) {
-      /* single long paste — treat whole as one if looks like order */
-      blocks = [raw];
-    }
+    var blocks = A.splitWhatsAppOrderBlocks(raw);
     var added = 0;
     var by = {};
     (A.orders || []).forEach(function (o) { if (o && o.id) by[o.id] = o; });
     blocks.forEach(function (block, i) {
-      var name = "", phone = "", area = "", total = null, itemsText = block.slice(0, 800);
-      var m;
-      m = block.match(/(?:الاسم|اسم|name)\s*[:：\-]\s*(.+)/i);
-      if (m) name = m[1].trim().split(/\n/)[0].slice(0, 80);
-      m = block.match(/(?:جوال|هاتف|phone|واتساب|wa)\s*[:：\-]\s*([+\d][\d\s\-]{6,})/i);
-      if (m) phone = m[1].replace(/\s+/g, "").slice(0, 20);
-      if (!phone) {
-        m = block.match(/(?:\+?968)?[79]\d{7,8}/);
-        if (m) phone = m[0].replace(/\s+/g, "");
-      }
-      m = block.match(/(?:المنطقة|منطقة|area|الولاية)\s*[:：\-]\s*(.+)/i);
-      if (m) area = m[1].trim().split(/\n/)[0].slice(0, 80);
-      m = block.match(/(?:الإجمالي|المجموع|total)\s*[:：\-]\s*([\d.]+)/i);
-      if (m) total = Number(m[1]);
-      if (!name && !phone) return;
-      var id = "WA-" + Date.now().toString(36) + "-" + i + "-" + Math.random().toString(36).slice(2, 6);
-      by[id] = {
-        id: id,
-        at: new Date().toISOString(),
-        status: "new",
-        name: name || (A.lang === "en" ? "WhatsApp customer" : "عميل واتساب"),
-        phone: phone,
-        area: area,
-        total: total,
-        itemsText: itemsText,
-        items: [],
-        source: "whatsapp-paste"
-      };
+      var order = A.orderFromSaveLink(block) || A.parseWhatsAppOrderText(block);
+      if (!order.name && !order.phone) return;
+      if (!order.id) order.id = "WA-" + Date.now().toString(36) + "-" + i + "-" + Math.random().toString(36).slice(2, 6);
+      if (by[order.id]) return; /* duplicate paste: never overwrite a live order */
+      order.at = order.at || new Date().toISOString();
+      order.status = "new";
+      if (!order.name) order.name = A.lang === "en" ? "WhatsApp customer" : "عميل واتساب";
+      order.updatedAt = new Date().toISOString();
+      by[order.id] = order;
       added++;
     });
     if (!added) return 0;

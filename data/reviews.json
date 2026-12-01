@@ -7,12 +7,10 @@
     "stars": 5,
     "ar": "جربته أسبوعين، البشرة أهدى والملمس أنعم. راح أعيد الطلب.",
     "en": "Two weeks in, my skin feels calmer and smoother. I'll reorder.",
-    "photo": "",
     "at": "2026-11-23",
+    "photo": "",
     "on": true,
-    "sample": false,
-    "order": "NQ-2414",
-    "phone": "97889502"
+    "sample": false
   },
   {
     "id": "rv-nq2415-3",
@@ -22,12 +20,10 @@
     "stars": 5,
     "ar": "البقع الخفيفة صارت أهدى، والقوام خفيف ما يثقل.",
     "en": "Light dark spots look softer, and the texture is light.",
-    "photo": "",
     "at": "2026-11-22",
+    "photo": "",
     "on": true,
-    "sample": false,
-    "order": "NQ-2415",
-    "phone": "98990664"
+    "sample": false
   },
   {
     "id": "rv-nq2416-4",
@@ -37,12 +33,10 @@
     "stars": 4,
     "ar": "حبيته على البقع، ينشرب بسرعة وما لزّق.",
     "en": "Liked it on dark spots. It sinks in fast and isn't sticky.",
-    "photo": "",
     "at": "2026-11-20",
+    "photo": "",
     "on": true,
-    "sample": false,
-    "order": "NQ-2416",
-    "phone": "92101773"
+    "sample": false
   },
   {
     "id": "rv-nq2417-1",
@@ -52,12 +46,10 @@
     "stars": 5,
     "ar": "الإشراقة باينة من أول أسبوع، والريحة خفيفة.",
     "en": "Brightness showed in the first week, and the scent is light.",
-    "photo": "",
     "at": "2026-11-18",
+    "photo": "",
     "on": true,
-    "sample": false,
-    "order": "NQ-2417",
-    "phone": "93212886"
+    "sample": false
   },
   {
     "id": "rv-nq2415-5",
@@ -67,11 +59,9 @@
     "stars": 5,
     "ar": "للبشرة الجافة ممتاز، يهدّي بسرعة.",
     "en": "Great on dry skin. It calms quickly.",
-    "photo": "",
     "at": "2026-11-21",
+    "photo": "",
     "on": true,
-    "sample": false,
-    "order": "NQ-2415",
-    "phone": "98990664"
+    "sample": false
   }
 ]

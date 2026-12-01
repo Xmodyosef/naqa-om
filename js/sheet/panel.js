@@ -163,12 +163,29 @@ async function openSheet(id, mode, reset){
   const brandBtn = brandName
     ? `<button type="button" class="sheet-brand-link" data-brand="${esc(p.brand)}" aria-label="${lang==="en"?("All from "+p.brand):("كل منتجات "+p.brand)}">${brandName}</button>`
     : "";
-  const actions=`
+  const hiddenProduct = !!p.hidden;
+  const actions=hiddenProduct ? "" : `
     <div class="sheet-actions" id="sheetActions">
       <button class="btn-wish-sheet ${wishOn}" data-wish="${p.id}" type="button" aria-label="${lang==="en"?"Save":"حفظ"}">♥</button>
       ${cartCtrl}
       ${qv? `<button class="btn-open" data-open="${p.id}" type="button">${T("open")}</button>`:""}
     </div>`;
+  if(hiddenProduct){
+    /* Hidden products stay reachable by link (barcode SEO snapshots) but
+       present as unavailable: no price, no actions, no purchase path. */
+    $("#sheetCard").innerHTML=`
+    <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
+    ${carouselHTML(p, galleryIndex)}
+    <div class="sheet-head">
+      <h3 id="sheetTitle">${esc(pname(p))}</h3>
+      ${brandBtn}
+    </div>
+    <div class="sheet-unavailable" role="status">
+      <p><b>${lang==="en"?"Currently unavailable":"غير متاح حالياً"}</b></p>
+      <p>${lang==="en"?"This product is not available for purchase right now.":"هذا المنتج غير متاح للشراء حالياً."}</p>
+      <button class="btn-add sheet-add-cta" data-unavail-browse type="button">${lang==="en"?"Browse the store":"تصفحي المتجر"}</button>
+    </div>`;
+  } else {
   /* ترتيب: صورة أولاً → اسم+ماركة+تقييم → سعر → زر ثابت → تفاصيل */
   $("#sheetCard").innerHTML=`
     <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
@@ -199,6 +216,7 @@ async function openSheet(id, mode, reset){
       ${typeof naqaSameBrandHTML==="function"?naqaSameBrandHTML(p):""}
     `}
 `;
+  }
   var sheetEl = document.getElementById("sheet");
   var stale = document.getElementById("sheetActions");
   if (stale) stale.remove();

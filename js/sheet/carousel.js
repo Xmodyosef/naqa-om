@@ -30,12 +30,11 @@ function carouselHTML(p, start){
 
 
 function naqaBindSheetCardClicks(p){
-  /* Delegate on #sheet (not #sheetCard): the sticky #sheetActions bar is a
-     sibling of the card, so its wish/stepper/open/add buttons must bubble
-     to the same handler. */
-  const sheet=document.getElementById("sheet");
-  if(!sheet) return;
-  sheet.onclick = function(e){
+  const card=document.getElementById("sheetCard");
+  if(!card) return;
+  card.onclick = function(e){
+    const browse=e.target.closest("[data-unavail-browse]");
+    if(browse){ closeSheet(true); try{ location.hash="#shop"; }catch(err){} return; }
     const nav=e.target.closest("[data-nav]");
     if(nav){
       if(typeof window.__naqaNavImg==="function"){ window.__naqaNavImg(+nav.dataset.nav); return; }

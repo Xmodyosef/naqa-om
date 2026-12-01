@@ -483,12 +483,15 @@ function sendCheckout(){
   const payShort = pay==="transfer"
     ? (lang==="en" ? "Bank transfer — awaiting proof" : "تحويل بنكي — بانتظار الإثبات")
     : (lang==="en" ? "Cash on delivery" : "عند الاستلام");
-  /* saveLink stays in this file for the admin bridge (order.html#) but is not sent.
-     A URL in the chat becomes the preview banner and the hash reads as a code. */
-  void saveLink;
+  /* Structured save link for the store (order.html#): the admin WhatsApp
+     import decodes it into a full order with items and fees. It goes last so
+     the human-readable order stays first. */
+  const saveBlock = saveLink
+    ? (lang==="en" ? ("\n\nOrder save link (for the store):\n"+saveLink) : ("\n\nرابط حفظ الطلب (للمتجر):\n"+saveLink))
+    : "";
   const msg = lang==="en"
-    ? ("Naqa — new order\n\nOrder "+orderNo+"\n\nName: "+name+"\nPhone: "+phone+"\nArea: "+gov+"\nPayment: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nSubtotal: "+money(sub)+"\n"+delLine+codLine+"\nTotal: "+money(grand)+"\nIncludes 5% VAT ("+money(vatAmt)+")"+(pay==="transfer"?"\nI will transfer and send proof.":""))
-    : ("نقاء — طلب جديد\n\nرقم الطلب: "+orderNo+"\n\nالاسم: "+name+"\nالجوال: "+phone+"\nالمنطقة: "+gov+"\nالدفع: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nالمجموع: "+money(sub)+"\n"+delLine+codLine+"\nالإجمالي: "+money(grand)+"\nشامل ضريبة ٥٪ ("+money(vatAmt)+")"+(pay==="transfer"?"\nسيتم التحويل وإرسال الإثبات.":""));
+    ? ("Naqa — new order\n\nOrder "+orderNo+"\n\nName: "+name+"\nPhone: "+phone+"\nArea: "+gov+"\nPayment: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nSubtotal: "+money(sub)+"\n"+delLine+codLine+"\nTotal: "+money(grand)+"\nIncludes 5% VAT ("+money(vatAmt)+")"+(pay==="transfer"?"\nI will transfer and send proof.":"")+saveBlock)
+    : ("نقاء — طلب جديد\n\nرقم الطلب: "+orderNo+"\n\nالاسم: "+name+"\nالجوال: "+phone+"\nالمنطقة: "+gov+"\nالدفع: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nالمجموع: "+money(sub)+"\n"+delLine+codLine+"\nالإجمالي: "+money(grand)+"\nشامل ضريبة ٥٪ ("+money(vatAmt)+")"+(pay==="transfer"?"\nسيتم التحويل وإرسال الإثبات.":"")+saveBlock);
   const waUrl="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
   const waWindow=window.open(waUrl, "_blank");
   const done=$("#orderDone");

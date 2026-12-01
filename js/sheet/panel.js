@@ -124,10 +124,14 @@ function naqaPairSectionHTML(p){
   else if(n===2) btnLabel = en ? "Add both" : "أضف الاثنين";
   else btnLabel = en ? ("Add all · "+n) : ("أضف الكل · "+n);
   var title=en ? "Pairs with this" : "يناسب هذا المنتج";
+  var lipsBtn = p.cat==="شفاه"
+    ? '<button type="button" class="btn-add-pair ghost" data-cat-jump="شفاه">'+esc(en ? "Browse lips" : "تصفحي الشفاه")+'</button>'
+    : "";
   return '<section class="sheet-pairs" aria-label="'+esc(title)+'">'
     +'<h4 class="block-h">'+esc(title)+'</h4>'
     +'<div class="pair-row" role="list">'+cards+'</div>'
     +'<button type="button" class="btn-add-pair" data-add-pair="'+ids+'">'+esc(btnLabel)+'</button>'
+    +lipsBtn
     +'</section>';
 }
 function naqaSameBrandHTML(p){
@@ -163,12 +167,29 @@ async function openSheet(id, mode, reset){
   const brandBtn = brandName
     ? `<button type="button" class="sheet-brand-link" data-brand="${esc(p.brand)}" aria-label="${lang==="en"?("All from "+p.brand):("كل منتجات "+p.brand)}">${brandName}</button>`
     : "";
-  const actions=`
+  const hiddenProduct = !!p.hidden;
+  const actions=hiddenProduct ? "" : `
     <div class="sheet-actions" id="sheetActions">
       <button class="btn-wish-sheet ${wishOn}" data-wish="${p.id}" type="button" aria-label="${lang==="en"?"Save":"حفظ"}">♥</button>
       ${cartCtrl}
       ${qv? `<button class="btn-open" data-open="${p.id}" type="button">${T("open")}</button>`:""}
     </div>`;
+  if(hiddenProduct){
+    /* Hidden products stay reachable by link (barcode SEO snapshots) but
+       present as unavailable: no price, no actions, no purchase path. */
+    $("#sheetCard").innerHTML=`
+    <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
+    ${carouselHTML(p, galleryIndex)}
+    <div class="sheet-head">
+      <h3 id="sheetTitle">${esc(pname(p))}</h3>
+      ${brandBtn}
+    </div>
+    <div class="sheet-unavailable" role="status">
+      <p><b>${lang==="en"?"Currently unavailable":"غير متاح حالياً"}</b></p>
+      <p>${lang==="en"?"This product is not available for purchase right now.":"هذا المنتج غير متاح للشراء حالياً."}</p>
+      <button class="btn-add sheet-add-cta" data-unavail-browse type="button">${lang==="en"?"Browse the store":"تصفحي المتجر"}</button>
+    </div>`;
+  } else {
   /* ترتيب: صورة أولاً → اسم+ماركة+تقييم → سعر → زر ثابت → تفاصيل */
   $("#sheetCard").innerHTML=`
     <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
@@ -199,6 +220,7 @@ async function openSheet(id, mode, reset){
       ${typeof naqaSameBrandHTML==="function"?naqaSameBrandHTML(p):""}
     `}
 `;
+  }
   var sheetEl = document.getElementById("sheet");
   var stale = document.getElementById("sheetActions");
   if (stale) stale.remove();
@@ -223,7 +245,7 @@ async function openSheet(id, mode, reset){
         /* replace when already browsing a product to avoid deep back stacks */
         var wasProduct = /[?&]sku=/.test(location.search||"");
         if(wasProduct) history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
-        else history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        else { history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl); window.__naqaProductPushes=(window.__naqaProductPushes||0)+1; }
       } else if(location.hash){
         history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
       }
@@ -242,7 +264,19 @@ function closeSheet(fromRoute){
   const card=$("#sheetCard");
   if(card){ card.style.transform=""; card.style.transition=""; }
   if(!fromRoute && (typeof isProductLocation==="function" ? isProductLocation() : (typeof isProductPath==="function" && isProductPath()))){
-    try{ history.back(); }catch(e){}
+    if((window.__naqaProductPushes||0)>0){
+      /* We pushed this product state in-session: one back step stays in-store.
+         The popstate handler consumes the push count. */
+      try{ history.back(); }catch(e){}
+    } else {
+      /* Deep entry (external link / barcode page): back() would leave the
+         store, so land on the shop instead. */
+      try{
+        var base=(typeof siteBasePath==="function")?siteBasePath():"/";
+        history.replaceState({naqa:"home"}, "", base+"#shop");
+      }catch(e){}
+      try{ if(typeof applyRoute==="function") applyRoute(); }catch(e){}
+    }
   }
   setTimeout(function(){
     if(typeof isProductLocation==="function" ? isProductLocation() : false) return;

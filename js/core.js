@@ -150,7 +150,10 @@ function applyRoute(){
     const prod=findProductByRoute(prodKey);
     if(prod){
       const id=prod.id;
-      if(openProductId!==id || !$("#sheet").classList.contains("show")) openSheet(id,"full",true);
+      if(openProductId!==id || !$("#sheet").classList.contains("show")){
+        var __os=openSheet(id,"full",true);
+        if(__os && __os.catch) __os.catch(function(){ try{ document.documentElement.classList.remove("sku-boot"); }catch(e){} });
+      }
       try{
         var want=productRouteKey(prod);
         var need=siteBasePath()+"?sku="+want;
@@ -376,13 +379,15 @@ function naqaKeepImgs(base, saved, removed){
   return out;
 }
 
-/** Repair: keep catalog sellable — stock floor 3, undo mass-hide flash. */
+/** Normalize stock: default 3 only when missing/empty/invalid.
+    An explicit 0 stays 0 (out of stock); cloud overrides are respected. */
 function naqaForceCatalogStock(){
   try{
     products.forEach(function(p){
+      if(p.stock == null || p.stock === ""){ p.stock = 3; return; }
       var n = Number(p.stock);
-      if(!isFinite(n) || n < 1) p.stock = 3;
-      else p.stock = n;
+      if(!isFinite(n)) p.stock = 3;
+      else p.stock = Math.max(0, n);
     });
   }catch(e){}
 }
@@ -393,7 +398,7 @@ function naqaUnhideIfEmptyCatalog(){
     if (localStorage.getItem("naqa_force_show_all") !== "1") return;
     var vis = products.filter(function(p){ return !p.hidden; });
     if(!vis.length && products.length){
-      products.forEach(function(p){ p.hidden = false; if(!isFinite(Number(p.stock))||Number(p.stock)<1) p.stock=3; });
+      products.forEach(function(p){ p.hidden = false; });
     }
   }catch(e){}
 }
@@ -500,7 +505,7 @@ window.naqaHydrateFsImages = function () {
 try {
   /* Default stock: 3 when missing/empty. Do not wipe uniform stock. */
   products.forEach(function (p) {
-    if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock)) || Number(p.stock) < 1) p.stock = 3;
+    if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock))) p.stock = 3;
     if (p.hidden == null) p.hidden = false;
   });
   naqaForceCatalogStock();

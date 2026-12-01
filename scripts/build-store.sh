@@ -14,8 +14,21 @@ parts=[Path(p).read_text() for p in [
  'css/store/base.css','css/store/cart-chrome.css','css/store/sheet.css','css/store/features.css','css/store/a11y.css']]
 css='\n'.join(parts)
 css=re.sub(r'/\*.*?\*/','',css,flags=re.S)
+# Protect calc()/min()/max()/clamp() spans before minifying: CSS requires
+# whitespace around + and - inside them (e.g. calc(72px + env(...))).
+protected=[]
+def protect(m):
+    protected.append(m.group(0))
+    return '\x00%d\x00' % (len(protected)-1)
+css=re.sub(r'\b(?:calc|min|max|clamp)\((?:[^()]|\([^()]*\))*\)', protect, css)
 css=re.sub(r'\s+',' ',css)
 css=re.sub(r'\s*([{}:;,>+~])\s*',r'\1',css).replace(';}','}').strip()
+for i,span in enumerate(protected):
+    span=re.sub(r'\s+',' ',span)
+    span=re.sub(r'\s*([(),])\s*',r'\1',span)
+    span=re.sub(r'\s*\+\s*',' + ',span)
+    span=re.sub(r'(?<=[\d%)])\s*-\s*(?=[\d(a-zA-Z])',' - ',span)
+    css=css.replace('\x00%d\x00' % i, span)
 Path('css/store.min.css').write_text(css+'\n')
 print('built store.min.css', len(css), 'store.min.js', Path('js/store.min.js').stat().st_size)
 PY

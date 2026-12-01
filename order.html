@@ -39,6 +39,8 @@
   .btn{flex:1;display:block;text-align:center;background:#8d3048;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:800;font:inherit;text-decoration:none}
   .ghost{background:#fffdfb;color:#1c1412;border:1px solid #e7dcd4}
   .ok{color:#14532d;font-weight:800;font-size:.85rem}
+  .note{color:#8a7b72;font-weight:700;font-size:.82rem;margin-top:10px}
+  .btn[disabled]{opacity:.55}
   .card{background:#fffdfb;border:1px solid #e7dcd4;border-radius:18px;padding:16px}
   @media print{
     body{background:#fff}
@@ -50,8 +52,50 @@
 <body>
 <div class="wrap" id="box"><p>جاري فتح الفاتورة…</p></div>
 <script>
-function esc(v){return String(v==null?"":v).split("&").join("&"+"amp;").split("<").join("&"+"lt;").split('"').join("&"+"quot;");}
-function money(n){var x=Number(n);if(!isFinite(x))x=0;return x.toFixed(3)+" ر.ع";}
+var LANG = "ar";
+try { if (localStorage.getItem("naqa_lang") === "en") LANG = "en"; } catch (e) {}
+var EN = LANG === "en";
+document.documentElement.lang = LANG;
+document.documentElement.dir = EN ? "ltr" : "rtl";
+var L = EN ? {
+  title: "Invoice · Naqa", loading: "Opening invoice…", invoice: "Invoice",
+  noInv: "No invoice", noInvBody: "Open the link from the WhatsApp message, or from the admin panel.",
+  badLink: "Old or truncated invoice link", badLinkBody: "Record the order from the admin panel.",
+  admin: "Admin panel", orders: "Orders panel", num: "Number", date: "Date",
+  to: "Invoice to", item: "Item", amount: "Amount", subtotal: "Subtotal",
+  delivery: "Delivery", free: "Free", codFee: "Cash on delivery fee",
+  grand: "Total", vat: "Includes 5% VAT · ", transfer: "Bank transfer", cod: "Cash on delivery",
+  thanks: "Thank you for shopping with Naqa.", save: "Save to panel", open: "Open orders",
+  print: "Print", saved: "Saved to orders on this phone.",
+  already: "This order is already saved on this phone — it was not overwritten.",
+  saveFail: "Could not save on this phone.",
+  repriced: "Prices were refreshed from the current catalog.",
+  noReprice: "Catalog prices could not be verified; saved as sent.",
+  checking: "Checking catalog prices…"
+} : {
+  title: "فاتورة · نقاء", loading: "جاري فتح الفاتورة…", invoice: "فاتورة",
+  noInv: "ما في فاتورة", noInvBody: "افتحي الرابط من رسالة واتساب، أو من لوحة التحكم.",
+  badLink: "رابط الفاتورة قديم أو مقطوع", badLinkBody: "سجّلي الطلب من لوحة التحكم.",
+  admin: "لوحة التحكم", orders: "لوحة الطلبات", num: "الرقم", date: "التاريخ",
+  to: "فاتورة إلى", item: "الصنف", amount: "المبلغ", subtotal: "المجموع",
+  delivery: "التوصيل", free: "مجاني", codFee: "رسوم الاستلام",
+  grand: "الإجمالي", vat: "شامل ضريبة ٥٪ · ", transfer: "تحويل بنكي", cod: "عند الاستلام",
+  thanks: "شكراً لتسوقك من نقاء.", save: "احفظي في اللوحة", open: "فتح الطلبات",
+  print: "طباعة", saved: "انحفظت في الطلبات على هذا الجوال.",
+  already: "هذا الطلب محفوظ مسبقاً على هذا الجوال — لم يُستبدل.",
+  saveFail: "ما قدرنا نحفظ على هذا الجوال.",
+  repriced: "تم تحديث الأسعار من الكتالوج الحالي.",
+  noReprice: "تعذّر التحقق من أسعار الكتالوج؛ حُفظ كما وصل.",
+  checking: "جاري التحقق من أسعار الكتالوج…"
+};
+document.title = L.title;
+var _box0=document.getElementById("box"); if(_box0) _box0.innerHTML="<p>"+L.loading+"</p>";
+/* Unified esc (same 5 replacements as admin A.esc). */
+function esc(v){return String(v==null?"":v).split("&").join("&"+"amp;").split("<").join("&"+"lt;").split(">").join("&"+"gt;").split('"').join("&"+"quot;").split("'").join("&#39;");}
+function money(n){var x=Number(n);if(!isFinite(x))x=0;return x.toFixed(3)+(EN?" OMR":" ر.ع");}
+/* Store fee/VAT rules mirror js/config.js + js/cart.js + js/core.js. */
+var FEE = { delivery: 2, cod: 1.5, freeMin: 30, vatRate: 0.05 };
+var ORDERS_CAP = 2000; /* keep in sync with js/config.js ORDERS_CAP */
 function scrubUrl(){
   try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
 }
@@ -59,11 +103,12 @@ function loadOrder(){
   var raw=(location.hash||"").replace(/^#/,"");
   var box=document.getElementById("box");
   if(!raw){
-    box.innerHTML='<div class="card"><h1>ما في فاتورة</h1><p>افتحي الرابط من رسالة واتساب، أو من لوحة التحكم.</p><a class="btn ghost" href="admin.html">لوحة التحكم</a></div>';
+    box.innerHTML='<div class="card"><h1>'+L.noInv+'</h1><p>'+L.noInvBody+'</p><a class="btn ghost" href="admin.html">'+L.admin+'</a></div>';
     return null;
   }
   try{
     var compact=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    scrubUrl(); /* payload now lives in memory only */
     return {
       id:compact.id, at:compact.at, name:compact.n||"", phone:compact.p||"", area:compact.a||"", note:compact.t||"",
       total:compact.tot, payment:compact.pay||"", subtotal:compact.sub, delivery:compact.del, codFee:compact.cod, vat:compact.vat,
@@ -72,61 +117,130 @@ function loadOrder(){
       })
     };
   }catch(e){
-    box.innerHTML='<div class="card"><h1>رابط الفاتورة قديم أو مقطوع</h1><p>سجّلي الطلب من لوحة التحكم.</p><a class="btn ghost" href="admin.html#orders">لوحة الطلبات</a></div>';
+    box.innerHTML='<div class="card"><h1>'+L.badLink+'</h1><p>'+L.badLinkBody+'</p><a class="btn ghost" href="admin.html#orders">'+L.orders+'</a></div>';
     return null;
   }
+}
+function reprice(order, catalog){
+  var changed=false;
+  (order.items||[]).forEach(function(it){
+    var p=(catalog||[]).find(function(x){ return Number(x.id)===Number(it.id) || (it.sku && x.sku===it.sku); });
+    if(p){
+      var price=Number(p.price);
+      if(isFinite(price) && price>0){
+        if(Math.abs(price-(Number(it.price)||0))>0.0005) changed=true;
+        it.price=price;
+      }
+      it.taxMode=p.taxMode||it.taxMode||"vat5";
+      if(p.taxMode==="custom") it.taxCustom=Number(p.taxCustom);
+      it.nameAr=p.nameAr||it.nameAr; it.nameEn=p.nameEn||it.nameEn;
+    }
+    it.line=(Number(it.price)||0)*(Number(it.qty)||0);
+  });
+  var sub=(order.items||[]).reduce(function(s,x){ return s+(Number(x.line)||0); },0);
+  var delivery=sub>=FEE.freeMin?0:FEE.delivery;
+  var codFee=order.payment==="transfer"?0:FEE.cod;
+  var vat=(order.items||[]).reduce(function(s,x){
+    var m=x.taxMode||"vat5", r=FEE.vatRate;
+    if(m==="exempt") r=0;
+    else if(m==="custom"){ var cr=Number(x.taxCustom); r=(isFinite(cr)&&cr>=0)?cr/100:FEE.vatRate; }
+    return s+(r<=0?0:(Number(x.price)||0)*r/(1+r))*(Number(x.qty)||0);
+  },0);
+  order.subtotal=sub; order.delivery=delivery; order.codFee=codFee;
+  order.shipping=delivery+codFee; order.total=sub+delivery+codFee;
+  order.vat=Math.round(vat*1000)/1000;
+  return changed;
+}
+function readOrders(){
+  try{ var all=JSON.parse(localStorage.getItem("naqa_orders")||"[]"); return Array.isArray(all)?all:[]; }catch(e){ return []; }
 }
 function paint(order){
   var box=document.getElementById("box");
   if(!order) return;
   var when="";
-  try { when=new Date(order.at).toLocaleString("ar-OM",{timeZone:"Asia/Muscat",day:"numeric",month:"short",year:"numeric"}); } catch (e) {}
-  var pay=order.payment==="transfer"?"تحويل بنكي":"عند الاستلام";
+  try { when=new Date(order.at).toLocaleString(EN?"en-GB":"ar-OM",{timeZone:"Asia/Muscat",day:"numeric",month:"short",year:"numeric"}); } catch (e) {}
+  var pay=order.payment==="transfer"?L.transfer:L.cod;
   var items=(order.items||[]).map(function(it,i){
-    return '<div class="inv-row"><div class="inv-idx">'+(i+1)+'</div><div class="inv-name">'+esc(it.nameAr||it.name||it.nameEn)+'<span>× '+esc(it.qty)+'</span></div><div class="inv-amt">'+money(it.line)+'</div></div>';
+    return '<div class="inv-row"><div class="inv-idx">'+(i+1)+'</div><div class="inv-name">'+esc(EN?(it.nameEn||it.name||it.nameAr):(it.nameAr||it.name||it.nameEn))+'<span>× '+esc(it.qty)+'</span></div><div class="inv-amt">'+money(it.line)+'</div></div>';
   }).join("");
   var del=Number(order.delivery)||0;
-  var sums='<div class="inv-tot"><span>المجموع</span><b>'+money(order.subtotal)+'</b></div>'
-    +'<div class="inv-tot"><span>التوصيل</span><b>'+(del>0?money(del):"مجاني")+'</b></div>'
-    +(Number(order.codFee)>0?'<div class="inv-tot"><span>رسوم الاستلام</span><b>'+money(order.codFee)+'</b></div>':'');
+  var sums='<div class="inv-tot"><span>'+L.subtotal+'</span><b>'+money(order.subtotal)+'</b></div>'
+    +'<div class="inv-tot"><span>'+L.delivery+'</span><b>'+(del>0?money(del):L.free)+'</b></div>'
+    +(Number(order.codFee)>0?'<div class="inv-tot"><span>'+L.codFee+'</span><b>'+money(order.codFee)+'</b></div>':'');
+  var existing=readOrders().some(function(x){ return x && x.id===order.id; });
   box.innerHTML='<article class="inv">'
-    +'<header class="inv-head"><div><p class="inv-mark">نقاء</p><p class="inv-sub">NAQA · OMAN</p></div><p class="inv-kind">فاتورة</p></header>'
+    +'<header class="inv-head"><div><p class="inv-mark">نقاء</p><p class="inv-sub">NAQA · OMAN</p></div><p class="inv-kind">'+L.invoice+'</p></header>'
     +'<div class="inv-rule"></div>'
-    +'<div class="inv-meta"><div><span>الرقم</span><strong>'+esc(order.id)+'</strong></div><div><span>التاريخ</span><strong>'+esc(when)+'</strong></div></div>'
-    +'<div class="inv-to"><span>فاتورة إلى</span><strong>'+esc(order.name)+'</strong><p>'+esc(order.phone)+'</p><p>'+esc(order.area)+'</p>'
+    +'<div class="inv-meta"><div><span>'+L.num+'</span><strong>'+esc(order.id)+'</strong></div><div><span>'+L.date+'</span><strong>'+esc(when)+'</strong></div></div>'
+    +'<div class="inv-to"><span>'+L.to+'</span><strong>'+esc(order.name)+'</strong><p>'+esc(order.phone)+'</p><p>'+esc(order.area)+'</p>'
     +(order.note?'<p>'+esc(order.note)+'</p>':'')
     +'<em>'+esc(pay)+'</em></div>'
-    +'<div class="inv-cols"><span>الصنف</span><span>المبلغ</span></div>'
+    +'<div class="inv-cols"><span>'+L.item+'</span><span>'+L.amount+'</span></div>'
     +items
     +'<div class="inv-sums">'+sums
-    +'<div class="inv-grand"><span>الإجمالي</span><b>'+money(order.total)+'</b></div>'
-    +'<p class="inv-vat">شامل ضريبة ٥٪ · '+money(order.vat||0)+'</p></div>'
-    +'<footer class="inv-foot">شكراً لتسوقك من نقاء.</footer></article>'
+    +'<div class="inv-grand"><span>'+L.grand+'</span><b>'+money(order.total)+'</b></div>'
+    +'<p class="inv-vat">'+L.vat+money(order.vat||0)+'</p></div>'
+    +'<footer class="inv-foot">'+L.thanks+'</footer></article>'
+    +'<p class="note" id="priceNote"></p>'
     +'<p class="ok" id="msg"></p>'
-    +'<div class="actions"><button class="btn" type="button" id="saveBtn">احفظي في اللوحة</button><button class="btn ghost" type="button" id="printBtn">طباعة</button></div>';
+    +'<div class="actions"><button class="btn" type="button" id="saveBtn">'+(existing?L.open:L.save)+'</button><button class="btn ghost" type="button" id="printBtn">'+L.print+'</button></div>';
   document.getElementById("printBtn").onclick=function(){ print(); };
-  function saveHere(){
-    var all=[];
-    try{ all=JSON.parse(localStorage.getItem("naqa_orders")||"[]"); if(!Array.isArray(all)) all=[]; }catch(e){ all=[]; }
-    all=all.filter(function(x){ return x && x.id!==order.id; });
-    all.unshift(order);
-    localStorage.setItem("naqa_orders", JSON.stringify(all.slice(0,300)));
-    scrubUrl();
-  }
-  var saved=false;
-  try { saveHere(); saved=true; } catch (e) {}
   var msg=document.getElementById("msg");
   var btn=document.getElementById("saveBtn");
+  var note=document.getElementById("priceNote");
   function goAdmin(){ location.href="admin.html#orders"; }
-  if(saved){
-    if(msg) msg.textContent="انحفظت في الطلبات على هذا الجوال.";
-    if(btn){ btn.textContent="فتح الطلبات"; btn.onclick=goAdmin; }
-  } else if(btn){
-    btn.onclick=function(){
-      try { saveHere(); if(msg) msg.textContent="انحفظت في الطلبات على هذا الجوال."; btn.textContent="فتح الطلبات"; btn.onclick=goAdmin; }
-      catch (e) { if(msg) msg.textContent="ما قدرنا نحفظ على هذا الجوال."; }
-    };
+  if(existing){
+    if(msg) msg.textContent=L.already;
+    btn.onclick=goAdmin;
+    return;
   }
+  btn.disabled=true;
+  if(note) note.textContent=L.checking;
+  var settled=false;
+  function enableSave(repriced, verified){
+    if(settled) return;
+    settled=true;
+    btn.disabled=false;
+    if(note) note.textContent=verified?(repriced?L.repriced:""):L.noReprice;
+  }
+  if(window.__naqaRepriceDone){
+    enableSave(window.__naqaRepriceDone.changed, true);
+  } else {
+    var sc=document.createElement("script");
+    sc.src="data/products.cards.js";
+    sc.onload=function(){
+      var changed=false;
+      try{ changed=reprice(order, window.NAQA_PRODUCTS||[]); }catch(e){}
+      window.__naqaRepriceDone={changed:changed};
+      paint(order);
+    };
+    sc.onerror=function(){ enableSave(false, false); };
+    document.head.appendChild(sc);
+    setTimeout(function(){ enableSave(false, false); }, 6000);
+  }
+  btn.onclick=function(){
+    if(readOrders().some(function(x){ return x && x.id===order.id; })){
+      if(msg) msg.textContent=L.already;
+      btn.textContent=L.open; btn.onclick=goAdmin;
+      return;
+    }
+    var record=Object.assign({}, order, {
+      status:"new", source:"link", paid:false,
+      paymentStatus:order.payment==="transfer"?"pending":"cod",
+      shipping:(Number(order.delivery)||0)+(Number(order.codFee)||0),
+      vatRate:FEE.vatRate, vatInclusive:true, currency:"OMR", lang:LANG,
+      updatedAt:new Date().toISOString()
+    });
+    try{
+      var all=readOrders();
+      all.unshift(record);
+      localStorage.setItem("naqa_orders", JSON.stringify(all.slice(0,ORDERS_CAP)));
+      if(msg) msg.textContent=L.saved;
+      btn.textContent=L.open; btn.onclick=goAdmin;
+    }catch(e){
+      if(msg) msg.textContent=L.saveFail;
+    }
+  };
 }
 paint(loadOrder());
 </script>

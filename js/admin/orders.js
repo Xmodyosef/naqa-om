@@ -121,11 +121,14 @@
         grand: o.total || 0, paid: o.subtotal || 0, del: o.delivery || 0,
         cod: o.codFee || 0, discount: 0, tax: o.vat || 0, beforeTax: 0
       };
-      if (o.subtotal != null && isFinite(Number(o.subtotal))) sums.paid = Number(o.subtotal);
-      if (o.delivery != null && isFinite(Number(o.delivery))) sums.del = Number(o.delivery);
-      if (o.codFee != null && isFinite(Number(o.codFee))) sums.cod = Number(o.codFee);
-      if (o.vat != null && isFinite(Number(o.vat))) sums.tax = Number(o.vat);
-      if (o.total != null && isFinite(Number(o.total))) sums.grand = Number(o.total);
+      /* طلب بلا بنود فقط يأخذ أرقامه من الحقول المخزّنة؛ مع البنود تُحسب كلها منها */
+      if (!(o.items && o.items.length)) {
+        if (o.subtotal != null && isFinite(Number(o.subtotal))) sums.paid = Number(o.subtotal);
+        if (o.delivery != null && isFinite(Number(o.delivery))) sums.del = Number(o.delivery);
+        if (o.codFee != null && isFinite(Number(o.codFee))) sums.cod = Number(o.codFee);
+        if (o.vat != null && isFinite(Number(o.vat))) sums.tax = Number(o.vat);
+        if (o.total != null && isFinite(Number(o.total))) sums.grand = Number(o.total);
+      }
 
       var itemsHtml = "";
       if (Array.isArray(o.items) && o.items.length) {
@@ -159,24 +162,23 @@
       }
 
       var sumRows = "";
-      if (sums.beforeTax != null && isFinite(Number(sums.beforeTax)) && Number(sums.beforeTax) > 0.0005
-          && Math.abs(Number(sums.beforeTax) - Number(sums.paid || 0)) > 0.0005) {
-        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_preTax") || "قبل الضريبة") + "</span><b>" + A.esc(money(sums.beforeTax)) + " " + A.esc(omr) + "</b></div>";
-      }
-      sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_sub") || (A.lang === "en" ? "Products" : "قيمة المنتجات")) + "</span><b>" + A.esc(money(sums.paid)) + " " + A.esc(omr) + "</b></div>";
+      /* الخصم داخل أسعار البنود أصلاً: نعرض الإجمالي قبل الخصم أولاً حتى يُجمع العمود صحيحاً */
       if (sums.discount > 0.0005) {
+        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_pdfGross") || (A.lang === "en" ? "Items before discount" : "قيمة المنتجات قبل الخصم")) + "</span><b>" + A.esc(money(sums.gross != null ? sums.gross : (sums.paid + sums.discount))) + " " + A.esc(omr) + "</b></div>";
         sumRows += "<div class='sum-row disc'><span>" + A.esc(A.t("o_disc") || "خصم") + "</span><b>−" + A.esc(money(sums.discount)) + " " + A.esc(omr) + "</b></div>";
       }
+      sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_sub") || (A.lang === "en" ? "Products" : "قيمة المنتجات")) + "</span><b>" + A.esc(money(sums.paid)) + " " + A.esc(omr) + "</b></div>";
       if (sums.del > 0.0005) {
         sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_del") || "توصيل") + "</span><b>" + A.esc(money(sums.del)) + " " + A.esc(omr) + "</b></div>";
       }
       if (sums.cod > 0.0005) {
         sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_cod") || "رسوم الاستلام") + "</span><b>" + A.esc(money(sums.cod)) + " " + A.esc(omr) + "</b></div>";
       }
-      if (sums.tax > 0.0005) {
-        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_pdfVat") || "الضريبة") + "</span><b>" + A.esc(money(sums.tax)) + " " + A.esc(omr) + "</b></div>";
-      }
       sumRows += "<div class='sum-row grand'><span>" + A.esc(A.t("o_grand") || "المجموع") + "</span><b>" + A.esc(money(sums.grand)) + " " + A.esc(omr) + "</b></div>";
+      /* الضريبة مشمولة في الأسعار: سطر معلومات بعد الإجمالي، لا بند يُجمع */
+      if (sums.tax > 0.0005) {
+        sumRows += "<div class='sum-row'><span>" + A.esc(((A.t("vatOf") || "") + " " + (A.t("o_pdfVat") || "الضريبة")).trim()) + "</span><b>" + A.esc(money(sums.tax)) + " " + A.esc(omr) + "</b></div>";
+      }
 
       var pageLab = (A.t("o_pdfPageOf") || (A.lang === "en" ? "Order {n} of {t}" : "طلب {n} من {t}"))
         .split("{n}").join(String(idx + 1))
@@ -548,14 +550,18 @@
       if (v.off > 0 && isFinite(v.was) && v.was > v.unit) discount += (v.was - v.unit) * v.qty;
       tax += v.tax;
     });
-    if (!(o.items && o.items.length) && o.subtotal != null) paid = Number(o.subtotal) || 0;
+    var hasItems = !!(o.items && o.items.length);
+    if (!hasItems && o.subtotal != null) paid = Number(o.subtotal) || 0;
     var del = o.delivery != null ? Number(o.delivery) : 0;
     var cod = o.codFee != null ? Number(o.codFee) : 0;
     if (!isFinite(del)) del = 0;
     if (!isFinite(cod)) cod = 0;
-    var grand = o.total != null ? Number(o.total) : (paid + del + cod);
+    /* البنود هي مصدر الحقيقة: الإجمالي يُحسب منها، ولا يُؤخذ من total المخزّن إلا لطلب بلا بنود */
+    var grand = hasItems ? (paid + del + cod) : (o.total != null ? Number(o.total) : (paid + del + cod));
+    if (!isFinite(grand)) grand = paid + del + cod;
     return {
       paid: paid,
+      gross: paid + discount,
       discount: discount,
       beforeTax: Math.max(0, paid - tax),
       tax: tax,
@@ -894,10 +900,11 @@
       var sums = A.orderTotals(o);
       var tot = A.fmtMoney(sums.grand) + " " + A.t("omr");
       var totRows = "";
-      totRows += '<div class="tot-row"><span>' + A.t("o_preTax") + '</span><b>' + A.esc(A.fmtMoney(sums.beforeTax)) + '</b></div>';
       if (sums.discount > 0.0005) {
+        totRows += '<div class="tot-row"><span>' + A.t("o_pdfGross") + '</span><b>' + A.esc(A.fmtMoney(sums.gross)) + '</b></div>';
         totRows += '<div class="tot-row disc"><span>' + A.t("o_disc") + '</span><b>−' + A.esc(A.fmtMoney(sums.discount)) + '</b></div>';
       }
+      totRows += '<div class="tot-row"><span>' + A.t("o_sub") + '</span><b>' + A.esc(A.fmtMoney(sums.paid)) + '</b></div>';
       if (sums.del > 0.0005) {
         totRows += '<div class="tot-row"><span>' + A.t("o_del") + '</span><b>' + A.esc(A.fmtMoney(sums.del)) + '</b></div>';
       }
@@ -905,6 +912,9 @@
         totRows += '<div class="tot-row"><span>' + A.t("o_cod") + '</span><b>' + A.esc(A.fmtMoney(sums.cod)) + '</b></div>';
       }
       totRows += '<div class="tot-row grand"><span>' + A.t("o_grand") + '</span><b>' + A.esc(A.fmtMoney(sums.grand)) + ' ' + A.t("omr") + '</b></div>';
+      if (sums.tax > 0.0005) {
+        totRows += '<div class="tot-row"><span>' + A.esc(((A.t("vatOf") || "") + " " + (A.t("o_pdfVat") || "")).trim()) + '</span><b>' + A.esc(A.fmtMoney(sums.tax)) + '</b></div>';
+      }
       var totals = '<div class="order-totals">' + totRows + '</div>';
       var picked = !!(A.selectedOrderIds && A.selectedOrderIds[o.id]);
       return '<article class="order" data-oid="' + A.esc(o.id) + '">'

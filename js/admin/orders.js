@@ -78,504 +78,264 @@
       return;
     }
 
-    /* نفتح عارض PDF (مو تنزيل). النافذة تُفتح مع الضغطة حتى ما يمنعها المتصفح */
+    /* نفتح نافذة مع ضغطة المستخدم */
     var viewWin = null;
-    try {
-      viewWin = window.open("about:blank", "_blank");
-      if (viewWin) {
-        try {
-          viewWin.document.open();
-          viewWin.document.write('<!doctype html><meta charset=utf-8><title>PDF</title><body style="margin:0;font:600 15px system-ui;display:flex;align-items:center;justify-content:center;height:100vh;direction:rtl;color:#5c3a40">جاري فتح الفاتورة…</body>');
-          viewWin.document.close();
-        } catch (eDoc) {}
-      }
-    } catch (eW) { viewWin = null; }
+    try { viewWin = window.open("about:blank", "_blank"); } catch (eW) { viewWin = null; }
 
-    var fileName = "naqa-orders.pdf";
-    if (list.length === 1 && list[0] && list[0].id) {
-      fileName = "naqa-" + String(list[0].id).replace(/[^\w\-]+/g, "_") + ".pdf";
-    } else {
-      try {
-        var d = new Date();
-        fileName = "naqa-orders-" + d.getFullYear()
-          + String(d.getMonth() + 1).padStart(2, "0")
-          + String(d.getDate()).padStart(2, "0") + ".pdf";
-      } catch (eN) {}
-    }
-
-    var deliverPdfFile = function (blob) {
-      if (!blob || !blob.size) throw new Error("empty pdf");
-      if (!/\.pdf$/i.test(fileName)) fileName += ".pdf";
-      blob = new Blob([blob], { type: "application/pdf" });
-
-      return blob.slice(0, 5).arrayBuffer().then(function (head) {
-        var sig = String.fromCharCode.apply(null, new Uint8Array(head));
-        if (sig.indexOf("%PDF") !== 0) throw new Error("not a real pdf signature: " + sig);
-
-        var url = URL.createObjectURL(blob);
-
-        /* 1) افتح في عارض PDF — هذا المطلوب (مو تحميل) */
-        var opened = false;
-        if (viewWin && !viewWin.closed) {
-          try {
-            viewWin.location.href = url;
-            opened = true;
-          } catch (eLoc) {
-            try { viewWin.location.replace(url); opened = true; } catch (e2) {}
-          }
-        }
-        if (!opened) {
-          try {
-            var w = window.open(url, "_blank");
-            if (w) opened = true;
-          } catch (eO) {}
-        }
-
-        /* 2) لو المتصفح منع النافذة: iframe مخفي + محاولة أخيرة */
-        if (!opened) {
-          try {
-            var fr = document.createElement("iframe");
-            fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none";
-            fr.src = url;
-            document.body.appendChild(fr);
-            opened = true;
-            setTimeout(function () { try { fr.remove(); } catch (eR) {} }, 60000);
-          } catch (eF) {}
-        }
-
-        A.setMsg("orderStatus", A.t("o_pdfReady") || "PDF");
-        try {
-          if (A.toast) A.toast(A.lang === "en" ? "PDF opened" : "انفتح ملف PDF", "ok");
-        } catch (eT) {}
-
-        /* لا نلغي الـ URL بسرعة — العارض يحتاجه */
-        setTimeout(function () {
-          try { URL.revokeObjectURL(url); } catch (eU) {}
-        }, 120000);
-        return null;
-      });
-    };
-
-    var basePath = "";
-    try {
-      basePath = (location.pathname || "").replace(/\/[^/]*$/, "/");
-      if (!basePath) basePath = "/";
-    } catch (eP) { basePath = "/"; }
-
-    var loadScript = function (src) {
-      return new Promise(function (resolve, reject) {
-        var s = document.createElement("script");
-        s.src = src;
-        s.async = true;
-        s.onload = function () { resolve(); };
-        s.onerror = function () { reject(new Error("script " + src)); };
-        document.head.appendChild(s);
-      });
-    };
-
-    var arrayBufferToBase64 = function (buffer) {
-      var bytes = new Uint8Array(buffer);
-      var chunk = 0x8000;
-      var binary = "";
-      for (var i = 0; i < bytes.length; i += chunk) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-      }
-      return btoa(binary);
-    };
-
-    var ensureJsPdf = function () {
-      if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
-      if (window.jsPDF) return Promise.resolve(window.jsPDF);
-      return loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js").then(function () {
-        if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
-        if (window.jsPDF) return window.jsPDF;
-        throw new Error("jsPDF missing");
-      });
-    };
-
-    var ensureArabicReshaper = function () {
-      if (window.ArabicReshaper) return Promise.resolve();
-      return loadScript(basePath + "js/admin/arabic-reshaper.js?v=20261201p1").catch(function () {
-        /* اختياري — نكمل بدون ربط الحروف إن فشل */
-      });
-    };
-
-    var fontCache = A._pdfFontB64 || null;
-    var ensureFont = function () {
-      if (fontCache) return Promise.resolve(fontCache);
-      var url = basePath + "media/fonts/NotoNaskhArabic-Regular.ttf";
-      return fetch(url).then(function (r) {
-        if (!r.ok) throw new Error("font " + r.status);
-        return r.arrayBuffer();
-      }).then(function (buf) {
-        fontCache = arrayBufferToBase64(buf);
-        A._pdfFontB64 = fontCache;
-        return fontCache;
-      });
-    };
-
-    /* حماية الأرقام واللاتيني من العكس — السبب الرئيسي لفساد ر.ع والتذييل */
-    var arShape = function (s) {
-      s = String(s == null ? "" : s);
-      if (!s) return "";
-      var holds = [];
-      s = s.replace(/[0-9]+([.,][0-9]+)?|[A-Za-z][A-Za-z0-9._-]*/g, function (m) {
-        holds.push(m);
-        return "«" + (holds.length - 1) + "»";
-      });
-      try {
-        if (window.ArabicReshaper && ArabicReshaper.convertArabic) {
-          s = ArabicReshaper.convertArabic(s);
-        }
-      } catch (eR) {}
-      if (/[\u0600-\u06FF]/.test(s) || /«\d+»/.test(s)) {
-        s = s.split("").reverse().join("");
-      }
-      s = s.replace(/[»](\d+)[«]/g, function (_, n) {
-        return holds[Number(n)] || "";
-      });
-      s = s.replace(/«(\d+)»/g, function (_, n) {
-        return holds[Number(n)] || "";
-      });
-      return s;
-    };
-
-    var textAr = function (doc, str, x, y, opts) {
-      opts = opts || {};
-      var t = arShape(str);
-      doc.setFont(opts.font || "NotoNaskhArabic", "normal");
-      doc.text(t, x, y, { align: opts.align || "right", baseline: opts.baseline || "alphabetic" });
-    };
-
-    var textArWrap = function (doc, str, x, y, maxW, lineH) {
-      lineH = lineH || 5;
-      var t = arShape(str);
-      doc.setFont("NotoNaskhArabic", "normal");
-      var lines = doc.splitTextToSize(t, maxW);
-      if (!Array.isArray(lines)) lines = [String(lines || "")];
-      for (var i = 0; i < lines.length; i++) {
-        doc.text(lines[i], x, y + i * lineH, { align: "right" });
-      }
-      return lines.length * lineH;
-    };
-
+    var dir = A.lang === "en" ? "ltr" : "rtl";
+    var lang = A.lang === "en" ? "en" : "ar";
+    var brand = A.t("o_pdfHead") || "Naqa";
+    var printed = A.t("o_pdfPrinted") || (A.lang === "en" ? "Printed" : "تاريخ الطباعة");
+    var whenPrint = "";
+    try { whenPrint = A.fmtDateTimeNum(new Date()); } catch (e) { whenPrint = new Date().toISOString(); }
+    var omr = A.t("omr") || "ر.ع";
     var money = function (n) {
       try { return A.fmtMoney(n); } catch (e2) { return String(n == null ? "—" : n); }
     };
-
-    /* مبلغ + ر.ع بدون تمرير العملة على arShape (كانت تطلع pÉ.p-) */
-    var moneyOmr = function (doc, n, x, y, bold) {
-      var m = money(n);
-      doc.setFont("helvetica", bold ? "bold" : "normal");
-      doc.text(m, x - 12, y, { align: "right" });
-      doc.setFont("NotoNaskhArabic", "normal");
-      doc.text(arShape("ر.ع"), x, y, { align: "right" });
+    var payLabel = function (o) {
+      try {
+        if (A.paidLabel) {
+          var pl = A.paidLabel(o);
+          if (pl) return pl;
+        }
+      } catch (e0) {}
+      try {
+        if (A.payText) {
+          var t = String(A.payText(o) || "");
+          return t.replace(/\s*[·•]\s*الرسوم\s*انحذفت?/gi, "").replace(/\s*[·•]\s*fees\s*removed/gi, "").trim() || t;
+        }
+      } catch (e1) {}
+      var s = String((o && (o.paymentStatus || o.payStatus || o.payment || o.pay)) || "").toLowerCase();
+      if (s === "confirmed" || s.indexOf("confirm") >= 0) return A.t("payConfirmed") || "Confirmed";
+      if (s === "pending" || s.indexOf("pending") >= 0) return A.t("payPending") || "Pending";
+      if (s === "cod" || s.indexOf("cod") >= 0 || s.indexOf("استلام") >= 0) return A.t("payCod") || "COD";
+      return o.payment || "—";
     };
+    var phoneLab = A.t("o_pdfPhone") || A.t("o_pdfContact") || (A.lang === "en" ? "Mobile number" : "رقم الجوال");
+    var totalN = list.length;
 
-    var drawOrderPage = function (doc, o, pageIndex, totalN, fontName) {
-      var pageW = doc.internal.pageSize.getWidth();
-      var pageH = doc.internal.pageSize.getHeight();
-      var margin = 12;
-      var right = pageW - margin;
-      var left = margin;
-      var y = margin;
-      var en = A.lang === "en";
+    var pages = list.map(function (o, idx) {
       var st = A.normalizeStatus(o.status);
-      var contentW = pageW - margin * 2;
-
-      /* رأس */
-      doc.setFont(fontName, "normal");
-      doc.setFontSize(16);
-      doc.setTextColor(141, 48, 72);
-      textAr(doc, en ? "Naqa · Order invoice" : "نقاء · فاتورة طلب", right, y + 2);
-      var whenPrint = "";
-      try { whenPrint = A.fmtDateTimeNum(new Date()); } catch (e) { whenPrint = new Date().toISOString(); }
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(90, 80, 75);
-      doc.text(String(whenPrint), left, y + 2, { align: "left" });
-      y += 7;
-      doc.setDrawColor(141, 48, 72);
-      doc.setLineWidth(0.55);
-      doc.line(left, y, right, y);
-      y += 8;
-
-      /* رقم + حالة + تاريخ + دفع */
-      doc.setFont(fontName, "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(100, 90, 85);
-      textAr(doc, en ? "Order No." : "رقم الطلب", right, y);
-      y += 6;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(13);
-      doc.setTextColor(26, 20, 18);
-      doc.text(String(o.id || "—"), right, y, { align: "right" });
-      y += 6;
-      doc.setFont(fontName, "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(141, 48, 72);
-      textAr(doc, A.statusLabel(st) || st, right, y);
-      var paidTxt = "";
-      try { paidTxt = A.paidLabel ? A.paidLabel(o) : ""; } catch (eP) {}
-      if (paidTxt) {
-        doc.setFontSize(9);
-        doc.setTextColor(29, 122, 58);
-        textAr(doc, paidTxt, right - 40, y);
-      }
-      y += 5;
       var when = "";
       try { when = o.at ? A.fmtDateTimeNum(o.at) : ""; } catch (e2) { when = o.at || ""; }
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(90, 80, 75);
-      if (when) doc.text(String(when), right, y, { align: "right" });
-      y += 7;
-
-      /* صندوق العميل — أطول ليشمل الدفع والملاحظة */
-      var payLine = "";
-      try {
-        payLine = A.paidLabel ? A.paidLabel(o) : (A.payText ? A.payText(o) : (o.payment || ""));
-      } catch (ePay) { payLine = o.payment || ""; }
-      var note = o.note || "";
-      var addr = o.address || o.addr || "";
-      var boxH = 34;
-      if (addr) boxH += 10;
-      if (payLine) boxH += 8;
-      if (note) boxH += 10;
-      doc.setFillColor(253, 248, 246);
-      doc.setDrawColor(239, 228, 223);
-      doc.roundedRect(left, y - 3, contentW, boxH, 2, 2, "FD");
-      var rowY = y + 2;
-      var colR = right - 3;
-      var mid = left + contentW / 2 - 2;
-      doc.setFontSize(7.5);
-      doc.setTextColor(130, 120, 115);
-      textAr(doc, en ? "Customer" : "العميلة", colR, rowY);
-      textAr(doc, en ? "Mobile" : "الجوال", mid, rowY);
-      rowY += 5;
-      doc.setFontSize(10);
-      doc.setTextColor(26, 20, 18);
-      textAr(doc, o.name || "—", colR, rowY);
-      doc.setFont("helvetica", "normal");
-      doc.text(String(o.phone || "—"), mid, rowY, { align: "right" });
-      rowY += 7;
-      doc.setFontSize(7.5);
-      doc.setTextColor(130, 120, 115);
-      textAr(doc, en ? "Area" : "المنطقة", colR, rowY);
-      textAr(doc, en ? "City" : "المدينة", mid, rowY);
-      rowY += 5;
-      doc.setFontSize(10);
-      doc.setTextColor(26, 20, 18);
-      textAr(doc, o.area || "—", colR, rowY);
-      textAr(doc, o.city || "—", mid, rowY);
-      rowY += 7;
-      if (addr) {
-        doc.setFontSize(7.5);
-        doc.setTextColor(130, 120, 115);
-        textAr(doc, en ? "Address" : "العنوان", colR, rowY);
-        rowY += 4.5;
-        doc.setFontSize(9);
-        doc.setTextColor(26, 20, 18);
-        rowY += textArWrap(doc, addr, colR, rowY, contentW - 8, 4.2) - 1;
-        rowY += 2;
-      }
-      if (payLine) {
-        doc.setFontSize(7.5);
-        doc.setTextColor(130, 120, 115);
-        textAr(doc, en ? "Payment" : "الدفع", colR, rowY);
-        rowY += 4.5;
-        doc.setFontSize(9);
-        doc.setTextColor(26, 20, 18);
-        textAr(doc, String(payLine), colR, rowY);
-        rowY += 6;
-      }
-      if (note) {
-        doc.setFontSize(7.5);
-        doc.setTextColor(130, 120, 115);
-        textAr(doc, en ? "Note" : "ملاحظة", colR, rowY);
-        rowY += 4.5;
-        doc.setFontSize(9);
-        doc.setTextColor(26, 20, 18);
-        textArWrap(doc, note, colR, rowY, contentW - 8, 4.2);
-      }
-      y += boxH + 6;
-
-      /* ملخص المبالغ */
       var sums = A.orderTotals ? A.orderTotals(o) : {
         grand: o.total || 0, paid: o.subtotal || 0, del: o.delivery || 0,
-        cod: o.codFee || 0, discount: 0, tax: o.vat || 0
+        cod: o.codFee || 0, discount: 0, tax: o.vat || 0, beforeTax: 0
       };
       if (o.subtotal != null && isFinite(Number(o.subtotal))) sums.paid = Number(o.subtotal);
       if (o.delivery != null && isFinite(Number(o.delivery))) sums.del = Number(o.delivery);
       if (o.codFee != null && isFinite(Number(o.codFee))) sums.cod = Number(o.codFee);
       if (o.vat != null && isFinite(Number(o.vat))) sums.tax = Number(o.vat);
       if (o.total != null && isFinite(Number(o.total))) sums.grand = Number(o.total);
+      /* beforeTax من orderTotals إن وُجد */
+      if (sums.beforeTax == null && sums.paid != null) sums.beforeTax = sums.paid;
 
-      /* جدول: أعمدة من اليسار لليمين بصرياً = # | الصنف | SKU | كمية | سعر | إجمالي
-         مع محاذاة يمين داخل كل خلية — الاسم يلتف ولا يغطي الباقي */
-      var items = Array.isArray(o.items) ? o.items : [];
-      /* widths sum ≈ 186 for A4 with margin 12 */
-      var colW = [8, 78, 26, 14, 22, 26];
-      var tableW = colW.reduce(function (a, b) { return a + b; }, 0);
-      var tableLeft = left + (contentW - tableW) / 2;
-
-      var colRight = function (c) {
-        var x = tableLeft;
-        for (var i = 0; i <= c; i++) x += colW[i];
-        return x - 1.2;
-      };
-
-      var drawHead = function (rowTop) {
-        doc.setFillColor(141, 48, 72);
-        doc.rect(tableLeft, rowTop - 4.5, tableW, 8, "F");
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(8);
-        var heads = en
-          ? ["#", "Item", "SKU", "Qty", "Price", "Total"]
-          : ["#", "الصنف", "SKU", "الكمية", "السعر", "الإجمالي"];
-        for (var c = 0; c < heads.length; c++) {
-          var cx = colRight(c);
-          if (c === 1 || (!en && (c === 3 || c === 4 || c === 5))) {
-            doc.setFont(fontName, "normal");
-            doc.text(arShape(heads[c]), cx, rowTop, { align: "right" });
-          } else if (!en && c === 0) {
-            doc.setFont("helvetica", "bold");
-            doc.text(heads[c], cx, rowTop, { align: "right" });
-          } else {
-            doc.setFont("helvetica", "bold");
-            doc.text(heads[c], cx, rowTop, { align: "right" });
-          }
-        }
-        return rowTop + 6;
-      };
-
-      y = drawHead(y);
-      if (!items.length) {
-        doc.setTextColor(120, 110, 105);
-        doc.setFontSize(9);
-        textAr(doc, en ? "No line items" : "ما في أصناف مسجّلة", right, y + 4);
-        y += 12;
+      var itemsHtml = "";
+      if (Array.isArray(o.items) && o.items.length) {
+        itemsHtml = "<table class='items'><thead><tr>"
+          + "<th class='c-n'>#</th>"
+          + "<th class='c-name'>" + A.esc(A.t("o_pdfItems") || (A.lang === "en" ? "Item" : "الصنف")) + "</th>"
+          + "<th class='c-sku'>SKU</th>"
+          + "<th class='c-q'>" + A.esc(A.t("o_pdfQty") || (A.lang === "en" ? "Qty" : "الكمية")) + "</th>"
+          + "<th class='c-p'>" + A.esc(A.t("o_pdfPrice") || (A.lang === "en" ? "Price" : "السعر")) + "</th>"
+          + "<th class='c-l'>" + A.esc(A.t("o_pdfLine") || (A.lang === "en" ? "Total" : "الإجمالي")) + "</th>"
+          + "</tr></thead><tbody>"
+          + o.items.map(function (it, i) {
+              var name = (A.lang === "en" ? (it.nameEn || it.name || it.nameAr) : (it.nameAr || it.name || it.nameEn)) || "";
+              var unit = it.price != null ? Number(it.price) : 0;
+              var qty = it.qty != null ? Number(it.qty) : 1;
+              var line = it.line != null ? Number(it.line) : (unit * qty);
+              return "<tr>"
+                + "<td class='c-n'>" + (i + 1) + "</td>"
+                + "<td class='c-name'>" + A.esc(name) + "</td>"
+                + "<td class='c-sku'>" + A.esc(it.sku || "—") + "</td>"
+                + "<td class='c-q'>" + A.esc(qty) + "</td>"
+                + "<td class='c-p'>" + A.esc(money(unit)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
+                + "<td class='c-l'>" + A.esc(money(line)) + " <span class='omr'>" + A.esc(omr) + "</span></td>"
+                + "</tr>";
+            }).join("")
+          + "</tbody></table>";
+      } else if (o.itemsText) {
+        itemsHtml = "<pre class='note'>" + A.esc(o.itemsText) + "</pre>";
       } else {
-        items.forEach(function (it, i) {
-          if (y > pageH - 50) {
-            doc.addPage();
-            y = margin + 8;
-            y = drawHead(y);
-          }
-          var name = (en ? (it.nameEn || it.name || it.nameAr) : (it.nameAr || it.name || it.nameEn)) || "";
-          var unit = it.price != null ? Number(it.price) : 0;
-          var qty = it.qty != null ? Number(it.qty) : 1;
-          var line = it.line != null ? Number(it.line) : (unit * qty);
-          var nameShaped = arShape(name);
-          doc.setFont(fontName, "normal");
-          doc.setFontSize(8);
-          var nameLines = doc.splitTextToSize(nameShaped, colW[1] - 3);
-          if (!Array.isArray(nameLines)) nameLines = [String(nameLines || "")];
-          if (nameLines.length > 4) nameLines = nameLines.slice(0, 4);
-          var rowH = Math.max(7, nameLines.length * 4.2 + 2);
-
-          doc.setDrawColor(232, 221, 216);
-          doc.setLineWidth(0.2);
-          doc.line(tableLeft, y + rowH - 2, tableLeft + tableW, y + rowH - 2);
-
-          doc.setTextColor(26, 20, 18);
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(8);
-          doc.text(String(i + 1), colRight(0), y + 2, { align: "right" });
-          doc.setFont(fontName, "normal");
-          for (var li = 0; li < nameLines.length; li++) {
-            doc.text(nameLines[li], colRight(1), y + 2 + li * 4.2, { align: "right" });
-          }
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.5);
-          var sku = String(it.sku || "—");
-          if (sku.length > 14) sku = sku.slice(0, 12) + "…";
-          doc.text(sku, colRight(2), y + 2, { align: "right" });
-          doc.text(String(qty), colRight(3), y + 2, { align: "right" });
-          doc.text(money(unit), colRight(4), y + 2, { align: "right" });
-          doc.setFont("helvetica", "bold");
-          doc.text(money(line), colRight(5), y + 2, { align: "right" });
-          y += rowH;
-        });
+        itemsHtml = "<p class='empty-items'>" + A.esc(A.lang === "en" ? "No line items" : "ما في أصناف مسجّلة") + "</p>";
       }
-      y += 6;
 
-      /* الملخص — أرقام helvetica + ر.ع منفصل */
-      var sumLines = [];
-      sumLines.push([en ? "Products" : "قيمة المنتجات", sums.paid]);
-      if (sums.discount > 0.0005) sumLines.push([en ? "Discount" : "خصم", -sums.discount]);
-      if (sums.del > 0.0005) sumLines.push([en ? "Delivery" : "توصيل", sums.del]);
-      if (sums.cod > 0.0005) sumLines.push([en ? "COD fee" : "رسوم الاستلام", sums.cod]);
-      if (sums.tax > 0.0005) sumLines.push([en ? "VAT" : "الضريبة", sums.tax]);
-      sumLines.push([en ? "Total" : "المجموع", sums.grand]);
-
-      var sumRight = right;
-      var numX = left + 55;
-      sumLines.forEach(function (pair, idx) {
-        var last = idx === sumLines.length - 1;
-        if (last) {
-          doc.setDrawColor(141, 48, 72);
-          doc.setLineWidth(0.5);
-          doc.line(left, y - 3, right, y - 3);
-          y += 2;
-        }
-        doc.setFontSize(last ? 11 : 9);
-        doc.setTextColor(last ? 141 : 26, last ? 48 : 20, last ? 72 : 18);
-        textAr(doc, pair[0], sumRight, y);
-        var val = pair[1];
-        var neg = val < 0;
-        var abs = Math.abs(val);
-        doc.setFont("helvetica", last ? "bold" : "normal");
-        var m = (neg ? "−" : "") + money(abs);
-        doc.text(m, numX, y, { align: "left" });
-        if (last) {
-          doc.setFont(fontName, "normal");
-          doc.setFontSize(10);
-          doc.text(arShape("ر.ع"), numX + doc.getTextWidth(m) + 3, y, { align: "left" });
-        }
-        y += last ? 7 : 5.5;
-      });
-
-      /* تذييل قصير — بدون reverse فاسد */
-      y = Math.max(y + 8, pageH - 18);
-      doc.setDrawColor(226, 212, 207);
-      doc.setLineWidth(0.25);
-      doc.line(left, y, right, y);
-      y += 5;
-      doc.setFontSize(8);
-      doc.setTextColor(90, 60, 65);
-      textAr(doc, en ? "Thank you · Naqa" : "شكراً لثقتكِ بنقاء", right, y);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(140, 130, 125);
-      doc.text((pageIndex + 1) + " / " + totalN, left, y, { align: "left" });
-    };
-
-    Promise.all([ensureJsPdf(), ensureFont(), ensureArabicReshaper()]).then(function (res) {
-      var JsPDF = res[0];
-      var b64 = res[1];
-      var doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-      var fontName = "NotoNaskhArabic";
-      doc.addFileToVFS("NotoNaskhArabic-Regular.ttf", b64);
-      doc.addFont("NotoNaskhArabic-Regular.ttf", fontName, "normal");
-
-      list.forEach(function (o, idx) {
-        if (idx > 0) doc.addPage();
-        drawOrderPage(doc, o, idx, list.length, fontName);
-      });
-
-      /* PDF حقيقي: بايتات %PDF- مع اسم الملف .pdf — بدون فتح blob: في تاب */
-      var ab = doc.output("arraybuffer");
-      var blob = new Blob([ab], { type: "application/pdf" });
-      return deliverPdfFile(blob);
-    }).catch(function (err) {
-      if (viewWin && !viewWin.closed) {
-        try { viewWin.close(); } catch (e2) {}
+      var sumRows = "";
+      /* ترتيب الملخص مثل البطاقة + الفاتورة السابقة */
+      if (sums.beforeTax != null && isFinite(Number(sums.beforeTax)) && Number(sums.beforeTax) > 0.0005
+          && Math.abs(Number(sums.beforeTax) - Number(sums.paid || 0)) > 0.0005) {
+        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_preTax") || "قبل الضريبة") + "</span><b>" + A.esc(money(sums.beforeTax)) + " " + A.esc(omr) + "</b></div>";
       }
-      A.setMsg("orderStatus", A.t("o_pdfFail") || "fail");
-      try { console.warn("pdf fail", err); } catch (eC) {}
-      try { if (A.toast) A.toast(A.lang === "en" ? "PDF failed" : "فشل إنشاء PDF — حاولي مرة ثانية", "warn"); } catch (eT) {}
-    });
+      sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_sub") || A.t("o_preTax") || (A.lang === "en" ? "Products" : "قيمة المنتجات")) + "</span><b>" + A.esc(money(sums.paid)) + " " + A.esc(omr) + "</b></div>";
+      if (sums.discount > 0.0005) {
+        sumRows += "<div class='sum-row disc'><span>" + A.esc(A.t("o_disc") || "خصم") + "</span><b>−" + A.esc(money(sums.discount)) + " " + A.esc(omr) + "</b></div>";
+      }
+      if (sums.del > 0.0005) {
+        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_del") || "توصيل") + "</span><b>" + A.esc(money(sums.del)) + " " + A.esc(omr) + "</b></div>";
+      }
+      if (sums.cod > 0.0005) {
+        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_cod") || "رسوم الاستلام") + "</span><b>" + A.esc(money(sums.cod)) + " " + A.esc(omr) + "</b></div>";
+      }
+      if (sums.tax > 0.0005) {
+        sumRows += "<div class='sum-row'><span>" + A.esc(A.t("o_pdfVat") || A.t("o_vat") || "الضريبة") + "</span><b>" + A.esc(money(sums.tax)) + " " + A.esc(omr) + "</b></div>";
+      }
+      sumRows += "<div class='sum-row grand'><span>" + A.esc(A.t("o_grand") || "المجموع") + "</span><b>" + A.esc(money(sums.grand)) + " " + A.esc(omr) + "</b></div>";
+
+      var pageLab = (A.t("o_pdfPageOf") || (A.lang === "en" ? "Order {n} of {t}" : "طلب {n} من {t}"))
+        .split("{n}").join(String(idx + 1))
+        .split("{t}").join(String(totalN));
+
+      var paidBadge = A.isOrderPaid && A.isOrderPaid(o);
+      var payTxt = A.paidLabel ? A.paidLabel(o) : payLabel(o);
+
+      return "<section class='page'>"
+        + "<header class='doc-head'>"
+        + "<div class='brand'>"
+        + "<div class='brand-name'>نقاء · Naqa</div>"
+        + "<div class='brand-sub'>" + A.esc(brand) + "</div>"
+        + "</div>"
+        + "<div class='doc-meta'>"
+        + "<div>" + A.esc(printed) + ": " + A.esc(whenPrint) + "</div>"
+        + "<div>" + A.esc(pageLab) + "</div>"
+        + "</div>"
+        + "</header>"
+        + "<div class='order-title'>"
+        + "<div class='oid'><span>" + A.esc(A.lang === "en" ? "Order No." : "رقم الطلب") + "</span><b>" + A.esc(o.id) + "</b></div>"
+        + "<span class='st'>" + A.esc(A.statusLabel(st)) + "</span>"
+        + (payTxt ? ("<span class='st pay " + (paidBadge ? "ok" : "no") + "'>" + A.esc(payTxt) + "</span>") : "")
+        + "<span class='when'>" + A.esc(when) + "</span>"
+        + "</div>"
+        + "<div class='body-block'>"
+        + "<div class='grid'>"
+        + "<div class='cell'><div class='k'>" + A.esc(A.t("o_pdfCustomer") || (A.lang === "en" ? "Customer" : "العميلة")) + "</div><div class='v'>" + A.esc(o.name || "—") + "</div></div>"
+        + "<div class='cell'><div class='k'>" + A.esc(phoneLab) + "</div><div class='v dir-ltr'>" + A.esc(o.phone || "—") + "</div></div>"
+        + "<div class='cell'><div class='k'>" + A.esc(A.t("o_pdfArea") || (A.lang === "en" ? "Area" : "المنطقة")) + "</div><div class='v'>" + A.esc(o.area || "—") + "</div></div>"
+        + "<div class='cell'><div class='k'>" + A.esc(A.t("o_pdfCity") || (A.lang === "en" ? "City" : "المدينة")) + "</div><div class='v'>" + A.esc(o.city || "—") + "</div></div>"
+        + ((o.address || o.addr) ? ("<div class='cell span2'><div class='k'>" + A.esc(A.t("o_pdfAddress") || (A.lang === "en" ? "Address" : "العنوان")) + "</div><div class='v'>" + A.esc(o.address || o.addr) + "</div></div>") : "")
+        + "<div class='cell'><div class='k'>" + A.esc(A.t("payLine") || (A.lang === "en" ? "Payment" : "الدفع")) + "</div><div class='v'>" + A.esc(payTxt || payLabel(o)) + "</div></div>"
+        + "<div class='cell'><div class='k'>" + A.esc(A.t("o_pdfStatus") || (A.lang === "en" ? "Status" : "الحالة")) + "</div><div class='v'>" + A.esc(A.statusLabel(st)) + "</div></div>"
+        + "</div>"
+        + (o.note ? ("<div class='note-line'><span class='k'>" + A.esc(A.t("note") || "ملاحظة") + ":</span> " + A.esc(o.note) + "</div>") : "")
+        + itemsHtml
+        + "<div class='summary'>" + sumRows + "</div>"
+        + "</div>"
+        + "<footer class='foot'>" + A.esc(A.t("o_pdfThanks") || (A.lang === "en" ? "Thank you for your order · Naqa" : "نشكركِ من أعماق القلب على طلبكِ · نقاء")) + "</footer>"
+        + "</section>";
+    }).join("");
+
+    var css =
+      "@page{size:A4 portrait;margin:12mm}"
+      + "html,body{margin:0;padding:0;background:#fff}"
+      + "body{font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,Arial,sans-serif;"
+      + "color:#1a1412;font-size:12px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
+      + ".toolbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"
+      + "padding:10px 12px;background:#1a1412;color:#fff}"
+      + ".toolbar button{border:0;border-radius:999px;padding:10px 18px;font:700 13px inherit;cursor:pointer}"
+      + ".toolbar .print{background:#8d3048;color:#fff}"
+      + ".toolbar .close{background:#fff;color:#1a1412}"
+      + ".page{width:100%;max-width:190mm;margin:0 auto;box-sizing:border-box;"
+      + "page-break-after:always;padding:8px 4px 12px}"
+      + ".page:last-child{page-break-after:auto}"
+      + ".doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;"
+      + "border-bottom:2.5px solid #8d3048;padding:0 0 12px;margin:0 0 14px}"
+      + ".brand-name{font-size:20px;font-weight:800;color:#8d3048;line-height:1.15}"
+      + ".brand-sub{font-size:11px;color:#5c534e;margin-top:4px}"
+      + ".doc-meta{text-align:end;font-size:11px;color:#5c534e;line-height:1.55}"
+      + ".order-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;"
+      + "padding:12px 14px;background:#fdf8f6;border:1px solid #efe4df;border-radius:10px;position:relative}"
+      + (dir === "rtl"
+        ? (".order-title{padding-right:min(42%,9.5rem)}"
+          + ".oid{position:absolute;right:14px;top:50%;transform:translateY(-50%);text-align:right;max-width:40%}"
+          + ".oid span{display:block;font-size:10px;color:#8a7f78;font-weight:700}"
+          + ".oid b{display:block;font-size:15px;font-weight:800;color:#1a1412;direction:ltr;unicode-bidi:isolate}"
+          + ".brand{text-align:right}"
+          + ".doc-meta{text-align:left}"
+          + "table.items th,table.items td{text-align:right}"
+          + ".c-n{text-align:center!important}")
+        : (".oid span{display:block;font-size:10px;color:#8a7f78;font-weight:700}"
+          + ".oid b{display:block;font-size:15px;font-weight:800}"))
+      + ".st{background:#8d3048;color:#fff;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800}"
+      + ".st.pay.ok{background:#1d7a3a}"
+      + ".st.pay.no{background:#a33b52}"
+      + ".when{margin-inline-start:auto;font-size:11px;color:#5c534e;font-variant-numeric:tabular-nums}"
+      + ".grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:0 0 14px}"
+      + ".cell.span2{grid-column:1 / -1}"
+      + ".cell .k{font-size:10px;color:#8a7f78;font-weight:700;margin-bottom:2px}"
+      + ".cell .v{font-size:13px;font-weight:700;word-break:break-word}"
+      + ".dir-ltr{direction:ltr;unicode-bidi:isolate;text-align:start}"
+      + ".note-line{font-size:12px;background:#faf6f4;border-radius:8px;padding:10px 14px;margin:0 0 12px;border:1px solid #efe4df}"
+      + ".note-line .k{font-weight:800;color:#8d3048}"
+      + "table.items{width:100%;border-collapse:collapse;margin:4px 0 0;font-size:11px}"
+      + "table.items th{background:#8d3048;color:#fff;font-weight:800;padding:9px 7px;text-align:start}"
+      + "table.items td{padding:9px 7px;border-bottom:1px solid #e8ddd8;vertical-align:top}"
+      + "table.items tbody tr:nth-child(even) td{background:#fdf8f6}"
+      + ".c-n{width:28px;text-align:center!important;color:#8a7f78}"
+      + ".c-name{word-break:break-word;line-height:1.45}"
+      + ".c-sku{width:92px;font-size:10px;color:#6b625c;word-break:break-all}"
+      + ".c-q,.c-p,.c-l{width:78px;text-align:end!important;font-variant-numeric:tabular-nums;white-space:nowrap}"
+      + ".omr{font-size:10px;opacity:.85}"
+      + ".summary{margin:16px 0 0;padding:12px 14px;background:#fdf8f6;border:1.5px solid #e2d4cf;border-radius:10px;"
+      + "max-width:320px;width:100%;margin-inline-start:auto}"
+      + ".sum-row{display:flex;justify-content:space-between;gap:16px;font-size:12px;padding:4px 0}"
+      + ".sum-row.disc b{color:#8d3048}"
+      + ".sum-row.grand{margin-top:6px;padding-top:10px;border-top:2px solid #8d3048;font-size:14px;font-weight:800;color:#8d3048}"
+      + ".foot{margin-top:28px;padding:14px 10px 4px;border-top:1px solid #e2d4cf;text-align:center;"
+      + "font-size:12px;line-height:1.7;color:#5c3a40;font-weight:600}"
+      + "pre.note{white-space:pre-wrap;font-size:11px;background:#faf6f4;padding:12px;border-radius:8px}"
+      + ".empty-items{color:#8a7f78;font-size:11px;text-align:center;padding:12px}"
+      + "@media print{"
+      + "  .toolbar{display:none!important}"
+      + "  body{background:#fff}"
+      + "  .page{max-width:none;width:100%;box-shadow:none;margin:0;padding:0}"
+      + "}"
+      + "@media screen{"
+      + "  body{background:#e8e0dc;padding:0 0 24px}"
+      + "  .page{background:#fff;padding:18px 20px;border-radius:12px;"
+      + "    box-shadow:0 2px 14px rgba(0,0,0,.08);margin:14px auto;width:min(190mm,100%)}"
+      + "}";
+
+    var toolbar = "<div class='toolbar'>"
+      + "<button type='button' class='print' onclick='window.print()'>"
+      + (A.lang === "en" ? "Print / Save as PDF" : "طباعة / حفظ PDF")
+      + "</button>"
+      + "<button type='button' class='close' onclick='window.close()'>"
+      + (A.lang === "en" ? "Close" : "إغلاق")
+      + "</button></div>";
+
+    var html = "<!doctype html><html lang='" + lang + "' dir='" + dir + "'><head><meta charset='utf-8'>"
+      + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+      + "<title>" + A.esc(brand) + " — " + A.esc(list[0] && list[0].id ? String(list[0].id) : "PDF") + "</title>"
+      + "<style>" + css + "</style></head><body>"
+      + toolbar
+      + pages
+      + "</body></html>";
+
+    if (viewWin && !viewWin.closed) {
+      try {
+        viewWin.document.open();
+        viewWin.document.write(html);
+        viewWin.document.close();
+        try { viewWin.focus(); } catch (eF) {}
+        A.setMsg("orderStatus", A.t("o_pdfReady") || "PDF");
+        try { if (A.toast) A.toast(A.lang === "en" ? "Invoice opened" : "انفتحت الفاتورة", "ok"); } catch (eT) {}
+        return;
+      } catch (eWrite) {}
+    }
+    /* احتياط: تبويب جديد أو نفس النافذة */
+    try {
+      var w2 = window.open("", "_blank");
+      if (w2) {
+        w2.document.open();
+        w2.document.write(html);
+        w2.document.close();
+        A.setMsg("orderStatus", A.t("o_pdfReady") || "PDF");
+        return;
+      }
+    } catch (e2) {}
+    A.setMsg("orderStatus", A.lang === "en"
+      ? "Allow pop-ups to open the invoice"
+      : "اسمحي بالنوافذ المنبثقة لفتح الفاتورة");
   };
 
   A.paintStatusBar = function () {

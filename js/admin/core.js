@@ -499,9 +499,33 @@
     var el = document.getElementById(id);
     if (el) el.textContent = text || "";
   };
-  A.copyText = function (text, msgId) {
+  A.toast = function (text, kind) {
+    var el = document.getElementById("naqaToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "naqaToast";
+      el.className = "naqa-toast";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = text || "";
+    el.className = "naqa-toast on" + (kind ? (" " + kind) : "");
+    clearTimeout(A._toastTimer);
+    A._toastTimer = setTimeout(function () {
+      el.classList.remove("on");
+    }, 1800);
+  };
+  A.copyText = function (text, msgId, flashEl) {
     text = String(text || "");
-    function ok() { A.setMsg(msgId || "orderStatus", A.t("copied")); }
+    function ok() {
+      A.setMsg(msgId || "orderStatus", A.t("copied") || "تم النسخ ✓");
+      A.toast(A.t("copied") || "تم النسخ ✓", "ok");
+      if (flashEl && flashEl.classList) {
+        flashEl.classList.remove("btn-copy-flash");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("btn-copy-flash");
+      }
+    }
     function fail() {
       try {
         var ta = document.createElement("textarea");
@@ -515,12 +539,38 @@
         ok();
       } catch (e) {
         A.setMsg(msgId || "orderStatus", A.t("c_copyFail"));
+        A.toast(A.t("c_copyFail") || "تعذّر النسخ", "warn");
         prompt(A.t("c_copyPrompt"), text.slice(0, 1500));
       }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(ok).catch(fail);
     } else fail();
+  };
+  /* إلغاء بالضغط المطوّل — لا يوجد حذف طلب */
+  A.holdToCancelOrder = function (id, onDone) {
+    id = String(id || "");
+    if (!id) return;
+    var o = null;
+    (A.orders || []).forEach(function (x) { if (String(x.id) === id) o = x; });
+    if (!o) return;
+    var prev = A.normalizeStatus(o.status);
+    if (prev === "cancel") {
+      A.toast(A.lang === "en" ? "Already cancelled" : "الطلب ملغي مسبقاً", "warn");
+      return;
+    }
+    o.status = "cancel";
+    if (prev !== "cancel" && A.restoreStockForOrder) A.restoreStockForOrder(o);
+    if (A.saveOrders) A.saveOrders();
+    if (A.paintOrders) A.paintOrders({ skipTools: true });
+    A.setMsg("orderStatus", (A.t("statusTo") || "حالة") + " " + id + " → " + (A.statusLabel("cancel") || "ملغي"));
+    A.toast(A.lang === "en" ? "Order cancelled" : "تم إلغاء الطلب", "ok");
+    if (typeof onDone === "function") onDone();
+  };
+  /* تعطيل أي حذف طلبات إن وُجد لاحقاً */
+  A.deleteOrder = function () {
+    A.toast(A.lang === "en" ? "Deleting orders is disabled" : "حذف الطلبات غير متاح — استخدمي الإلغاء", "warn");
+    A.setMsg("orderStatus", A.lang === "en" ? "Order delete disabled" : "حذف الطلب غير متاح");
   };
   A.buildOrdersReport = function (filter) {
     var omr = A.t("omr");

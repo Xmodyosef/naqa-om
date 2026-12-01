@@ -287,6 +287,18 @@
       + "</body></html>";
     /* تنزيل ملف PDF حقيقي — يظهر في الملفات / المشاركة على الآيفون */
     A.setMsg("orderStatus", A.t("o_pdfDownloading") || "…");
+    var pdfBtns = [];
+    try {
+      ["exportPickPdf", "exportOrdersBtn", "printOrdersPdf"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) { b.classList.add("naqa-dl-busy"); b.setAttribute("aria-busy", "true"); pdfBtns.push(b); }
+      });
+    } catch (eB) {}
+    var clearPdfBusy = function () {
+      pdfBtns.forEach(function (b) {
+        try { b.classList.remove("naqa-dl-busy"); b.removeAttribute("aria-busy"); } catch (eC) {}
+      });
+    };
     var fileName = "naqa-orders";
     if (list.length === 1 && list[0] && list[0].id) {
       fileName = "naqa-" + String(list[0].id).replace(/[^\w\-]+/g, "_");
@@ -394,10 +406,13 @@
       return html2pdf().set(opt).from(wrap).outputPdf("blob");
     }).then(function (blob) {
       cleanupHost();
+      clearPdfBusy();
       if (!blob || !blob.size) throw new Error("empty pdf");
       deliverPdfFile(blob);
+      try { if (A.toast) A.toast(A.t("o_pdfReady") || "PDF ✓", "ok"); } catch (eT) {}
     }).catch(function (err) {
       cleanupHost();
+      clearPdfBusy();
       if (previewWin && !previewWin.closed) { try { previewWin.close(); } catch (eCl) {} }
       try {
         var w = window.open("", "_blank");
@@ -731,12 +746,20 @@
     if (toShow) toShow.textContent = fmt(toEl && toEl.value, A.t("f_to") || "إلى");
   };
 
-  /* زر الطباعة ثابت بجانب البحث */
+  /* زر الطباعة ثابت بجانب البحث + نسخ + إلغاء مطوّل (بدون حذف) */
   if (!A._pdfBtnBound) {
     A._pdfBtnBound = true;
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t) return;
+      var copyEl = t.closest && (t.closest("[data-copy-id]") || t.closest("[data-copy-phone]"));
+      if (copyEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        var val = copyEl.getAttribute("data-copy-id") || copyEl.getAttribute("data-copy-phone") || "";
+        if (A.copyText) A.copyText(val, "orderStatus", copyEl);
+        return;
+      }
       var btn = (t.id === "printOrdersPdf") ? t : (t.closest && t.closest("#printOrdersPdf"));
       if (!btn) return;
       e.preventDefault();
@@ -746,7 +769,6 @@
       }
       A.printOrdersPdf();
     });
-    /* تغيير خانات الطلبات */
     document.addEventListener("change", function (e) {
       var t = e.target;
       if (!t || !t.classList || !t.classList.contains("order-pick")) return;
@@ -756,6 +778,60 @@
       A.selectedOrderIds[id] = !!t.checked;
       A.syncExportLabel();
     });
+    /* Hold-to-cancel (pointer events) */
+    var holdState = { timer: null, start: 0, btn: null, id: "", ms: 1100 };
+    var holdTick = null;
+    function holdClear(success) {
+      if (holdState.timer) clearTimeout(holdState.timer);
+      if (holdTick) clearInterval(holdTick);
+      holdState.timer = null; holdTick = null;
+      if (holdState.btn) {
+        holdState.btn.classList.remove("holding");
+        var fill = holdState.btn.querySelector(".hold-fill");
+        if (fill && !success) fill.style.width = "0%";
+        if (success) holdState.btn.classList.add("done");
+      }
+      holdState.btn = null; holdState.id = "";
+    }
+    function holdStart(btn) {
+      holdClear(false);
+      var id = btn.getAttribute("data-hold-cancel");
+      if (!id) return;
+      holdState.btn = btn;
+      holdState.id = id;
+      holdState.start = Date.now();
+      btn.classList.add("holding");
+      var fill = btn.querySelector(".hold-fill");
+      if (fill) fill.style.width = "0%";
+      holdTick = setInterval(function () {
+        if (!holdState.btn) return;
+        var p = Math.min(1, (Date.now() - holdState.start) / holdState.ms);
+        var f = holdState.btn.querySelector(".hold-fill");
+        if (f) f.style.width = (p * 100) + "%";
+      }, 40);
+      holdState.timer = setTimeout(function () {
+        var oid = holdState.id;
+        holdClear(true);
+        if (A.holdToCancelOrder) A.holdToCancelOrder(oid);
+      }, holdState.ms);
+    }
+    document.addEventListener("pointerdown", function (e) {
+      var btn = e.target && e.target.closest && e.target.closest("[data-hold-cancel]");
+      if (!btn) return;
+      e.preventDefault();
+      holdStart(btn);
+    });
+    function onHoldEnd(e) {
+      if (!holdState.btn) return;
+      /* أكملي الضغط: لا تلغي إذا اكتمل المؤقت للتو */
+      holdClear(false);
+    }
+    document.addEventListener("pointerup", onHoldEnd, true);
+    document.addEventListener("pointercancel", onHoldEnd, true);
+    document.addEventListener("pointerleave", function (e) {
+      if (!holdState.btn) return;
+      if (e.target === holdState.btn) holdClear(false);
+    }, true);
   }
 
   A.paintOrders = function (opts) {
@@ -856,7 +932,7 @@
       return '<article class="order" data-oid="' + A.esc(o.id) + '">'
         + '<div class="order-head">'
         + '<label class="order-pick-lab"><input type="checkbox" class="order-pick" data-oid="' + A.esc(o.id) + '"' + (picked ? " checked" : "") + ' aria-label="select"></label>'
-        + '<b class="order-id">' + A.esc(o.id) + '</b>'
+        + '<button type="button" class="order-id" data-copy-id="' + A.esc(o.id) + '" title="' + A.esc(A.t("copied") || "نسخ") + '">' + A.esc(o.id) + '</button>'
         + '<button type="button" class="order-sum" data-open-order="' + A.esc(o.id) + '" aria-expanded="' + (open ? "true" : "false") + '">'
         + '<span class="order-when">' + A.esc(when) + '</span>'
         + '<b class="order-tot">' + A.esc(tot) + '</b>'
@@ -872,7 +948,15 @@
         + totals
         + '<div class="actions">'
         + (A.payState(o) === "pending" ? ('<button type="button" class="mini" data-pay="' + A.esc(o.id) + '">' + A.t("confirmPay") + '</button>') : "")
+        + ('<button type="button" class="mini order-copy-btn" data-copy-id="' + A.esc(o.id) + '">' + A.esc(A.lang === "en" ? "Copy ID" : "نسخ الرقم") + '</button>')
+        + (phoneDigits ? ('<button type="button" class="mini order-copy-btn" data-copy-phone="' + A.esc(phoneDigits) + '">' + A.esc(A.lang === "en" ? "Copy phone" : "نسخ الجوال") + '</button>') : "")
         + (phoneDigits ? ('<a class="mini" style="background:#25D366;display:inline-block;color:#fff;text-decoration:none;text-align:center" href="https://wa.me/' + A.esc(phoneDigits) + '" target="_blank" rel="noopener">' + A.t("wa") + '</a>') : "")
+        + (st !== "cancel" ? (
+            '<button type="button" class="mini hold-cancel" data-hold-cancel="' + A.esc(o.id) + '" aria-label="' + A.esc(A.lang === "en" ? "Hold to cancel" : "اضغطي مطوّلاً للإلغاء") + '">'
+            + '<span class="hold-fill" aria-hidden="true"></span>'
+            + '<span class="hold-label">' + A.esc(A.lang === "en" ? "Hold to cancel" : "اضغطي مطوّلاً للإلغاء") + '</span>'
+            + '</button>'
+          ) : "")
         + '</div></div></article>';
     };
     list.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });

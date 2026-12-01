@@ -1,74 +1,10 @@
-/* نقاء admin — no add-button flash 20261125rv7 */
-@import url("admin/base.css?v=20261127c25");
-@import url("admin/products-edit.css?v=20261127c25");
-@import url("admin/login-gate.css?v=20261127c25");
-@import url("admin/nav.css?v=20261127c25");
-@import url("admin/login-card.css?v=20261127c25");
-@import url("admin/settings.css?v=20261127c25");
-@import url("admin/theme-mode.css?v=20261127c25");
-@import url("admin/desktop.css?v=20261127c25");
-@import url("admin/products-list.css?v=20261127c25");
-
-/* Customers — same hit rows as reviews, phone emphasis */
-.cust-hit .cust-phone{
-  display:block;
-  color:var(--rose, #c46b7c);
-  font-weight:800;
-  letter-spacing:.02em;
-  margin-top:2px;
-}
-.cust-hit strong{font-size:1rem}
-.sub-count-inline{font-weight:600;color:var(--muted,#8a7f78);font-size:.9em}
-
-/* Customer detail cards */
-.cust-detail-grid{display:grid;gap:6px;margin:10px 0 14px}
-.cust-orders-h{margin:16px 0 10px;font-size:1rem;font-weight:800}
-.cust-order-card{margin-bottom:10px}
-.cust-hit .cust-phone,
-.cust-detail-grid .cust-phone{
-  display:inline-block;
-  color:var(--rose, #c46b7c);
-  font-weight:800;
-}
-
-/* Finance clickable rows */
-.fin-hit{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  width:100%;
-  text-align:start;
-  cursor:pointer;
-}
-.fin-hit .fin-rev{
-  color:var(--rose,#c46b7c);
-  font-variant-numeric:tabular-nums;
-  flex-shrink:0;
-}
-
-/* Finance clickable lists */
-.finance-tools{margin:0 0 12px}
-.fin-area-hit,.fin-prod-hit,.fin-order-hit{
-  width:100%;
-  text-align:start;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  cursor:pointer;
-}
-.fin-area-hit strong:last-child,
-.fin-prod-hit strong:last-child,
-.fin-order-hit strong:last-child{white-space:nowrap;color:var(--rose,#c46b7c)}
-
-
-#editView .edit-card label{
-  font-size: calc(var(--edit-fs, 16px) * 0.88) !important;
-  color: var(--muted);
-}
-.compact-search{
-  width:min(220px, 70vw);
-  max-width:220px;
-  height:34px;
-}
+/* نقاء admin — UX priority-1 20261201a1 */
+@import url("admin/base.css?v=20261201a1");
+@import url("admin/products-edit.css?v=20261201a1");
+@import url("admin/login-gate.css?v=20261201a1");
+@import url("admin/nav.css?v=20261201a1");
+@import url("admin/login-card.css?v=20261201a1");
+@import url("admin/settings.css?v=20261201a1");
+@import url("admin/theme-mode.css?v=20261201a1");
+@import url("admin/desktop.css?v=20261201a1");
+@import url("admin/products-list.css?v=20261201a1");

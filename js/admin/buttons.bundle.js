@@ -66,14 +66,15 @@
       var id = st.getAttribute("data-oid");
       var next = st.getAttribute("data-st");
       if (next === "cancel") {
-        if (!confirm(A.t("cancelConfirm") + "\n" + id)) return;
+        /* الإلغاء فقط بالضغط المطوّل — لا حذف طلب */
+        if (A.toast) A.toast(A.lang === "en" ? "Use Hold to cancel" : "استخدمي «اضغطي مطوّلاً للإلغاء»", "warn");
+        return;
       }
       A.orders.forEach(function (o) {
         if (String(o.id) !== String(id)) return;
         var prev = A.normalizeStatus(o.status);
         o.status = next;
-        if (next === "cancel" && prev !== "cancel") A.restoreStockForOrder(o);
-        else if (next !== "cancel" && prev === "cancel") A.deductStockForOrder(o);
+        if (next !== "cancel" && prev === "cancel") A.deductStockForOrder(o);
         else if (next !== "cancel" && !o.stockDeducted && (next === "prep" || next === "ship" || next === "delivered" || next === "new")) {
           if (next === "prep" || next === "ship" || next === "delivered") A.deductStockForOrder(o);
         }
@@ -111,12 +112,15 @@
       var prev = "new";
       A.orders.forEach(function (o) { if (String(o.id) === String(id)) prev = A.normalizeStatus(o.status); });
       if (next === prev) return;
-      if (next === "cancel" && !confirm(A.t("cancelConfirm") + "\n" + id)) { pick.value = prev; return; }
+      if (next === "cancel") {
+        pick.value = prev;
+        if (A.toast) A.toast(A.lang === "en" ? "Hold the cancel button" : "اضغطي مطوّلاً على زر الإلغاء تحت الطلب", "warn");
+        return;
+      }
       A.orders.forEach(function (o) {
         if (String(o.id) !== String(id)) return;
         o.status = next;
-        if (next === "cancel" && prev !== "cancel") A.restoreStockForOrder(o);
-        else if (next !== "cancel" && prev === "cancel") A.deductStockForOrder(o);
+        if (next !== "cancel" && prev === "cancel") A.deductStockForOrder(o);
         else if (next !== "cancel" && !o.stockDeducted && (next === "prep" || next === "ship" || next === "delivered")) A.deductStockForOrder(o);
       });
       A.saveOrders();

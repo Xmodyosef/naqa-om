@@ -544,6 +544,8 @@ function boot(){
     applyRoute();
     try { window.__naqaBootQuietUntil = Date.now() + 900; } catch (e) {}
     try{
+      window.__naqaBooted = true;
+      var be=document.getElementById("bootError"); if(be) be.hidden=true;
       var sh=document.getElementById("sheet");
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
@@ -570,7 +572,10 @@ function boot(){
       else if (typeof render === "function") render();
     }).catch(function(){});
   }catch(err){
+    try{ document.documentElement.classList.remove("sku-boot"); }catch(e){}
     const b=document.createElement("div");
+    b.id="bootError";
+    b.setAttribute("role","alert");
     b.style.cssText="padding:20px;background:#fee;color:#900;direction:rtl";
     b.textContent="خطأ: "+(err&&err.message?err.message:err);
     document.body.prepend(b);

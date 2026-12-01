@@ -150,7 +150,10 @@ function applyRoute(){
     const prod=findProductByRoute(prodKey);
     if(prod){
       const id=prod.id;
-      if(openProductId!==id || !$("#sheet").classList.contains("show")) openSheet(id,"full",true);
+      if(openProductId!==id || !$("#sheet").classList.contains("show")){
+        var __os=openSheet(id,"full",true);
+        if(__os && __os.catch) __os.catch(function(){ try{ document.documentElement.classList.remove("sku-boot"); }catch(e){} });
+      }
       try{
         var want=productRouteKey(prod);
         var need=siteBasePath()+"?sku="+want;

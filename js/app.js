@@ -51,7 +51,7 @@ document.addEventListener("click", function(e){
 document.addEventListener("click", function(e){
   var add = e.target.closest && e.target.closest("[data-add]");
   if(!add) return;
-  if(e.target.closest && e.target.closest("#sheetCard")) return;
+  if(e.target.closest && e.target.closest("#sheet")) return; /* sheet.onclick owns adds inside the sheet (pickQty) */
   if(add.getAttribute("data-busy")==="1") return;
   e.preventDefault();
   e.stopPropagation();
@@ -537,7 +537,7 @@ function boot(){
     try { if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock(); } catch (e) {}
     try {
       products.forEach(function (p) {
-        if (p.stock == null || p.stock === "" || Number(p.stock) < 1) p.stock = 3;
+        if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock))) p.stock = 3;
       });
     } catch (e) {}
     render();

@@ -36,7 +36,7 @@
 - [ ] **W-06** `scripts/build-store.sh`: لا تكسر مسافات `calc()`؛ أعد `css/store.min.css`.
 - [x] **W-07** ورقة المنتج: نقر مفوّض على `#sheet` يشمل `#sheetActions` (مفضلة، +/−، تفاصيل) + حبس تركيز على `#sheet`.
 - [ ] **W-08** `sku-boot`: أزل الإخفاء عند فشل الإقلاع/`finally`؛ استثنِ شريط الخطأ.
-- [ ] **W-13** خضّر `scripts/verify-fixes.js` و`scripts/verify-admin.js` (مفتاح هيرو حي + إلغاء بالضغط المطول `holdToCancelOrder`).
+- [x] **W-13** خضّر `scripts/verify-fixes.js` و`scripts/verify-admin.js` (مفتاح هيرو حي + إلغاء بالضغط المطول `holdToCancelOrder`).
 
 ---
 

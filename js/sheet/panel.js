@@ -241,7 +241,7 @@ async function openSheet(id, mode, reset){
         /* replace when already browsing a product to avoid deep back stacks */
         var wasProduct = /[?&]sku=/.test(location.search||"");
         if(wasProduct) history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
-        else history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        else { history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl); window.__naqaProductPushes=(window.__naqaProductPushes||0)+1; }
       } else if(location.hash){
         history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
       }
@@ -260,7 +260,19 @@ function closeSheet(fromRoute){
   const card=$("#sheetCard");
   if(card){ card.style.transform=""; card.style.transition=""; }
   if(!fromRoute && (typeof isProductLocation==="function" ? isProductLocation() : (typeof isProductPath==="function" && isProductPath()))){
-    try{ history.back(); }catch(e){}
+    if((window.__naqaProductPushes||0)>0){
+      /* We pushed this product state in-session: one back step stays in-store.
+         The popstate handler consumes the push count. */
+      try{ history.back(); }catch(e){}
+    } else {
+      /* Deep entry (external link / barcode page): back() would leave the
+         store, so land on the shop instead. */
+      try{
+        var base=(typeof siteBasePath==="function")?siteBasePath():"/";
+        history.replaceState({naqa:"home"}, "", base+"#shop");
+      }catch(e){}
+      try{ if(typeof applyRoute==="function") applyRoute(); }catch(e){}
+    }
   }
   setTimeout(function(){
     if(typeof isProductLocation==="function" ? isProductLocation() : false) return;

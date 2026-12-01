@@ -185,7 +185,7 @@
     }
     if ($("#lightbox")?.classList.contains("show")) trapKey(e, $("#lightbox"));
     else if ($("#checkoutModal")?.classList.contains("show")) trapKey(e, $("#checkoutModal"));
-    else if ($("#sheet")?.classList.contains("show")) trapKey(e, $("#sheetCard") || $("#sheet"));
+    else if ($("#sheet")?.classList.contains("show")) trapKey(e, $("#sheet"));
     else if ($("#drawer")?.classList.contains("show")) trapKey(e, $("#drawer"));
   });
 

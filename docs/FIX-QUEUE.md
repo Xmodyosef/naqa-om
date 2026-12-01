@@ -34,7 +34,7 @@
 - [ ] **W-10 / W-58** صور: منتج 261 → `p261_0.webp`؛ منتج 202 → `p202_0.webp` (موجود). راجع إن `p202_*` في معرض 203 مقصود. حدّث `data/products.cards.js` + مصادر البناء/الحزم.
 - [x] **W-04** `confirmPayment` في `js/admin/i18n.js`: لا تصفير `delivery`/`codFee`؛ أعد الرسوم/الضريبة بدوال المتجر؛ `updatedAt`.
 - [ ] **W-06** `scripts/build-store.sh`: لا تكسر مسافات `calc()`؛ أعد `css/store.min.css`.
-- [ ] **W-07** ورقة المنتج: نقر مفوّض على `#sheet` يشمل `#sheetActions` (مفضلة، +/−، تفاصيل) + حبس تركيز على `#sheet`.
+- [x] **W-07** ورقة المنتج: نقر مفوّض على `#sheet` يشمل `#sheetActions` (مفضلة، +/−، تفاصيل) + حبس تركيز على `#sheet`.
 - [ ] **W-08** `sku-boot`: أزل الإخفاء عند فشل الإقلاع/`finally`؛ استثنِ شريط الخطأ.
 - [ ] **W-13** خضّر `scripts/verify-fixes.js` و`scripts/verify-admin.js` (مفتاح هيرو حي + إلغاء بالضغط المطول `holdToCancelOrder`).
 

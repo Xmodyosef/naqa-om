@@ -559,7 +559,7 @@ function boot(){
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
     /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-    fetch("data/products.detail.json?v=20261127c21").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+    fetch("data/products.detail.json?v=1.0.1").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
       if (!d || typeof naqaMergeProductDetails !== "function") return;
       naqaMergeProductDetails(d);
       try {

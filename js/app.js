@@ -343,6 +343,11 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
     if(layer==="quiz" && typeof closeQuiz==="function"){ closeQuiz(); return; }
     if(layer==="cart"){ closeCart(); return; }
     if(layer==="sheet"){
+      if(!((window.__naqaProductPushes||0)>0)){
+        /* Deep entry: no in-session product push to step back to — close to shop. */
+        if(typeof closeSheet==="function") closeSheet();
+        return;
+      }
       /* One step in the product stack. Do not jump to shop. */
       window.__naqaOurBackPending = (window.__naqaOurBackPending||0) + 1;
       window.__naqaAbsorbBackUntil = Date.now() + 700;
@@ -418,6 +423,10 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
     }, 0);
   }
   window.addEventListener("popstate", function(){
+    /* Leaving a product state consumes one in-session product push. */
+    try{
+      if((window.__naqaProductPushes||0)>0 && !(history.state && history.state.naqa==="product")) window.__naqaProductPushes--;
+    }catch(e){}
     var now=Date.now();
     if(now < (window.__naqaAbsorbBackUntil||0) && (window.__naqaOurBackPending||0)>0){
       /* First pop after our history.back() — apply it (previous product or shop). */

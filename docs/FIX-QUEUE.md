@@ -47,7 +47,7 @@
 - [ ] **W-03** تخزين طلبات: توحيد سقف 300/2000 + تنبيه؛ `try/catch` على `localStorage`؛ `updatedAt` عند كل تعديل؛ لا تسقط `city`/`address`/`paid` في `pushOrdersCloud`؛ لا بتر صامت يُعاد للسحابة.
 - [x] **W-05** `order.html`: حفظ بنقرة صريحة فقط؛ إعادة تسعير من الكتالوج؛ مصدر «رابط»؛ توحيد `esc`؛ ثنائية لغة إن أمكن.
 - [ ] **W-11** مخفي: `findProductByRoute` / `openSheet` يرفض أو يعرض «غير متاح»؛ وثّق barcode SEO لقطات.
-- [ ] **W-12** `naqaHomeSurfaceSig`: أضف سعر/was/مخزون/اسم/أول صورة.
+- [x] **W-12** `naqaHomeSurfaceSig`: أضف سعر/was/مخزون/اسم/أول صورة.
 - [ ] **W-14** `build-store.sh`: SEO اختياري بعلم صريح (`NAQA_BUILD_SEO=1`) لا افتراضي مدمّر.
 - [ ] **W-15** باقات: استبعد `hidden`/غير المتاح؛ نجاح جزئي؛ زر تصفح الشفاه؛ هروب صور.
 - [ ] **W-16** `closeSheet`: لا `history.back` يخرج من المتجر لدخول عميق؛ `#shop` بدل ذلك.

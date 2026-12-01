@@ -60,10 +60,21 @@ function naqaBindSheetCardClicks(p){
     if(wish){ e.preventDefault(); e.stopPropagation(); if(typeof toggleWish==="function") toggleWish(+wish.dataset.wish); wish.classList.toggle("on", isWish(+wish.dataset.wish)); return; }
     const pair=e.target.closest("[data-add-pair]");
     if(pair){
+      e.preventDefault(); e.stopPropagation();
       var ids=String(pair.dataset.addPair||"").split(",").map(function(x){ return +x; }).filter(Boolean);
-      ids.forEach(function(pid){ addToCart(pid, 1, true); });
+      var added=0;
+      ids.forEach(function(pid){
+        var pp=(typeof products!=="undefined" && products) ? products.find(function(x){ return Number(x.id)===pid; }) : null;
+        if(!pp || pp.hidden) return;
+        var before=((typeof cart!=="undefined" && cart) ? (cart.find(function(i){ return Number(i.id)===pid; })||{}).qty : 0) || 0;
+        addToCart(pid, 1, true);
+        var after=((typeof cart!=="undefined" && cart) ? (cart.find(function(i){ return Number(i.id)===pid; })||{}).qty : 0) || 0;
+        if(after>before) added++;
+      });
       if(typeof toast==="function"){
-        toast(lang==="en" ? ("Added "+ids.length+" products") : ("انضاف "+ids.length+" منتجات"));
+        if(added===ids.length) toast(lang==="en" ? ("Added "+added+" products") : ("انضاف "+added+" منتجات"));
+        else if(added>0) toast(lang==="en" ? ("Added "+added+" of "+ids.length+" products") : ("انضاف "+added+" من "+ids.length+" منتجات"));
+        else toast(lang==="en" ? "These products are unavailable right now" : "هذه المنتجات غير متاحة حالياً");
       }
       try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){}
       return;

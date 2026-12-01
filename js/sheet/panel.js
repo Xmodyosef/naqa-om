@@ -124,10 +124,14 @@ function naqaPairSectionHTML(p){
   else if(n===2) btnLabel = en ? "Add both" : "أضف الاثنين";
   else btnLabel = en ? ("Add all · "+n) : ("أضف الكل · "+n);
   var title=en ? "Pairs with this" : "يناسب هذا المنتج";
+  var lipsBtn = p.cat==="شفاه"
+    ? '<button type="button" class="btn-add-pair ghost" data-cat-jump="شفاه">'+esc(en ? "Browse lips" : "تصفحي الشفاه")+'</button>'
+    : "";
   return '<section class="sheet-pairs" aria-label="'+esc(title)+'">'
     +'<h4 class="block-h">'+esc(title)+'</h4>'
     +'<div class="pair-row" role="list">'+cards+'</div>'
     +'<button type="button" class="btn-add-pair" data-add-pair="'+ids+'">'+esc(btnLabel)+'</button>'
+    +lipsBtn
     +'</section>';
 }
 function naqaSameBrandHTML(p){

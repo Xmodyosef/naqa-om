@@ -303,14 +303,15 @@
     try {
       if (w.naqaIsAdminUid) return !!naqaIsAdminUid(uid);
     } catch (e) {}
-    return true;
+    return false; /* fail-closed: a missing UID helper must not open the gate (W-23a) */
   }
 
   /**
-   * Allow path (measured, not guessed):
-   * 1) UID list hit → open in the same tick (0 await) — primary for your Firebase user.
-   * 2) Else email SHA-256 allow-list (async, ~1–5ms).
-   * Never keep "booting" longer than the async allow check when UID is unknown.
+   * Allow path (W-23a): the Firestore-rules UID list is the single source of truth.
+   * UID hit → open in the same tick (0 await). Any other signed-in user is rejected,
+   * even if their email hash matches — an email-only admin would open the UI while
+   * every cloud write fails permission-denied and local data silently diverges.
+   * Email hashes now serve only the password-reset pre-check.
    */
   function handleUser(user) {
     if (!user) {
@@ -318,29 +319,11 @@
       renderAuthUI("guest");
       return;
     }
-    /* FAST PATH: configured admin UID — open immediately, no crypto, no modules wait */
     if (uidAllowed(user.uid)) {
       enterOpen(user);
       return;
     }
-    /* Slow path only when UID lock is empty or mismatched: email hash */
-    var list = emailHashes();
-    if (!list.length) {
-      /* no UID match and no email hashes → deny */
-      rejectUser(t("fb_notAllowed", "هذا الحساب غير مصرّح له."));
-      return;
-    }
-    /* rare path: UID not in allow-list — verify email hash without blanking shell if already open */
-    if (_state !== "open") renderAuthUI("booting");
-    allowedEmail(user).then(function (ok) {
-      if (!ok) {
-        rejectUser(t("fb_notAllowed", "هذا الحساب غير مصرّح له."));
-        return;
-      }
-      enterOpen(user);
-    }).catch(function () {
-      renderAuthUI("guest", t("fb_bad", "تعذّر التحقق من الحساب."), "err");
-    });
+    rejectUser(t("fb_uidNotAllowed", "هذا الحساب غير مصرّح له كأدمن. أضف الـ UID في قواعد Firestore وإعدادات الأدمن ثم حاول مرة أخرى."));
   }
 
   function doLogin() {
@@ -349,22 +332,13 @@
     if (!cred) return;
     setBusy(true, "fbGo");
     setMsg(t("fb_wait", "جاري التحقق…"), "info");
-    allowedEmail(cred.email).then(function (ok) {
-      if (!ok) {
-        setMsg(t("fb_notAllowed", "هذا الحساب غير مصرّح له."), "err");
-        setBusy(false);
-        return;
-      }
-      return firebase.auth().signInWithEmailAndPassword(cred.email, cred.pass).then(function () {
-        try { localStorage.setItem(EMAIL_KEY, cred.email); } catch (e) {}
-        offerPasswordSave(cred.email, cred.pass);
-        /* onAuthStateChanged will enterOpen */
-      }).catch(function (err) {
-        setMsg(mapAuthError(err, "login"), "err");
-        setBusy(false);
-      });
-    }).catch(function () {
-      setMsg(t("fb_bad", "تعذّر تسجيل الدخول."), "err");
+    /* No email pre-block (W-23a): sign in, then handleUser enforces the rules UID list. */
+    firebase.auth().signInWithEmailAndPassword(cred.email, cred.pass).then(function () {
+      try { localStorage.setItem(EMAIL_KEY, cred.email); } catch (e) {}
+      offerPasswordSave(cred.email, cred.pass);
+      /* onAuthStateChanged will enterOpen */
+    }).catch(function (err) {
+      setMsg(mapAuthError(err, "login"), "err");
       setBusy(false);
     });
   }

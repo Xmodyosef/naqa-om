@@ -138,5 +138,25 @@ assert(read("js/admin/i18n.js").includes('A.t("o_waOpen")')
   && read("js/admin/i18n/dict-ar.js").includes('"o_waOpen"')
   && read("js/admin/i18n/dict-en.js").includes('"o_waOpen"'), "wa orders i18n wiring");
 
+// 11) W-23a: admin gate opens by Firestore-rules UID only, fail-closed
+const gate23 = read("js/admin/firebase-gate.js");
+assert(!/allowedEmail\(user\)/.test(gate23), "W-23a gate has no email-hash open path");
+assert(gate23.includes("fb_uidNotAllowed"), "W-23a gate rejects non-UID users with fb_uidNotAllowed");
+assert(/return false; \/\* fail-closed/.test(gate23), "W-23a uidAllowed fail-closed");
+assert(read("js/admin/i18n/dict-ar.js").includes('"fb_uidNotAllowed"')
+  && read("js/admin/i18n/dict-en.js").includes('"fb_uidNotAllowed"'), "W-23a fb_uidNotAllowed in both dicts");
+{
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(read("js/firebase-config.js"), sandbox);
+  const isAdmin = sandbox.window.naqaIsAdminUid;
+  const listed = (sandbox.window.NAQA_ADMIN_UIDS || [])[0];
+  assert(typeof isAdmin === "function" && isAdmin(listed) === true, "W-23a naqaIsAdminUid accepts listed UID");
+  assert(isAdmin("not-a-listed-uid") === false, "W-23a naqaIsAdminUid rejects unlisted UID");
+  assert(isAdmin("") === false, "W-23a naqaIsAdminUid rejects empty UID");
+  sandbox.window.NAQA_ADMIN_UIDS = [];
+  assert(isAdmin(listed) === false, "W-23a naqaIsAdminUid fail-closed on empty list");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL ADMIN CHECKS PASSED");
 process.exit(fail ? 1 : 0);

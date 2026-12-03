@@ -167,12 +167,7 @@ function addToCart(id, qty, quiet){
   if(row) row.qty+=n; else cart.push({id:Number(p.id), brand:p.brand, price:p.price, sku:p.sku, qty:n});
   saveCart(); renderCart();
   if(!quiet && typeof toast==="function"){
-    var line = cart.find(function(x){ return Number(x.id)===id; });
-    var lineQty = line ? line.qty : n;
-    var cartN = cart.reduce(function(s,i){ return s + (Number(i.qty)||0); }, 0);
-    toast(lang==="en"
-      ? ("Added · this item ×"+lineQty+" · cart "+cartN)
-      : ("انضاف · هذا المنتج ×"+lineQty+" · السلة "+cartN));
+    toast(lang==="en" ? "Added to cart" : "تمت الإضافة للسلة");
   }
   try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI();
        else if(typeof refreshSheetCartControls==="function") refreshSheetCartControls(); }catch(e){}

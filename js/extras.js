@@ -116,12 +116,28 @@ function toast(msg) {
   if (!t) {
     t = document.createElement("div");
     t.id = "toast";
+    t.setAttribute("role", "status");
+    t.setAttribute("aria-live", "polite");
+    var span = document.createElement("span");
+    span.id = "toastMsg";
+    var close = document.createElement("button");
+    close.type = "button";
+    close.id = "toastClose";
+    close.textContent = "×";
+    close.addEventListener("click", function () {
+      clearTimeout(toast._t);
+      t.classList.remove("show");
+    });
+    t.appendChild(span);
+    t.appendChild(close);
     document.body.appendChild(t);
   }
-  t.textContent = msg;
+  var label = (typeof lang !== "undefined" && lang === "en") ? "Close" : "إغلاق";
+  t.querySelector("#toastClose").setAttribute("aria-label", label);
+  t.querySelector("#toastMsg").textContent = msg;
   t.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
+  toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
 }
 
 function renderPriceBar() {

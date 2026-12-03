@@ -13,17 +13,40 @@ on:
       - "scripts/build-store.sh"
       - "scripts/verify-fixes.js"
       - ".github/workflows/verify-storefront.yml"
+  push:
+    branches: [main]
+    paths:
+      - "js/app.js"
+      - "js/core.js"
+      - "js/cart.js"
+      - "js/render/**"
+      - "js/features/**"
+      - "js/admin/**"
+      - "css/store/**"
+      - "scripts/build-store.sh"
+      - "scripts/verify-fixes.js"
+      - ".github/workflows/verify-storefront.yml"
+  workflow_dispatch:
+# Default: read-only. Write access is granted only to the bundle-refresh job
+# below, which runs solely on trusted code (push to main / manual dispatch).
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
+concurrency:
+  group: verify-storefront-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  build-and-verify:
+  verify:
+    # Pull-request code is untrusted: verify only, never commit or push.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Check out pull request branch
+      - name: Check out pull request code
         uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,12 +57,31 @@ jobs:
         run: node scripts/verify-fixes.js
       - name: Check whitespace errors
         run: git diff --check
-      - name: Commit generated storefront bundles to this PR branch
+  refresh-bundles:
+    # Trusted contexts only: code already merged to main, or a manual run.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build storefront assets without regenerating SEO pages
+        run: NAQA_SKIP_SEO_BUILD=1 bash scripts/build-store.sh
+      - name: Verify generated bundles and admin behavior
+        run: node scripts/verify-fixes.js
+      - name: Commit generated storefront bundles to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add js/store.min.js css/store.min.css
           if ! git diff --cached --quiet; then
             git commit -m "build(store): refresh generated storefront bundles"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
+            git push origin HEAD:main
           fi

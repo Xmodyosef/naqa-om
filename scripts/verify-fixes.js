@@ -74,6 +74,8 @@ const storeVer = read("version.txt").trim();
 assert(read("index.html").includes("hero-swipe.js?v=" + storeVer), "hero v2 cache key is current");
 assert(read("index.html").includes('var HERE = "' + storeVer + '"'), "index HERE matches version.txt");
 assert(read("index.html").includes("store.min.js?v=" + storeVer), "store bundle cache key is current");
+assert(/dataset\.bound/.test(heroSource) && /__naqaHeroGlobalsBound/.test(heroSource) && /__naqaHeroIO/.test(heroSource) && /__naqaHeroCurrentRoot/.test(heroSource), "hero rebinding is guarded: bound flag, once-only global listeners, tracked observers (W-64)");
+assert(!/function bindHeroSwipe/.test(read("js/features/catalogs.js")), "catalogs carries no shadowed bindHeroSwipe duplicate (W-64)");
 
 const min = read("js/store.min.js");
 assert(min.includes("order.html#"), "min bundle has bridge");

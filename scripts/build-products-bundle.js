@@ -12,7 +12,7 @@ const dir = path.join(__dirname, "..", "data", "brands");
 global.window = { NAQA_PRODUCTS: [] };
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "TEMPLATE.js").sort();
 for (const f of files) {
-  try { eval(fs.readFileSync(path.join(dir, f), "utf8")); }
+  try { new Function("window", fs.readFileSync(path.join(dir, f), "utf8"))(window); }
   catch (e) { console.error("FAIL", f, e.message); process.exit(1); }
 }
 const products = window.NAQA_PRODUCTS;
@@ -62,6 +62,12 @@ try {
   execSync("npx --yes terser data/products.cards.js -c -m --safari10 -o data/products.min.js", { stdio: "inherit", cwd: path.join(__dirname, "..") });
   execSync("npx --yes terser data/products.bundle.js -c -m --safari10 -o data/products.admin.min.js", { stdio: "inherit", cwd: path.join(__dirname, "..") });
 } catch (e) {
+  /* W-66: in CI a terser failure is a build failure, never a silent
+     unminified copy. Locally the copy fallback stays for offline work. */
+  if (process.env.CI === "true") {
+    console.error("terser failed in CI:", e.message);
+    process.exit(1);
+  }
   fs.copyFileSync(path.join(root, "products.cards.js"), path.join(root, "products.min.js"));
   fs.copyFileSync(path.join(root, "products.bundle.js"), path.join(root, "products.admin.min.js"));
   console.warn("terser unavailable — copied unminified");

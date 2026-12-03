@@ -13,12 +13,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "شامبو فينو بريميوم تاتش من شيسيدو - 550مل",
   "nameEn": "Fino Premium Touch Shampoo - 550ml",
-  "descAr": "شامبو فينو بريميوم تاتش من شيسيدو من Shiseido. يسهّل التصفيف. الحجم ≈ 550 مل. يناسب الشعر المجهد. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Fino Premium Touch Shampoo by Shiseido. Respects scalp and lengths. Size ≈ 550 ml. Suits stressed hair. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) شامبو للفروة، بلسم للأطراف، سيروم حسب العبوة.\n٢) ابدئي بقليل.\n٣) لا تُشبعي الخصل.\n٤) أسبوعان–ثلاثة للفرق الأوضح.",
-  "useEn": "1) Shampoo scalp, condition lengths, leave-in as labeled.\n2) Start small.\n3) Don’t drench the hair.\n4) Two–three weeks for a clearer change.",
-  "skinAr": "الشعر المجهد",
-  "skinEn": "stressed hair",
+  "descAr": "شامبو فينو بريميوم تاتش من شيسيدو من Shiseido. إحساس نظافة دون جفاف. الحجم ≈ 550 مل. يناسب الفروة الدهنية: غسلتان عند الحاجة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
+  "descEn": "Fino Premium Touch Shampoo by Shiseido. Clean feel without dryness. Size ≈ 550 ml. Suits oily scalps: repeat if needed. Keep it cool-ish and cap it tight.",
+  "useAr": "١) كمية بحجم عملة للشعر المتوسط.\n٢) رغوة على الفروة لا الأطراف.\n٣) ماء فاتر للشطف.\n٤) لا تفركي الأطراف بقوة.",
+  "useEn": "1) Coin-size amount for medium hair.\n2) Lather at the scalp, not the ends.\n3) Rinse with lukewarm water.\n4) Do not scrub the ends hard.",
+  "skinAr": "الفروة الدهنية: غسلتان عند الحاجة",
+  "skinEn": "oily scalps: repeat if needed",
   "stock": 3
 },
 {
@@ -33,12 +33,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "بلسم فينو بريميوم تاتش من شيسيدو - 550مل",
   "nameEn": "Fino Premium Touch Conditioner - 550ml",
-  "descAr": "بلسم فينو بريميوم تاتش من شيسيدو من Shiseido. يسهّل التصفيف. الحجم ≈ 550 مل. يناسب الشعر المجهد. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Fino Premium Touch Conditioner by Shiseido. Cleaner and softer over weeks. Size ≈ 550 ml. Suits stressed hair. Keep it cool-ish and cap it tight.",
-  "useAr": "١) شامبو للفروة، بلسم للأطراف، سيروم حسب العبوة.\n٢) ابدئي بقليل.\n٣) لا تُشبعي الخصل.\n٤) أسبوعان–ثلاثة للفرق الأوضح.",
-  "useEn": "1) Shampoo scalp, condition lengths, leave-in as labeled.\n2) Start small.\n3) Don’t drench the hair.\n4) Two–three weeks for a clearer change.",
-  "skinAr": "الشعر المجهد",
-  "skinEn": "stressed hair",
+  "descAr": "بلسم فينو بريميوم تاتش من شيسيدو من Shiseido. نعومة تنساب مع المشط. الحجم ≈ 550 مل. يناسب تجنّبي الفروة الدهنية. انتظمي أسبوعين قبل الحكم النهائي.",
+  "descEn": "Fino Premium Touch Conditioner by Shiseido. Softness that combs through. Size ≈ 550 ml. Suits keep off oily scalps. Give it two steady weeks before you decide.",
+  "useAr": "١) بعد الشامبو على شعر مبلل.\n٢) من منتصف الشعر للأطراف.\n٣) اتركيه ٢–٣ دقائق.\n٤) اشطفي أو اتركيه إن كان ليف إن.",
+  "useEn": "1) After shampoo, on wet hair.\n2) Mid-lengths to ends.\n3) Leave 2–3 minutes.\n4) Rinse, or leave in if it is a leave-in.",
+  "skinAr": "تجنّبي الفروة الدهنية",
+  "skinEn": "keep off oily scalps",
   "stock": 3
 }
 );

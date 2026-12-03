@@ -13,12 +13,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "مجموعة اروماتيكا روزماري التجريبية لتنقية فروة الرأس",
   "nameEn": "Aromatica Rosemary Scalp Scaling Trial Kit",
-  "descAr": "مجموعة اروماتيكا روزماري التجريبية لتنقية فروة الرأس من Aromatica. أنظف وأطرى مع الأسابيع. يناسب فروة تحتاج انتعاشاً. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-  "descEn": "Aromatica Rosemary Scalp Scaling Trial Kit by Aromatica. Cleaner and softer over weeks. Suits scalp that needs air. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) شامبو للفروة، بلسم للأطراف، سيروم حسب العبوة.\n٢) ابدئي بقليل.\n٣) لا تُشبعي الخصل.\n٤) أسبوعان–ثلاثة للفرق الأوضح.",
-  "useEn": "1) Shampoo scalp, condition lengths, leave-in as labeled.\n2) Start small.\n3) Don’t drench the hair.\n4) Two–three weeks for a clearer change.",
-  "skinAr": "فروة تحتاج انتعاشاً",
-  "skinEn": "scalp that needs air",
+  "descAr": "مجموعة اروماتيكا روزماري التجريبية لتنقية فروة الرأس من Aromatica. أساس شعر أقوى. يناسب تجنّبي الجروح. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
+  "descEn": "Aromatica Rosemary Scalp Scaling Trial Kit by Aromatica. A stronger base for hair. Suits avoid broken skin. Ongoing sting? Ease off or ask a pro.",
+  "useAr": "١) استخدميه بانتظام حسب العبوة.\n٢) كمية صغيرة تكفي.\n٣) تجنّبي الجروح والتهيّج.\n٤) النتيجة تُقاس بالأسابيع.",
+  "useEn": "1) Use consistently, as labeled.\n2) A small amount is enough.\n3) Avoid broken or irritated skin.\n4) Judge results over weeks.",
+  "skinAr": "تجنّبي الجروح",
+  "skinEn": "avoid broken skin",
   "stock": 3
 }
 );

@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "وجه",
   "sku": "8806185793117",
   "price": 5.3,
-  "was": 7.572,
   "em": "✨",
   "imgs": [
     "media/products/p70_0.webp",
@@ -29,7 +28,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "وجه",
   "sku": "8806150614485",
   "price": 5.3,
-  "was": 7.572,
   "em": "✨",
   "imgs": [
     "media/products/p71_0.webp",
@@ -51,7 +49,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "وجه",
   "sku": "8809530064955",
   "price": 5.3,
-  "was": 7.572,
   "em": "✨",
   "imgs": [
     "media/products/p72_0.webp",
@@ -73,7 +70,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "أدوات",
   "sku": "8809530038345",
   "price": 5.67,
-  "was": 8.1,
   "hot": true,
   "em": "✨",
   "imgs": [

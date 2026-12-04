@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شفاه",
   "sku": "5099802150117",
   "price": 0.7,
-  "was": 1,
   "hot": true,
   "em": "✨",
   "imgs": [

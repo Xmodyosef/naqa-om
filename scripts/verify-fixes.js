@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/render/main.js").includes("naqaDigits") && read("js/render/main.js").includes("brandN === nq"), "W-26 search: Eastern digits + brand AND");
+assert(read("js/core.js").includes('get("q")'), "W-26 ?q= search route");
 assert(!read("index.html").includes('rel="manifest"') && read("index.html").includes("naqa_sw_retire_v5"), "W-25 explicit no-PWA: no manifest, single SW retirement key");
 assert(read("js/firebase-config.js").includes("naqaInitAppCheck") && read("index.html").includes("firebase-app-check-compat"), "W-23b App Check client wired (key-gated)");
 assert(read("firestore.rules").includes("request.app != null"), "W-23b rules carry the App Check enforcement line");

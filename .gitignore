@@ -1,1 +1,4 @@
 node_modules/
+exports/
+*service-account*.json
+firebase-adminsdk*.json

@@ -254,6 +254,21 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
   }
 }
 
+// Stage-3 guard: the Firestore export script stays read-only by
+// construction — no write verbs, reads via .get() only, and
+// firebase-admin remains a devDependency (never in the store bundle).
+{
+  const src = read("scripts/export-firestore.mjs")
+    .replace(/createHash\([^)]*\)\.update\(/g, "createHash().digest("); // crypto hash, not Firestore
+  assert(!/\.(set|update|delete|add)\s*\(|runTransaction|\.batch\s*\(/.test(src),
+    "export-firestore: no Firestore write calls (set/update/delete/add/batch/transaction)");
+  assert(/\.get\s*\(/.test(src) && src.includes("orders_private") && src.includes("naqa_inbox"),
+    "export-firestore: reads fixed targets via .get()");
+  const pkg = JSON.parse(read("package.json"));
+  assert(pkg.devDependencies && pkg.devDependencies["firebase-admin"] && !(pkg.dependencies && pkg.dependencies["firebase-admin"]),
+    "export-firestore: firebase-admin is a devDependency only");
+}
+
 // R-A gates: duplicate top-level functions and dead functions in the store
 // scope. Detection lives in scripts/audit-pack.js (IIFE-safe: named function
 // expressions such as installAuto/installNaqaHero are never flagged).

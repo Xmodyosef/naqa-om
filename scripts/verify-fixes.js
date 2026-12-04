@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/core.js").includes("function naqaSelectCategory") && read("js/core.js").includes("naqaSafeDecode"), "W-27 unified nav/category/decode helpers");
+assert(!read("js/app.js").includes("history.pushState") && !read("js/features/catalogs.js").includes("history.pushState"), "W-27 no direct history calls outside core");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

@@ -42,7 +42,48 @@ function brandMark(brand, opts){
 }
 
 try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
-function routeHash(){ return decodeURIComponent((location.hash||"").replace(/^#/,"")); }
+/* W-27: one history entry point + decode that never throws on bad % escapes. */
+function naqaSafeDecode(s){
+  try{ return decodeURIComponent(String(s||"")); }catch(e){ return String(s||""); }
+}
+function naqaNav(state, url){
+  if(arguments.length > 2) url = arguments[2]; /* tolerate legacy (state, "", url) calls */
+  try{ history.pushState(state, "", url); }catch(e){}
+}
+function naqaNavR(state, url){
+  if(arguments.length > 2) url = arguments[2];
+  try{ history.replaceState(state, "", url); }catch(e){}
+}
+/* W-27: single category-selection path for chips, cats panel and section fallback. */
+function naqaSelectCategory(cat, opts){
+  opts = opts || {};
+  cat = cat || "all";
+  currentCat = cat;
+  currentBrand = "";
+  currentCatalog = "";
+  currentConcern = "";
+  query = "";
+  if(typeof wishView !== "undefined") wishView = false;
+  if(opts.browse != null) catalogBrowse = !!opts.browse;
+  window.__naqaShelfFilter = "";
+  if(opts.sectionChip) window.__naqaSectionChip = cat;
+  var s = document.getElementById("search"); if(s) s.value = "";
+  var clr = document.getElementById("searchClear"); if(clr) clr.hidden = true;
+  document.querySelectorAll("#cats [data-cat]").forEach(function(x){
+    x.classList.toggle("on", x.dataset.cat === cat);
+  });
+  naqaNav({naqa:"cat"}, cat === "all" ? "#shop" : "#c/" + encodeURIComponent(cat));
+  if(opts.closeSheet && typeof closeSheet === "function") closeSheet(true);
+  if(typeof render === "function") render();
+  if(opts.scroll === "products"){
+    var p = document.getElementById("products");
+    if(p) p.scrollIntoView({behavior:"smooth", block:"start"});
+  } else if(opts.scroll === "top"){
+    if(typeof naqaOpenPageTop === "function") naqaOpenPageTop(); else window.scrollTo(0,0);
+  }
+  if(opts.dock && typeof naqaSetDockOn === "function") naqaSetDockOn("home");
+}
+function routeHash(){ return naqaSafeDecode((location.hash||"").replace(/^#/,"")); }
 /** Barcode/SKU path segment only (no #, no p/). */
 function productRouteKey(p){
   if(!p) return "";
@@ -161,7 +202,7 @@ function applyRoute(){
         var basePath=siteBasePath();
         /* always pin the address bar to the store + ?sku= so assets resolve */
         if(cur.replace(/\/+$/,"")!==(basePath+"?sku="+want).replace(/\/+$/,"") || location.hash){
-          history.replaceState({naqa:"product",id:prod.id,sku:prod.sku||""}, "", need);
+          naqaNavR({naqa:"product",id:prod.id,sku:prod.sku||""}, "", need);
         }
       }catch(e){}
       return;

@@ -332,7 +332,7 @@ function render(){
     const cs=$("#clearSearch"); if(cs) cs.onclick=()=>{
       query=""; const s=$("#search"); if(s) s.value="";
       const clr=$("#searchClear"); if(clr) clr.hidden=true;
-      try{ history.pushState({naqa:"shop"}, "", "#shop"); }catch(e){}
+      try{ naqaNav({naqa:"shop"}, "", "#shop"); }catch(e){}
       render();
     };
     const clear=$("#clearBrand"); if(clear) clear.onclick=()=>{ currentBrand=""; render(); };
@@ -404,7 +404,7 @@ function render(){
           +'<button type="button" class="catalog-hero-clear" id="clearBrandHero">'+(lang==="en"?"Clear":"مسح")+'</button>'
           +'</div>';
         var cb=document.getElementById("clearBrandHero");
-        if(cb) cb.onclick=function(){ currentBrand=""; try{ history.pushState({naqa:"shop"},"","#shop"); }catch(e){} render(); };
+        if(cb) cb.onclick=function(){ currentBrand=""; try{ naqaNav({naqa:"shop"},"","#shop"); }catch(e){} render(); };
       }
       if(empty){
         empty.hidden=list.length>0;

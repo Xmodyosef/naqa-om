@@ -236,7 +236,7 @@ async function openSheet(id, mode, reset){
     if(!qv){
       var rkey=(typeof productRouteKey==="function")?productRouteKey(p):String(p.sku||id);
       var wantUrl=(typeof siteBasePath==="function"?siteBasePath():"/")+"?sku="+rkey;
-      var onProduct=(typeof productKeyFromSearch==="function" && productKeyFromSearch()===decodeURIComponent(rkey));
+      var onProduct=(typeof productKeyFromSearch==="function" && productKeyFromSearch()===naqaSafeDecode(rkey));
       if(!onProduct){
         window.__naqaShopHash = (location.hash && location.hash!=="#") ? location.hash : "#shop";
       }
@@ -244,10 +244,10 @@ async function openSheet(id, mode, reset){
       if(cur.indexOf("?sku="+rkey)<0 && cur.indexOf("?sku="+encodeURIComponent(rkey))<0){
         /* replace when already browsing a product to avoid deep back stacks */
         var wasProduct = /[?&]sku=/.test(location.search||"");
-        if(wasProduct) history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
-        else { history.pushState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl); window.__naqaProductPushes=(window.__naqaProductPushes||0)+1; }
+        if(wasProduct) naqaNavR({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        else { naqaNav({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl); window.__naqaProductPushes=(window.__naqaProductPushes||0)+1; }
       } else if(location.hash){
-        history.replaceState({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        naqaNavR({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
       }
     }
   }catch(e){}
@@ -273,7 +273,7 @@ function closeSheet(fromRoute){
          store, so land on the shop instead. */
       try{
         var base=(typeof siteBasePath==="function")?siteBasePath():"/";
-        history.replaceState({naqa:"home"}, "", base+"#shop");
+        naqaNavR({naqa:"home"}, "", base+"#shop");
       }catch(e){}
       try{ if(typeof applyRoute==="function") applyRoute(); }catch(e){}
     }

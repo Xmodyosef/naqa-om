@@ -572,7 +572,8 @@ function boot(){
       } catch (e) {}
     }).catch(function(){});
     /* Static overrides fallback — skip render if signature unchanged (FOUC) */
-    fetch("data/overrides.json?v="+Date.now()).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+    /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
+    fetch("data/overrides.json?v=1.2.2", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
       if (!j || typeof j !== "object" || !Object.keys(j).length) return;
       var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
       if (sig && sig === window.__naqaLastOvSig) return;

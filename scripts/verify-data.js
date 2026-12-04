@@ -171,6 +171,31 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
   }
 }
 
+// R-A gates: duplicate top-level functions and dead functions in the store
+// scope. Detection lives in scripts/audit-pack.js (IIFE-safe: named function
+// expressions such as installAuto/installNaqaHero are never flagged).
+{
+  const audit = require("./audit-pack.js");
+  const dups = audit.collectDuplicates();
+  const newDups = dups.filter((d) => !audit.DUPLICATE_ALLOW[d.name]);
+  assert(newDups.length === 0,
+    "R-A duplicate gate: no new duplicate top-level functions" +
+    (newDups.length ? " — new: " + newDups.map((d) => d.name + " (" + d.files.join(", ") + ")").join("; ") : "") +
+    " (allowlisted: " + dups.filter((d) => audit.DUPLICATE_ALLOW[d.name]).map((d) => d.name).join(", ") + ")");
+  const dead = audit.collectDead();
+  const newDead = dead.filter((d) => !audit.DEAD_ALLOW[d.name]);
+  assert(newDead.length === 0,
+    "R-A dead gate: no new unreferenced functions" +
+    (newDead.length ? " — new: " + newDead.map((d) => d.name + " (" + d.file + ")").join("; ") : "") +
+    " (baseline " + dead.length + ")");
+  const stale = Object.keys(audit.DEAD_ALLOW).filter((n) => !dead.some((d) => d.name === n));
+  if (stale.length) console.log("  note: DEAD_ALLOW entries no longer dead (shrink baseline): " + stale.join(", "));
+  // CODE-INDEX freshness: every JS source file must be listed.
+  const idx = read("docs/CODE-INDEX.md");
+  const missing = audit.STORE_SCOPE.filter((f) => !idx.includes(f));
+  assert(missing.length === 0, "R-A CODE-INDEX lists every store-scope file" + (missing.length ? " — missing: " + missing.join(", ") : ""));
+}
+
 if (failures) {
   console.log("\nDATA CHECKS FAILED: " + failures);
   process.exit(1);

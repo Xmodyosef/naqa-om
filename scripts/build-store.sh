@@ -47,4 +47,6 @@ if [[ "${NAQA_BUILD_SEO:-0}" == "1" && "${NAQA_SKIP_SEO_BUILD:-0}" != "1" ]]; th
 fi
 # W-24: stamp every cache key from version.txt (single source) before verifying.
 node scripts/stamp-version.js
+# R-A: refresh docs/CODE-INDEX.md so the code map never goes stale.
+node scripts/build-code-index.js
 node scripts/verify-fixes.js

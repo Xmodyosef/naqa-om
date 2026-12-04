@@ -22,6 +22,9 @@
 | `admin.html` | لوحة الإدارة |
 | `data/products*.js` | الكتالوج |
 | `scripts/build-store.sh` | بناء JS/CSS المتجر |
+| `docs/CODE-INDEX.md` | خريطة الكود (تتحدّث مع كل بناء) |
+| `docs/DECISIONS.md` | سجل القرارات |
+| `scripts/audit-pack.js` | تقرير أحجام/تكرار/ميت/hotspots (`node scripts/audit-pack.js`) |
 
 ## تعديل سريع
 - منتج/سعر → مصادر الكتالوج ثم بناء الحزمة

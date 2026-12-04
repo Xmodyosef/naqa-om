@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "عناية",
   "sku": "3337875816809",
   "price": 6.9,
-  "was": 9.858,
   "em": "✨",
   "imgs": [
     "media/products/p5_0.webp",

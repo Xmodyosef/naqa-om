@@ -255,14 +255,14 @@ function campaignProductHTML(p){
     cartBtn = '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">'+(en?"Add":"أضف")+'</button>';
   }
   return '<article class="camp-product" data-id="'+p.id+'">'
-    + '<button type="button" class="camp-product-media" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
+    + '<a class="camp-product-media" href="'+esc(productHref(p))+'" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
     + (src
         ? '<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async" width="180" height="180">'
         : '<span class="camp-product-em">'+(p.em||"✨")+'</span>')
-    + '</button>'
+    + '</a>'
     + '<div class="camp-product-body">'
     + (brand ? '<small>'+esc(brand)+'</small>' : '')
-    + '<button type="button" class="camp-product-name" data-open="'+p.id+'">'+esc(name)+'</button>'
+    + '<a class="camp-product-name" href="'+esc(productHref(p))+'" data-open="'+p.id+'">'+esc(name)+'</a>'
     + '<span class="camp-product-price">'+price
     + (old ? ' <i class="camp-old">'+old+'</i>' : '')
     + '</span>'

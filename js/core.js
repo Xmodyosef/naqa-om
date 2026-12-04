@@ -251,8 +251,11 @@ function applyRoute(){
     render();
     return;
   }
-  if(h.indexOf("q/")===0){
-    const raw=h.slice(2);
+  /* W-26: ?q=keyword is a search route too (shared links, SEO sitelinks) */
+  var __qp = "";
+  try{ __qp = new URLSearchParams(location.search||"").get("q") || ""; }catch(e){}
+  if(h.indexOf("q/")===0 || __qp){
+    const raw=h.indexOf("q/")===0 ? h.slice(2) : __qp;
     query=raw;
     currentCat="all"; currentBrand=""; currentConcern=""; wishView=false; catalogBrowse=true; window.__naqaShelfFilter="";
     const s=$("#search"); if(s) s.value=query;

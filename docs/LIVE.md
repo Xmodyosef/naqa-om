@@ -1,8 +1,8 @@
 # نقاء — ما هو فعّال الآن على الموقع (LOCKED)
 
-> آخر تثبيت وثائق كاش: **2026-11-29** · CSS **`1.1.4`** · JS **`1.1.4`** · hero **`1.1.4`**  
+> آخر تثبيت وثائق كاش: **2026-12-04** · الإصدار الموحّد **`1.1.4`**  
 > الرابط: https://xmodyosef.github.io/naqa-om/?v=1.1.4  
-> ملاحظة: مفاتيح الأصول **مستقلة** — لا تفترض أن كل ملف يشارك نفس `?v=`. المصدر الحي = `index.html` + `admin.html` + `js/admin/load-modules.js`.  
+> ملاحظة (W-24): `version.txt` هو المصدر الوحيد لمفاتيح الكاش — عدّله وحده ثم شغّل `scripts/build-store.sh` فيختم `scripts/stamp-version.js` كل `?v=` والثوابت (`HERE`/`STORE_V`/`ADMIN_V`/`V`)، ويتحقق `verify-fixes.js` أن لا مفتاح قديماً بقي.  
 > المستودع: https://github.com/Xmodyosef/naqa-om  
 
 هذا الملف = **الورك فلو الحي الوحيد**. طلب الفحص الخارجي: **`docs/AUDIT-BRIEF.md`**. فحص عميق: **`docs/AUDIT-DEEP.md`**. أي خطة/ستاتس/أودت قديمة محذوفة.
@@ -95,7 +95,7 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ---
 
-## 5) كاش (مفاتيح حية — 2026-11-29)
+## 5) كاش (مفاتيح حية — مصدر واحد `version.txt`، W-24)
 
 ### متجر (`index.html`)
 | أصل | `?v=` الحي |
@@ -109,6 +109,69 @@ admin.html → Firebase Auth (إيميل/Google)
 | `data/products.min.js` | `1.1.4` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
 | `sw.js` (تقاعد كاش) | `1.1.4` |
 | `data/products.detail.json` (fetch داخل store bundle) | `1.1.4` |
+| `css/store.min.css` | **`1.1.3`** |
+| `js/store.min.js` | **`1.1.3`** |
+| `js/hero-swipe.js` | **`1.1.3`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.1.3`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.1.3`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.1.3`** |
+| `data/products.min.js` | `1.1.3` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.1.3` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.1.3` |
+| `css/store.min.css` | **`1.1.2`** |
+| `js/store.min.js` | **`1.1.2`** |
+| `js/hero-swipe.js` | **`1.1.2`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.1.2`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.1.2`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.1.2`** |
+| `data/products.min.js` | `1.1.2` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.1.2` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.1.2` |
+| `css/store.min.css` | **`1.1.1`** |
+| `js/store.min.js` | **`1.1.1`** |
+| `js/hero-swipe.js` | **`1.1.1`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.1.1`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.1.1`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.1.1`** |
+| `data/products.min.js` | `1.1.1` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.1.1` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.1.1` |
+| `css/store.min.css` | **`1.1.0`** |
+| `js/store.min.js` | **`1.1.0`** |
+| `js/hero-swipe.js` | **`1.1.0`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.1.0`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.1.0`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.1.0`** |
+| `data/products.min.js` | `1.1.0` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.1.0` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.1.0` |
+| `css/store.min.css` | **`1.0.9`** |
+| `js/store.min.js` | **`1.0.9`** |
+| `js/hero-swipe.js` | **`1.0.9`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.0.9`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.0.9`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.0.9`** |
+| `data/products.min.js` | `1.0.9` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.0.9` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.0.9` |
+| `css/store.min.css` | **`1.0.8`** |
+| `js/store.min.js` | **`1.0.8`** |
+| `js/hero-swipe.js` | **`1.0.8`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.0.8`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.0.8`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.0.8`** |
+| `data/products.min.js` | `1.0.8` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.0.8` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.0.8` |
+| `css/store.min.css` | **`1.0.7`** |
+| `js/store.min.js` | **`1.0.7`** |
+| `js/hero-swipe.js` | **`1.0.7`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.0.7`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.0.7`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.0.7`** |
+| `data/products.min.js` | `1.0.7` (موحّد — يُختم من `version.txt`) |
+| `sw.js` (تقاعد كاش) | `1.0.7` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.0.7` |
 
 ### اختصارات / مسح كاش
 | ملف | يوجّه إلى |
@@ -199,6 +262,7 @@ admin.html → Firebase Auth (إيميل/Google)
 - عينة بصرية واسعة لـ packshot أبيض على كل الـ 307
 - Lighthouse أرقام
 - حماية إضافية لـ inbox التقييمات (App Check) — القواعد شُدّدت (N3: طابع زمني حديث، أعداد صحيحة، شكل صورة/رابط)؛ حدّ المعدل الحقيقي لكل عميل يبقى خطوة App Check/Cloud Function
+  - تفعيل App Check ‏(W-23b، الكود جاهز): 1) Firebase Console ← App Check ← سجّل تطبيق الويب بـreCAPTCHA v3 والصق Site key في `NAQA_APPCHECK_SITE_KEY` داخل `js/firebase-config.js` وادفع. 2) راقب مقاييس App Check يومين (طلبات موثّقة/غير موثّقة). 3) فعّل Enforcement على Firestore من الكونسول. 4) فكّ تعليق سطر `request.app != null` في `firestore.rules` ‏(قسم naqa_inbox) وانشر القواعد. قبل الخطوة 1 المفتاح فارغ والسلوك الحالي بلا تغيير.
 - ضبط FIREBASE_TOKEN للنشر التلقائي للقواعد
 - دومين / بوابة دفع (مدفوع — غير لازم للمجاني)
 
@@ -210,6 +274,9 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ### ملاحظات تقنية مثبتة (2026-11-27)
 - **Service Worker:** `index.html` يلغي أي تسجيل قديم ثم يسجّل `sw.js?v=1.1.4` مرة (تقاعد Cache API فقط، بلا كاش صفحات).
+- **Service Worker:** `index.html` يلغي أي تسجيل قديم ثم يسجّل `sw.js?v=1.1.3` مرة (تقاعد Cache API فقط، بلا كاش صفحات).
+- **Service Worker / PWA (W-25 — قرار المالك: لا PWA):** لا manifest ولا تثبيت تطبيق. `index.html` يلغي أي تسجيل SW قديم ويمسح Cache Storage مرة واحدة بمفتاح التقاعد الوحيد `naqa_sw_retire_v5`؛ و`sw.js` عامل تقاعد ذاتي الإلغاء لأي تسجيل متبقٍّ (بلا كاش صفحات).
+- **Service Worker:** `index.html` يلغي أي تسجيل قديم ثم يسجّل `sw.js?v=1.1.1` مرة (تقاعد Cache API فقط، بلا كاش صفحات).
 - **المخزون المؤقت:** بعد تحميل السحابة قد يُفرض `stock = 3` على المنتجات (سياسة مؤقتة حتى إدارة المخزون) — **لا** يُصفَّر `hidden`.
 - **فحص عميق للفاحصين:** `docs/AUDIT-DEEP.md`
 

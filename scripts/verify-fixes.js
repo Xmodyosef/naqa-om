@@ -15,6 +15,29 @@ const assert = (c, m) => {
 
 assert(read("js/core.js").includes("function naqaSelectCategory") && read("js/core.js").includes("naqaSafeDecode"), "W-27 unified nav/category/decode helpers");
 assert(!read("js/app.js").includes("history.pushState") && !read("js/features/catalogs.js").includes("history.pushState"), "W-27 no direct history calls outside core");
+assert(read("js/render/main.js").includes("naqaDigits") && read("js/render/main.js").includes("brandN === nq"), "W-26 search: Eastern digits + brand AND");
+assert(read("js/core.js").includes('get("q")'), "W-26 ?q= search route");
+assert(!read("index.html").includes('rel="manifest"') && read("index.html").includes("naqa_sw_retire_v5"), "W-25 explicit no-PWA: no manifest, single SW retirement key");
+assert(read("js/firebase-config.js").includes("naqaInitAppCheck") && read("index.html").includes("firebase-app-check-compat"), "W-23b App Check client wired (key-gated)");
+assert(read("firestore.rules").includes("request.app != null"), "W-23b rules carry the App Check enforcement line");
+assert(read("js/render/cards.js").includes('class="card-media-link" href="') && read("js/render/cards.js").includes('class="card-name" href="'), "W-17 cards use real productHref links");
+assert(read("js/app.js").includes("e.metaKey||e.ctrlKey"), "W-17 plain clicks intercepted, modified clicks keep link behavior");
+assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") refreshFaqLang()'), "W-30 applyLang refreshes FAQ language");
+/* W-24: version.txt is the single source for every cache key. */
+{
+  const version = read("version.txt").trim();
+  const shellFiles = ["index.html", "admin.html", "store.html", "clear-cache.html", "panel.html", "css/admin.css", "js/admin/load-modules.js", "js/admin/i18n.js", "js/app.js"];
+  const stale = [];
+  for (const f of shellFiles) {
+    const text = read(f);
+    for (const m of text.matchAll(/\?v=(\d+\.\d+\.\d+)/g)) if (m[1] !== version) stale.push(f + " ?v=" + m[1]);
+    for (const m of text.matchAll(/var (?:HERE|STORE_V|ADMIN_V|V) = "(\d+\.\d+\.\d+)"/g)) if (m[1] !== version) stale.push(f + " literal " + m[1]);
+  }
+  if (stale.length) console.error("W-24 stale cache keys:", stale.slice(0, 10).join(", "));
+  assert(stale.length === 0, "W-24 every cache key equals version.txt (" + version + ")");
+  assert(read("scripts/build-store.sh").includes("stamp-version.js"), "W-24 build stamps cache keys from version.txt");
+}
+
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

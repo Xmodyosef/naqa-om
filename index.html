@@ -78,7 +78,7 @@
 <meta name="twitter:description" content="Skincare & makeup for Oman · WhatsApp order" />
 <meta name="twitter:image" content="https://xmodyosef.github.io/naqa-om/media/og/twitter-home.jpg" />
 <!-- PWA -->
-<link rel="manifest" href="manifest.webmanifest" />
+<!-- W-25: no PWA by decision — no manifest; sw.js only retires old registrations. -->
 <link rel="icon" href="media/icons/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" href="media/icons/icon-192.png" sizes="192x192" />
 <link rel="apple-touch-icon" href="media/icons/apple-touch-icon.png" />
@@ -410,7 +410,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     </div>
   </div>
   <div class="wrap" style="margin-top:18px;font-size:.8rem">
-    © <span id="yr"></span> <span id="copyLine">نقاء · Naqa · عُمان</span> · <a href="view-once.html" style="color:var(--rose-deep,#8d3048);font-weight:800;text-decoration:underline;text-underline-offset:3px">صورة لمرة واحدة</a>
+    © <span id="yr"></span> <span id="copyLine">نقاء · Naqa · عُمان</span>
   </div>
 </footer>
 
@@ -561,6 +561,8 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   function start() {
     load("js/firebase-config.js?v=1.1.4")
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"); })
+      .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"); })
+      .then(function () { if (window.naqaInitAppCheck) window.naqaInitAppCheck(); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"); })
       .then(function () { return load("js/cloud-overrides.js?v=1.1.4"); })
       .then(function () { return load("js/store-cloud-boot.js?v=1.1.4"); })

@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "وجه",
   "sku": "8809679696451",
   "price": 8.3,
-  "was": 11.858,
   "em": "✨",
   "imgs": [
     "media/products/p73_0.webp",

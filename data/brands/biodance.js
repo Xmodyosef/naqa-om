@@ -16,11 +16,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "قناع بيوكولاجين ريل ديب من بيودانس - 34ج ×4 قطع",
   "nameEn": "Biodance Bio-Collagen Real Deep Mask - 34g × 4ea",
   "descAr": "قناع بيوكولاجين ريل ديب من بيودانس من Biodance. راحة تُحسّ بعد الإزالة، مع حضور ببتيدات/كولاجين لـمرونة ونضارة في المظهر. الحجم ≈ 34 ج. يناسب ١–٣ مرات أسبوعياً. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Biodance Bio by Biodance. Comfort you notice after removal, with peptides/collagen support for a springier, fresher look. Size ≈ 34 g. Suits sensitive — watch the clock. Keep it cool-ish and cap it tight.",
+  "descEn": "Biodance Bio by Biodance. Comfort you notice after removal, with peptides/collagen support for a springier, fresher look. Size ≈ 34 g. Suits 1–3 times a week. Give it two steady weeks before you decide.",
   "useAr": "١) ١–٣ مرات أسبوعياً.\n٢) ابتعدي عن الجروح.\n٣) أكملي روتينك بعد الجلسة.",
-  "useEn": "1) Clean skin.\n2) 10–20 minutes (or as labeled).\n3) Remove or pat in + cream.\n4) Clay/acids: not daily.",
+  "useEn": "1) One to three times a week.\n2) Avoid broken skin.\n3) Finish your routine after the session.",
   "skinAr": "١–٣ مرات أسبوعياً",
-  "skinEn": "sensitive — watch the clock",
+  "skinEn": "1–3 times a week",
   "stock": 3
 }
 );

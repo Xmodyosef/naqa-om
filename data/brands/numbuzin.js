@@ -18,11 +18,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "تونر نومبوزين رقم 9 ناد+ بي دي آر إن لتفتيح وإشراقة البشرة - 150مل",
   "nameEn": "Numbuzin No.9 NAD+ PDRN Glow Boosting Toner - 150ml",
   "descAr": "تونر نومبوزين رقم 9 ناد+ بي دي آر إن لتفتيح وإشراقة… من Numbuzin. خفيف كأول طبقة، مع حضور ببتيدات/كولاجين لـمرونة ونضارة في المظهر. الحجم ≈ 150 مل. يناسب بعد كل غسول. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Numbuzin No.9 NAD+ PDRN Glow Boosting Toner by Numbuzin. Hydrates without bulk, with peptides/collagen support for a springier, fresher look. Size ≈ 150 ml. Suits water-thirsty skin. Give it two steady weeks before you decide.",
+  "descEn": "Numbuzin No.9 NAD+ PDRN Glow Boosting Toner by Numbuzin. A weightless first layer, with peptides/collagen support for a springier, fresher look. Size ≈ 150 ml. Suits after every cleanse. Keep it cool-ish and cap it tight.",
   "useAr": "١) فوراً بعد الغسول.\n٢) راحة اليد أو القطنة — بلا سحب.\n٣) بدون شطف → سيروم → مرطب.",
   "useEn": "1) Right after cleansing.\n2) Palms or pad — no dragging.\n3) No rinse → serum → cream.",
   "skinAr": "بعد كل غسول",
-  "skinEn": "water-thirsty skin",
+  "skinEn": "after every cleanse",
   "stock": 3
 },
 {
@@ -38,12 +38,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "وسادات نومبوزين رقم 5 المركزة بفيتامين نياسيناميد - 70 قطعة",
   "nameEn": "Numbuzin No.5 Vitamin Niacinamide Concentrated Pads- 70pads",
-  "descAr": "اختاري وسادات نومبوزين رقم 5 المركزة بفيتامين نياسيناميد حين تريدين نتيجة بلا تعقيد. من Numbuzin، يكمل ما تستخدمينه بفضل نياسيناميد. الحجم ≈ 70 قطعة. مُخصص تقريباً لـأول أسبوع للمراقبة. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Reach for Numbuzin No.5 Vitamin Niacinamide Concentrated Pads when you want results without a maze. From Numbuzin, comfortable with steady use thanks to niacinamide. Size ≈ 70 pcs. Aimed at watch week one. Keep it cool-ish and cap it tight.",
-  "useAr": "١) نظّفي → عالجي → احمي.\n٢) كمية معتدلة.\n٣) راقبي الأسبوع الأول.\n٤) SPF مع التفتيح أو الأحماض.",
-  "useEn": "1) Cleanse → treat → protect.\n2) Moderate amount.\n3) Watch week one.\n4) SPF with brightening or acids.",
-  "skinAr": "أول أسبوع للمراقبة",
-  "skinEn": "watch week one",
+  "descAr": "اختاري وسادات نومبوزين رقم 5 المركزة بفيتامين نياسيناميد حين تريدين نتيجة بلا تعقيد. من Numbuzin، خفيف كأول طبقة بفضل نياسيناميد. الحجم ≈ 70 قطعة. مُخصص تقريباً لـالدهنية المنتعشة. انتظمي أسبوعين قبل الحكم النهائي.",
+  "descEn": "Reach for Numbuzin No.5 Vitamin Niacinamide Concentrated Pads when you want results without a maze. From Numbuzin, a weightless first layer thanks to niacinamide. Size ≈ 70 pcs. Aimed at oily that wants a refresh. Give it two steady weeks before you decide.",
+  "useAr": "١) بشرة نظيفة.\n٢) مرّري التونر/الوسادة.\n٣) إن كان مقشّراً: ليس بالضرورة يومياً.",
+  "useEn": "1) Clean skin.\n2) Sweep the toner or pad over.\n3) If exfoliating: not necessarily daily.",
+  "skinAr": "الدهنية المنتعشة",
+  "skinEn": "oily that wants a refresh",
   "stock": 3
 },
 {
@@ -62,12 +62,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "كريم العين نومبوزين رقم 9 بالريتينول لشد منطقة اسفل العين - 10مل",
   "nameEn": "Numbuzin No.9 Retinol Intense Eye Cream - 30ml",
-  "descAr": "كريم العين نومبوزين رقم 9 بالريتينول لشد منطقة اسفل… من Numbuzin. مخملي على الخدود الجافة، مع حضور ريتينويد لـملمس أنعم ومظهر خطوط أدق. الحجم ≈ 10 مل. يناسب الجافة والمحتاجة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Numbuzin No.9 Retinol Intense Eye Cream by Numbuzin. Velvet on dry cheeks, with retinoid care for smoother texture and a softer look of fine lines. Size ≈ 30 ml. Suits sensitive dry skin. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) دفّئي الكمية بين الأصابع.\n٢) ربّتي حتى تختفي.\n٣) القليل اليومي أهدى من الكثير مرة واحدة.",
-  "useEn": "1) After serum or right after cleanse.\n2) Pea-size for face + a little neck.\n3) SPF over it in the morning.\n4) Extra on dry cheeks at night.",
-  "skinAr": "الجافة والمحتاجة",
-  "skinEn": "sensitive dry skin",
+  "descAr": "كريم العين نومبوزين رقم 9 بالريتينول لشد منطقة اسفل… من Numbuzin. نظرة أهدأ مع الانتظام، مع حضور ريتينويد لـملمس أنعم ومظهر خطوط أدق. الحجم ≈ 10 مل. يناسب محيط العين الحساس. خزّنيها في مكان معتدل وأغلقي الغطاء.",
+  "descEn": "Numbuzin No.9 Retinol Intense Eye Cream by Numbuzin. A calmer look with steady use, with retinoid care for smoother texture and a softer look of fine lines. Size ≈ 30 ml. Suits sensitive eye area. Keep it cool-ish and cap it tight.",
+  "useAr": "١) لا تقتربي من خط الرموش.\n٢) للرولر: مرّري من الداخل للخارج.\n٣) توقفي عند اللسع المستمر.\n٤) SPF نهاراً حول العين أيضاً.",
+  "useEn": "1) Keep off the lash line.\n2) Roller: glide inner to outer.\n3) Stop if stinging persists.\n4) Daytime SPF around eyes too.",
+  "skinAr": "محيط العين الحساس",
+  "skinEn": "sensitive eye area",
   "stock": 3
 },
 {
@@ -86,11 +86,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "تونر نومبوزين رقم 1 العشبي لتهدئة البشرة - 300مل",
   "nameEn": "Numbuzin No.1 Pure-Full Calming Herb Toner - 300ml",
   "descAr": "تونر نومبوزين رقم 1 العشبي لتهدئة البشرة. قصة قصيرة: تنظيف/عناية/حماية حسب نوعه، وNumbuzin هنا لتسهيل اليوم. مائي ومنعش كرشة ماء. الحجم ≈ 300 مل. الدهنية المنتعشة. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Numbuzin No.1 Pure. Short story: cleanse, treat, or protect as labeled — Numbuzin keeps the day simple. Hydrates without bulk. Size ≈ 300 ml. Water-thirsty skin. Keep it cool-ish and cap it tight.",
+  "descEn": "Numbuzin No.1 Pure. Short story: cleanse, treat, or protect as labeled — Numbuzin keeps the day simple. Water-fresh like a soft splash. Size ≈ 300 ml. Oily that wants a refresh. Give it two steady weeks before you decide.",
   "useAr": "١) فوراً بعد الغسول.\n٢) راحة اليد أو القطنة — بلا سحب.\n٣) بدون شطف → سيروم → مرطب.",
   "useEn": "1) Right after cleansing.\n2) Palms or pad — no dragging.\n3) No rinse → serum → cream.",
   "skinAr": "الدهنية المنتعشة",
-  "skinEn": "water-thirsty skin",
+  "skinEn": "oily that wants a refresh",
   "stock": 3
 }
 );

@@ -15,11 +15,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "جل التنظيف المضاد للتصبغات من يوسيرين - 200مل",
   "nameEn": "Eucerin Anti-Pigment Cleansing Gel - 200ml",
   "descAr": "لماذا Eucerin هنا؟ لأن جل التنظيف المضاد للتصبغات من يوسيرين يقدّم خطوة واحدة واضحة: ينظّف ويترك البشرة مرتاحة. بدون ضجيج وعود طويلة. الحجم ≈ 200 مل. لـبعد مكياج كخطوة أولى. الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  "descEn": "Why Eucerin? Because Eucerin Anti does one clear job: no tight squeak after rinse. No long promise list. Size ≈ 200 ml. For sensitive with a milder formula. Give it two steady weeks before you decide.",
+  "descEn": "Why Eucerin? Because Eucerin Anti does one clear job: cleans and leaves skin at ease. No long promise list. Size ≈ 200 ml. For after makeup as step one. Quiet beauty loves a short, steady routine.",
   "useAr": "١) أول خطوة صباحًا ومساءً.\n٢) تجنّبي الماء المغلي.\n٣) إن شدّ الوجه، قصّري الوقت.",
-  "useEn": "1) Lukewarm water.\n2) 20–30 seconds, full rinse.\n3) Pat dry.\n4) Heavy makeup: oil first, then this.",
+  "useEn": "1) First step, morning and night.\n2) Avoid hot water.\n3) If skin feels tight, shorten the time.",
   "skinAr": "بعد مكياج كخطوة أولى",
-  "skinEn": "sensitive with a milder formula",
+  "skinEn": "after makeup as step one",
   "stock": 3
 },
 {
@@ -35,11 +35,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "لوشن تخفيف الخشونة من يوسيرين - 500مل",
   "nameEn": "Eucerin‏ Roughness Relief Lotion - 500ml",
   "descAr": "لماذا Eucerin هنا؟ لأن لوشن تخفيف الخشونة من يوسيرين يقدّم خطوة واحدة واضحة: يمتص بمعدل مريح للجسم. بدون ضجيج وعود طويلة. الحجم ≈ 500 مل. لـبعد الاستحمام. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Why Eucerin? Because Eucerin‏ Roughness Relief Lotion does one clear job: absorbs at a body-friendly pace. No long promise list. Size ≈ 500 ml. For most types. Give it two steady weeks before you decide.",
-  "useAr": "١) بعد الحمام على بشرة نديّة.\n٢) من الأطراف للداخل.\n٣) ركّزي على الكوعين والساقين.\n٤) صباح أو مساء.",
-  "useEn": "1) After shower, skin still damp.\n2) Limbs toward center.\n3) Elbows and dry legs again.\n4) Morning or night.",
+  "descEn": "Why Eucerin? Because Eucerin‏ Roughness Relief Lotion does one clear job: absorbs at a body-friendly pace. No long promise list. Size ≈ 500 ml. For after shower. Keep it cool-ish and cap it tight.",
+  "useAr": "١) طبقة أرق صباحاً، أغنى مساءً.\n٢) على بشرة رطبة قليلاً.\n٣) دلّكي حتى الامتصاص.\n٤) أعيدي على المناطق الجافة.",
+  "useEn": "1) Thinner layer by day, richer at night.\n2) On slightly damp skin.\n3) Massage until absorbed.\n4) Repeat on dry areas.",
   "skinAr": "بعد الاستحمام",
-  "skinEn": "most types",
+  "skinEn": "after shower",
   "stock": 3
 }
 );

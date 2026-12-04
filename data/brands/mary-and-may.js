@@ -17,12 +17,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "كريم العين ماري أند ماي بالترانيكساميك والغلوتاثيون لتفتيح الهالات - 30ج",
   "nameEn": "Mary&May Tranexamic Acid + Glutathione Eye Cream - 30ml",
-  "descAr": "رقيق في الإحساس، صادق في الدور — كريم العين ماري أند ماي بالترانيكساميك والغلوتاثيون…. علامة Mary&May تعتمد لمسة ترانكساميك. مخملي على الخدود الجافة. الحجم ≈ 30 مل. يناسب مساءً لمعظم الأنواع. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Soft to the touch, honest in role — Mary&May Tranexamic Acid + Glutathione Eye Cream. Mary&May leans on tranexamic acid. Rich yet breathable. Size ≈ 30 ml. Best with sensitive dry skin. Keep it cool-ish and cap it tight.",
-  "useAr": "١) دفّئي الكمية بين الأصابع.\n٢) ربّتي حتى تختفي.\n٣) القليل اليومي أهدى من الكثير مرة واحدة.",
-  "useEn": "1) After serum or right after cleanse.\n2) Pea-size for face + a little neck.\n3) SPF over it in the morning.\n4) Extra on dry cheeks at night.",
-  "skinAr": "مساءً لمعظم الأنواع",
-  "skinEn": "sensitive dry skin",
+  "descAr": "رقيق في الإحساس، صادق في الدور — كريم العين ماري أند ماي بالترانيكساميك والغلوتاثيون…. علامة Mary&May تعتمد لمسة ترانكساميك. نظرة أهدأ مع الانتظام. الحجم ≈ 30 مل. يناسب كمية صغيرة جداً. خزّنيها في مكان معتدل وأغلقي الغطاء.",
+  "descEn": "Soft to the touch, honest in role — Mary&May Tranexamic Acid + Glutathione Eye Cream. Mary&May leans on tranexamic acid. A calmer look with steady use. Size ≈ 30 ml. Best with tiny amounts only. Keep it cool-ish and cap it tight.",
+  "useAr": "١) لا تقتربي من خط الرموش.\n٢) للرولر: مرّري من الداخل للخارج.\n٣) توقفي عند اللسع المستمر.\n٤) SPF نهاراً حول العين أيضاً.",
+  "useEn": "1) Keep off the lash line.\n2) Roller: glide inner to outer.\n3) Stop if stinging persists.\n4) Daytime SPF around eyes too.",
+  "skinAr": "كمية صغيرة جداً",
+  "skinEn": "tiny amounts only",
   "stock": 3
 }
 );

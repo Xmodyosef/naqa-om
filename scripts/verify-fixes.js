@@ -13,6 +13,7 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") refreshFaqLang()'), "W-30 applyLang refreshes FAQ language");
 /* W-24: version.txt is the single source for every cache key. */
 {
   const version = read("version.txt").trim();

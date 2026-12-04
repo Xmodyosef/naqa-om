@@ -78,6 +78,7 @@ function applyLang(){
   $("#waFooter").textContent=T("orders");
   $("#footBlurb").innerHTML=(T("footAbout")||T("blurb")||"")+"<br/>www.naqa.om";
   if(typeof syncShipMarquee==="function") syncShipMarquee();
+  if(typeof refreshFaqLang==="function") refreshFaqLang();
   const quiz=$("#heroQuiz"); if(quiz) quiz.textContent=T("quizBtn");
   document.title = openProductId ? (pname(products.find(x=>x.id===openProductId)||{})+" · Naqa") : T("docTitle");
 

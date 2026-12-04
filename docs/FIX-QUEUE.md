@@ -59,7 +59,7 @@
 - [x] **W-59** نصوص منتجات: مفاتيح دلالية زوجية AR/EN؛ أدوات حرارية ≠ شامبو؛ قلل القوالب المكررة.
 - [x] **W-60** SEO barcode: سعر نهائي = حزمة+overrides؛ أعد التوليد عند تغيّر سعر.
 - [x] **W-64** هيرو: `dataset.bound`؛ لا تراكم `pointerdown`؛ احذف التنفيذ الميت في catalogs إن وُجد.
-- [ ] **W-66** CI: مسارات `data/**` و`index.html` و`js/hero-swipe.js` و`js/sheet/**`؛ فشل Terser = فشل؛ مدقق PII/صور/calc؛ تقليل `eval`.
+- [x] **W-66** CI: مسارات `data/**` و`index.html` و`js/hero-swipe.js` و`js/sheet/**` (خطوة المسارات في workflow بانتظار صلاحية Workflows من المالك)؛ فشل Terser = فشل؛ مدقق PII/صور/calc؛ تقليل `eval`.
 
 ---
 

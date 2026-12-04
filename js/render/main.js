@@ -272,7 +272,8 @@ function naqaOverridesSig(map) {
     var parts = [];
     for (var i = 0; i < keys.length; i++) {
       var o = map[keys[i]] || {};
-      parts.push(keys[i] + ":" + (o.hidden ? 1 : 0) + ":" + (o.price != null ? o.price : "") + ":" + (o.stock != null ? o.stock : "") + ":" + (o.nameAr || o.nameEn || ""));
+      /* W-36: broader signature — any rendered field change re-renders */
+      parts.push(keys[i] + ":" + (o.hidden ? 1 : 0) + ":" + (o._del ? 1 : 0) + ":" + (o.price != null ? o.price : "") + ":" + (o.was != null ? o.was : "") + ":" + (o.stock != null ? o.stock : "") + ":" + (o.nameAr || "") + ":" + (o.nameEn || "") + ":" + (o.brand || "") + ":" + (o.cat || "") + ":" + (o.sku || "") + ":" + (o.addedAt || "") + ":" + (Array.isArray(o.imgs) ? o.imgs.join(",") : "") + ":" + String(o.descAr || "").length + ":" + String(o.descEn || "").length + ":" + (o.updatedAt || ""));
     }
     return parts.join("|");
   } catch (e) { return String(Date.now()); }

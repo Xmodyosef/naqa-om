@@ -6,6 +6,13 @@ APP=(js/config.js js/scroll-lock.js js/theme.js js/brands-logos.js js/core.js js
 for f in "${APP[@]}"; do cat "$f" >> /tmp/app.concat.js; echo ";" >> /tmp/app.concat.js; done
 npx --yes terser@5.51.4 /tmp/app.concat.js -c passes=2 -m --safari10 -o js/store.min.js
 node scripts/build-products-bundle.js
+# W-36: admin buttons bundle is generated, never hand-edited
+: > js/admin/buttons.bundle.js
+for f in bind home orders products customers finance reviews settings; do
+  echo "/* ===== ${f}.js ===== */" >> js/admin/buttons.bundle.js
+  cat "js/admin/buttons/${f}.js" >> js/admin/buttons.bundle.js
+  echo "" >> js/admin/buttons.bundle.js
+done
 # css
 python3 - <<'PY'
 import re

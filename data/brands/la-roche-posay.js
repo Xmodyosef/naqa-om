@@ -17,9 +17,9 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "بلسم البشرة الجافة سيكابلاست بوم بي 5 لاروش بوزيه - 40مل",
   "nameEn": "Cicaplast Balm B5 For Dry Skin Irritations - 40ml",
   "descAr": "بلسم البشرة الجافة سيكابلاست بوم بي 5 لاروش بوزيه من La Roche-Posay. غني ومطمئن، مع حضور خلاصة مهدّئة لـهدوء للاحمرار والتهيج الخفيف. الحجم ≈ 40 مل. يناسب البقع الجافة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Cicaplast Balm B5 For Dry Skin Irritations by La Roche-Posay. A rescue layer for thirsty spots, with calming botanicals for calm for mild redness. Size ≈ 40 ml. Suits dry patches. Give it two steady weeks before you decide.",
-  "useAr": "١) على الجفاف أو آخر طبقة.\n٢) طبقة رقيقة.\n٣) أعيدي ليلاً.\n٤) بعيداً عن العين ما لم يُذكر.",
-  "useEn": "1) On dry spots or as last step.\n2) Thin layer.\n3) Again at night if needed.\n4) Away from eyes unless labeled.",
+  "descEn": "Cicaplast Balm B5 For Dry Skin Irritations by La Roche-Posay. Rich and reassuring, with calming botanicals for calm for mild redness. Size ≈ 40 ml. Suits dry patches. Keep it cool-ish and cap it tight.",
+  "useAr": "١) دفّئي قليلاً بين الأصابع.\n٢) على الشفاه أو البقع الجافة.\n٣) طبقة أخيرة ليلاً للقفل.\n٤) أعيدي عند الشد.",
+  "useEn": "1) Warm a little between fingers.\n2) On lips or dry patches.\n3) Last layer at night to seal.\n4) Reapply when tight.",
   "skinAr": "البقع الجافة",
   "skinEn": "dry patches",
   "stock": 3

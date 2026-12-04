@@ -12,7 +12,77 @@ const src = fs.readFileSync(path.join(root, "data/products.bundle.js"), "utf8");
 const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
-const products = (ctx.window.NAQA_PRODUCTS || []).filter((p) => p && !p.hidden);
+const bundleProducts = (ctx.window.NAQA_PRODUCTS || []).filter((p) => p);
+
+/* W-60: final SEO product = bundle + published data/overrides.json — the same
+   static snapshot the storefront trusts (js/app.js boot fetch). Live Firestore
+   overrides are NOT baked into static pages; a cloud-only price change needs
+   the static snapshot updated, then this script re-run. Merge mirrors
+   js/core.js mergeOverrides for the fields SEO pages use. */
+const overridesPath = path.join(root, "data/overrides.json");
+const overrides = fs.existsSync(overridesPath)
+  ? JSON.parse(fs.readFileSync(overridesPath, "utf8"))
+  : {};
+const ovMap = overrides && typeof overrides === "object" ? overrides : {};
+
+function normImgPath(u) {
+  return String(u || "").trim().replace(/^\//, "");
+}
+
+let ovApplied = 0;
+let ovPriceChanged = 0;
+const mergedProducts = bundleProducts.map((p) => Object.assign({}, p));
+
+/* Inject admin-created products published in the static snapshot (_new). */
+Object.keys(ovMap).forEach((id) => {
+  const o = ovMap[id];
+  if (!o || !o._new) return;
+  if (mergedProducts.some((p) => String(p.id) === String(id))) return;
+  mergedProducts.push({
+    id: /^\d+$/.test(String(id)) ? Number(id) : id,
+    brand: o.brand || "",
+    cat: o.cat || "",
+    sku: o.sku || "",
+    price: o.price != null && o.price !== "" ? Number(o.price) : 0,
+    was: o.was != null && o.was !== "" ? Number(o.was) : undefined,
+    stock: o.stock != null && o.stock !== "" ? Number(o.stock) : 3,
+    imgs: Array.isArray(o.imgs) ? o.imgs.filter(Boolean).slice(0, 6) : [],
+    nameAr: o.nameAr || "",
+    nameEn: o.nameEn || "",
+    descAr: o.descAr || "",
+    descEn: o.descEn || "",
+    hot: !!o.hot,
+    hidden: !!o.hidden,
+    _new: true
+  });
+});
+
+mergedProducts.forEach((p) => {
+  const o = ovMap[p.id] || ovMap[String(p.id)];
+  if (!o || typeof o !== "object") return;
+  ovApplied++;
+  if (o.price != null && o.price !== "") {
+    if (Number(o.price) !== Number(p.price)) ovPriceChanged++;
+    p.price = Number(o.price);
+  }
+  if (o.was != null && o.was !== "") p.was = Number(o.was);
+  if (o.stock != null && o.stock !== "") p.stock = Number(o.stock);
+  if (Object.prototype.hasOwnProperty.call(o, "hidden")) p.hidden = !!o.hidden;
+  if (Object.prototype.hasOwnProperty.call(o, "hot")) p.hot = !!o.hot;
+  ["nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "brand", "cat", "sku", "em"].forEach((k) => {
+    if (o[k] != null && o[k] !== "") p[k] = o[k];
+  });
+  const rem = {};
+  (o.removedImgs || []).forEach((u) => { rem[normImgPath(u)] = 1; });
+  if (Array.isArray(o.imgs) && o.imgs.filter(Boolean).length) {
+    /* non-empty override gallery wins; an empty array never wipes (wipe guard) */
+    p.imgs = o.imgs.map((u) => String(u || "").trim()).filter(Boolean).slice(0, 6);
+  } else if (o.removedImgs && o.removedImgs.length) {
+    p.imgs = (p.imgs || []).filter((u) => u && !rem[normImgPath(u)]);
+  }
+});
+
+const products = mergedProducts.filter((p) => p && !p.hidden);
 const base = "https://xmodyosef.github.io/naqa-om";
 const outBarcode = path.join(root, "barcode");
 const outP = path.join(root, "p");
@@ -69,6 +139,59 @@ for (const ent of fs.readdirSync(root)) {
   } catch (e) {}
 }
 
+/* AGENTS §29 guard: regeneration must not silently drop or retarget an
+   existing p/ redirect. Compare the planned redirect map with what is on
+   disk BEFORE deleting anything; abort unless the removal is explicit. */
+function plannedRedirects() {
+  const map = {};
+  for (const p of products) {
+    const slug = slugOf(p);
+    if (!slug || RESERVED.has(slug.toLowerCase())) continue;
+    const url = base + "/barcode/" + encodeURIComponent(slug) + "/";
+    for (const leg of [slug, String(p.id)]) {
+      if (leg) map[leg] = url;
+    }
+  }
+  return map;
+}
+
+function existingRedirects() {
+  const map = {};
+  if (!fs.existsSync(outP)) return map;
+  for (const leg of fs.readdirSync(outP)) {
+    const idx = path.join(outP, leg, "index.html");
+    if (!fs.existsSync(idx)) continue;
+    const m = fs.readFileSync(idx, "utf8").match(/location\.replace\(("(?:[^"\\]|\\.)*")\)/);
+    if (m) {
+      try { map[leg] = JSON.parse(m[1]); } catch (e) {}
+    }
+  }
+  return map;
+}
+
+(function guardRedirects() {
+  const planned = plannedRedirects();
+  const existing = existingRedirects();
+  const lost = Object.keys(existing).filter(
+    (leg) => !(leg in planned) || planned[leg] !== existing[leg]
+  );
+  if (!lost.length) return;
+  const sample = lost.slice(0, 20).map(
+    (leg) => "  p/" + leg + "/ -> " + existing[leg] + (leg in planned ? " (would become " + planned[leg] + ")" : " (would be removed)")
+  );
+  if (process.env.NAQA_SEO_ALLOW_REDIRECT_REMOVAL !== "1") {
+    console.error(
+      "SEO ABORT (AGENTS §29): regeneration would drop/retarget " + lost.length +
+      " existing p/ redirect(s):\n" + sample.join("\n") +
+      (lost.length > 20 ? "\n  … and " + (lost.length - 20) + " more" : "") +
+      "\nNothing was deleted. If this removal is intended (e.g. a product was" +
+      "\nhidden on purpose), re-run with NAQA_SEO_ALLOW_REDIRECT_REMOVAL=1."
+    );
+    process.exit(1);
+  }
+  console.warn("SEO: NAQA_SEO_ALLOW_REDIRECT_REMOVAL=1 — dropping/retargeting " + lost.length + " redirect(s):\n" + sample.join("\n"));
+})();
+
 /* Reset barcode/ and p/ */
 if (fs.existsSync(outBarcode)) fs.rmSync(outBarcode, { recursive: true, force: true });
 if (fs.existsSync(outP)) fs.rmSync(outP, { recursive: true, force: true });
@@ -105,7 +228,7 @@ for (const p of products) {
       url,
       priceCurrency: "OMR",
       price: price.toFixed(3),
-      availability: "https://schema.org/InStock",
+      availability: Number(p.stock) === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition"
     }
   };
@@ -189,5 +312,9 @@ console.log(
   "| redirects =",
   redirCount,
   "| sitemap urls =",
-  urls.length
+  urls.length,
+  "| overrides applied =",
+  ovApplied,
+  "| prices changed by overrides =",
+  ovPriceChanged
 );

@@ -14,9 +14,9 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "شامبو وبلسم نيتروجينا تي/جيل 2 في 1 لعلاج مشاكل فروة الرأس - 250مل",
   "nameEn": "Neutrogena T/Gel 2In1 Scalp 250Ml Shampoo And Conditioner - 250ml",
   "descAr": "شامبو وبلسم نيتروجينا تي/جيل 2 في 1 لعلاج مشاكل فرو… من Neutrogena. لون أو لمعان حسب الصيغة. الحجم ≈ 250 مل. يناسب يومياً بلا إزعاج. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Neutrogena T/Gel 2In1 Scalp 250Ml Shampoo And Condition… by Neutrogena. Tint or shine by formula. Size ≈ 250 ml. Suits daily without fuss. Keep it cool-ish and cap it tight.",
-  "useAr": "١) شفاه نظيفة.\n٢) من الوسط للخارج.\n٣) لمسة خلال اليوم.\n٤) ليلاً أغنى إن كان مرطباً.",
-  "useEn": "1) Clean lips.\n2) Center to outer edge.\n3) Touch up through the day.\n4) Richer layer at night if balm/mask.",
+  "descEn": "Neutrogena T/Gel 2In1 Scalp 250Ml Shampoo And Condition… by Neutrogena. Tint or shine by formula. Size ≈ 250 ml. Suits daily without fuss. Give it two steady weeks before you decide.",
+  "useAr": "١) رطّبي الشفاه أولاً إن جفّت.\n٢) امسحي الزائد بمنديل.\n٣) طبقة لون خفيفة.\n٤) أعيدي بعد الأكل.",
+  "useEn": "1) Moisturize lips first if dry.\n2) Blot excess with a tissue.\n3) Light color layer.\n4) Reapply after eating.",
   "skinAr": "يومياً بلا إزعاج",
   "skinEn": "daily without fuss",
   "stock": 3

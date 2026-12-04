@@ -16,11 +16,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "قناع الشفاه المرطب الليلي بيري من لانيج - 20ج",
   "nameEn": "Laneige Lip Sleeping Mask [Berry] - 20g",
   "descAr": "لمسة LANEIGE في قناع الشفاه المرطب الليلي بيري من لانيج: مريح للحديث والقهوة. صيغة مباشرة تُحترم مع الوقت. الحجم ≈ 20 ج. يناسب الشفاه الجافة. الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  "descEn": "LANEIGE's touch in Laneige Lip Sleeping Mask [Berry]: tint or shine by formula. A direct formula that earns trust over time. Size ≈ 20 g. Fits all lip tones. Ongoing sting? Ease off or ask a pro.",
-  "useAr": "١) شفاه نظيفة.\n٢) من الوسط للخارج.\n٣) لمسة خلال اليوم.\n٤) ليلاً أغنى إن كان مرطباً.",
-  "useEn": "1) Clean lips.\n2) Center to outer edge.\n3) Touch up through the day.\n4) Richer layer at night if balm/mask.",
+  "descEn": "LANEIGE's touch in Laneige Lip Sleeping Mask [Berry]: comfortable through talk and coffee. A direct formula that earns trust over time. Size ≈ 20 g. Fits dry lips. Quiet beauty loves a short, steady routine.",
+  "useAr": "١) ابدئي من المنتصف.\n٢) حدّدي الحواف بخفة.\n٣) طبقة ثانية للون أعمق.\n٤) أزيلي بلطف مساءً.",
+  "useEn": "1) Start at the center.\n2) Feather the edges lightly.\n3) Second layer for deeper color.\n4) Remove gently at night.",
   "skinAr": "الشفاه الجافة",
-  "skinEn": "all lip tones",
+  "skinEn": "dry lips",
   "stock": 3
 }
 );

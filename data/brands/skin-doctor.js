@@ -13,12 +13,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "سيرم الشعر بالكيراتين الحريري اللامع - 100مل",
   "nameEn": "Keratin Silkiness Shine Hair Serum - 100ml",
-  "descAr": "سيرم الشعر بالكيراتين الحريري اللامع من Skin Doctor. يسهّل التصفيف. الحجم ≈ 100 مل. يناسب فروة تحتاج انتعاشاً. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-  "descEn": "Keratin Silkiness Shine Hair Serum by Skin Doctor. Respects scalp and lengths. Size ≈ 100 ml. Suits match hair and scalp. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) شامبو للفروة، بلسم للأطراف، سيروم حسب العبوة.\n٢) ابدئي بقليل.\n٣) لا تُشبعي الخصل.\n٤) أسبوعان–ثلاثة للفرق الأوضح.",
-  "useEn": "1) Shampoo scalp, condition lengths, leave-in as labeled.\n2) Start small.\n3) Don’t drench the hair.\n4) Two–three weeks for a clearer change.",
-  "skinAr": "فروة تحتاج انتعاشاً",
-  "skinEn": "match hair and scalp",
+  "descAr": "سيرم الشعر بالكيراتين الحريري اللامع من Skin Doctor. يروّض النفشة دون دهنية. الحجم ≈ 100 مل. يناسب بعيداً عن الجذور. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
+  "descEn": "Keratin Silkiness Shine Hair Serum by Skin Doctor. Tames frizz without grease. Size ≈ 100 ml. Suits away from roots. Ongoing sting? Ease off or ask a pro.",
+  "useAr": "١) قبل التصفيف لحماية اللمعان.\n٢) أو لمسة أخيرة بعد التصفيف.\n٣) القليل يكفي دائماً.\n٤) لا تلمسي الجذور.",
+  "useEn": "1) Before styling for shine.\n2) Or a final touch after styling.\n3) A little is always enough.\n4) Keep away from roots.",
+  "skinAr": "بعيداً عن الجذور",
+  "skinEn": "away from roots",
   "stock": 3
 }
 );

@@ -16,12 +16,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "برايمر فائق التثبيت ذا فيس جلو من نيكس - 35مل",
   "nameEn": "NYX The Face Glue Gripping Primer - 35ml",
-  "descAr": "لمسة NYX في برايمر فائق التثبيت ذا فيس جلو من نيكس: يبني التغطية بهدوء. صيغة مباشرة تُحترم مع الوقت. الحجم ≈ 35 مل. يناسب مكياج يومي هادئ. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "NYX's touch in NYX The Face Glue Gripping Primer: builds coverage quietly. A direct formula that earns trust over time. Size ≈ 35 ml. Fits combo to dry. Keep it cool-ish and cap it tight.",
-  "useAr": "١) بشرة مرطّبة (+ SPF نهاراً).\n٢) كمية قليلة ووزّعي.\n٣) غطّي بطبقات خفيفة.\n٤) ثبّتي عند الحاجة.",
-  "useEn": "1) Moisturized skin (+ SPF by day).\n2) Start small and blend.\n3) Build in thin layers.\n4) Set for longer wear.",
-  "skinAr": "مكياج يومي هادئ",
-  "skinEn": "combo to dry",
+  "descAr": "لمسة NYX في برايمر فائق التثبيت ذا فيس جلو من نيكس: أساس هادئ للمكياج. صيغة مباشرة تُحترم مع الوقت. الحجم ≈ 35 مل. يناسب طبقات رقيقة أفضل. خزّنيها في مكان معتدل وأغلقي الغطاء.",
+  "descEn": "NYX's touch in NYX The Face Glue Gripping Primer: a calm base for makeup. A direct formula that earns trust over time. Size ≈ 35 ml. Fits thin layers work best. Keep it cool-ish and cap it tight.",
+  "useAr": "١) اختبري الدرجة على خط الفك.\n٢) طبقة رقيقة أولاً.\n٣) زيدي فقط حيث تحتاجين تغطية.\n٤) رشة تثبيت خفيفة في النهاية.",
+  "useEn": "1) Check the shade along the jaw.\n2) Thin layer first.\n3) Add only where coverage is needed.\n4) Light setting mist to finish.",
+  "skinAr": "طبقات رقيقة أفضل",
+  "skinEn": "thin layers work best",
   "stock": 3
 }
 );

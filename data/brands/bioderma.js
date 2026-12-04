@@ -14,11 +14,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "كريم بيوديرما بيجمنتبيو لتفتيح المناطق الحساسة وتوحيد اللون - 75مل",
   "nameEn": "Bioderma Pigmentbio Sensitive Areas - 75ml",
   "descAr": "كريم بيوديرما بيجمنتبيو لتفتيح المناطق الحساسة وتوح… من Bioderma. كريمي يغلّف بلطف. الحجم ≈ 75 مل. يناسب مساءً لمعظم الأنواع. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-  "descEn": "Bioderma Pigmentbio Sensitive Areas by Bioderma. Creamy wrap without a mask feel. Size ≈ 75 ml. Suits combo in dry weather. Quiet beauty loves a short, steady routine.",
+  "descEn": "Bioderma Pigmentbio Sensitive Areas by Bioderma. Creamy wrap without a mask feel. Size ≈ 75 ml. Suits nights for most types. Ongoing sting? Ease off or ask a pro.",
   "useAr": "١) بعد السيروم أو مباشرة بعد الغسول.\n٢) حبة بازيلاء للوجه + قليل للرقبة.\n٣) صباحاً SPF فوقه.\n٤) مساءً زيدي على الخدود الجافة.",
   "useEn": "1) After serum or right after cleanse.\n2) Pea-size for face + a little neck.\n3) SPF over it in the morning.\n4) Extra on dry cheeks at night.",
   "skinAr": "مساءً لمعظم الأنواع",
-  "skinEn": "combo in dry weather",
+  "skinEn": "nights for most types",
   "stock": 3
 }
 );

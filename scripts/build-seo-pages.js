@@ -300,6 +300,29 @@ for (const p of products) {
   }
 }
 
+/* W-62: SKU aliases keep old barcode URLs alive after a correction.
+   Reads NAQA_SKU_ALIAS from js/core.js; each alias gets thin redirects
+   under barcode/<alias>/ and p/<alias>/ → the current barcode page. */
+{
+  const coreSrc = fs.readFileSync(path.join(root, "js/core.js"), "utf8");
+  const block = (coreSrc.match(/NAQA_SKU_ALIAS=\{([\s\S]*?)\};/) || [])[1] || "";
+  const aliasPairs = [...block.matchAll(/"([^"]+)":"([^"]+)"/g)];
+  const seenAlias = new Set();
+  for (const m of aliasPairs) {
+    const from = m[1], to = m[2];
+    if (!from || !to || seenAlias.has(from)) continue;
+    seenAlias.add(from);
+    const target = base + "/barcode/" + encodeURIComponent(to) + "/";
+    const redir = thinRedirect(target);
+    for (const baseDir of [outBarcode, outP]) {
+      const d = path.join(baseDir, from);
+      fs.mkdirSync(d, { recursive: true });
+      fs.writeFileSync(path.join(d, "index.html"), redir);
+      redirCount++;
+    }
+  }
+}
+
 let sm = '<?xml version="1.0" encoding="UTF-8"?>\n';
 sm += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 urls.forEach(function (u, i) {

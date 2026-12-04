@@ -110,6 +110,46 @@ for (const span of calcSpans) {
 }
 assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator spacing (" + calcSpans.length + " spans)" + (brokenCalc.length ? " — broken: " + brokenCalc.slice(0, 5).join(" | ") : ""));
 
+/* --- W-62: SKU kinds + EAN-13 check digits ---
+   13-digit SKUs must carry a valid EAN-13 check digit. The 17 known
+   exceptions below predate this guard; the owner verifies each against
+   the physical barcode, and any rename must add an alias in
+   NAQA_SKU_ALIAS (js/core.js) so old URLs keep working. New failures
+   fail this check. */
+{
+  const KNOWN_BADCHECK = new Set([
+    "127:9780201379438", "261:4059729274018", "286:3616303400100", "287:3616303400117",
+    "288:3616303500202", "289:3616303500219", "290:3616303500226", "317:3600522862899",
+    "318:3600522862905", "319:3600522862912", "320:3600523980001", "321:3600523980018",
+    "322:3600523980025", "323:3600523201001", "324:3600522863000", "325:3600523981002",
+    "326:3600523981012",
+  ]);
+  function ean13ok(s) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += Number(s[i]) * (i % 2 ? 3 : 1);
+    return (10 - (sum % 10)) % 10 === Number(s[12]);
+  }
+  let ean = 0, internal = 0;
+  const newBad = [];
+  const skuPairs = (products || []).map((p) => [null, String(p.id), String(p.sku || "")]);
+  for (const m of skuPairs) {
+    const sku = m[2];
+    if (/^\d{13}$/.test(sku)) {
+      if (ean13ok(sku)) ean++;
+      else if (!KNOWN_BADCHECK.has(m[1] + ":" + sku)) newBad.push(m[1] + ":" + sku);
+    } else internal++;
+  }
+  assert(skuPairs.length > 0, "W-62 SKU scan found products (" + skuPairs.length + ")");
+  assert(newBad.length === 0, "W-62 no new EAN-13 check-digit failures (valid " + ean + ", internal " + internal + ", known-bad " + KNOWN_BADCHECK.size + ")" + (newBad.length ? " — new: " + newBad.join(", ") : ""));
+  /* alias targets must exist as real SKUs */
+  const core = read("js/core.js");
+  const aliasBlock = (core.match(/NAQA_SKU_ALIAS=\{([\s\S]*?)\};/) || [])[1] || "";
+  const aliasTargets = [...aliasBlock.matchAll(/:"([^"]+)"/g)].map((m) => m[1]);
+  const skuSet = new Set(skuPairs.map((m) => m[2]));
+  const orphanTargets = aliasTargets.filter((t) => !skuSet.has(t));
+  assert(orphanTargets.length === 0, "W-62 every SKU alias target exists in the catalog" + (orphanTargets.length ? " — missing: " + orphanTargets.join(", ") : ""));
+}
+
 if (failures) {
   console.log("\nDATA CHECKS FAILED: " + failures);
   process.exit(1);

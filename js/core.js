@@ -103,7 +103,19 @@ function isReservedRoute(h){
   if(h.indexOf("shelf/")===0||h.indexOf("cat/")===0||h.indexOf("q/")===0||h.indexOf("b/")===0||h.indexOf("c/")===0) return true;
   return false;
 }
-/* Old internal codes that were never real barcodes → real EAN/SKU */
+/* W-62: SKU kinds — real EAN-13 (checksum-valid), 13-digit with a bad
+   check digit (verify against the physical barcode before renaming;
+   renaming needs an alias below), or an internal code. */
+function naqaSkuType(sku){
+  var s = String(sku || "").trim();
+  if(!/^[0-9]{13}$/.test(s)) return "internal";
+  var sum = 0;
+  for(var i = 0; i < 12; i++) sum += Number(s[i]) * (i % 2 ? 3 : 1);
+  return ((10 - (sum % 10)) % 10 === Number(s[12])) ? "ean13" : "ean13-badcheck";
+}
+/* Old internal codes that were never real barcodes → real EAN/SKU.
+   On any SKU correction add old → new here AND regenerate SEO so the
+   old barcode URL keeps redirecting (build-seo-pages reads this map). */
 var NAQA_SKU_ALIAS={
   "B0105":"8809447256221",
   "b0105":"8809447256221"

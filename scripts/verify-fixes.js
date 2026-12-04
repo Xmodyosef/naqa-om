@@ -133,6 +133,58 @@ for (const f of ["js/cart.js", "js/core.js", "js/store.min.js", "js/hero-swipe.j
   }
 }
 
+/* W-60: SEO barcode price must equal the final storefront price
+   (bundle + published data/overrides.json). Recompute the final price and
+   hidden state the same way js/core.js mergeOverrides does, then compare
+   every generated page and redirect. Drift here means build-seo-pages.js
+   was not re-run after a data/ price change. */
+assert(read("scripts/build-seo-pages.js").includes("data/overrides.json"), "W-60 SEO builder merges published overrides");
+{
+  const seoCtx = { window: {} };
+  vm.createContext(seoCtx);
+  vm.runInContext(read("data/products.bundle.js"), seoCtx);
+  const seoOv = JSON.parse(read("data/overrides.json"));
+  const seoProducts = (seoCtx.window.NAQA_PRODUCTS || []).map((p) => {
+    const o = seoOv[p.id] || seoOv[String(p.id)];
+    const f = { id: p.id, sku: p.sku, price: Number(p.price) || 0, hidden: !!p.hidden };
+    if (o && typeof o === "object") {
+      if (o.price != null && o.price !== "") f.price = Number(o.price);
+      if (Object.prototype.hasOwnProperty.call(o, "hidden")) f.hidden = !!o.hidden;
+      if (o.sku != null && o.sku !== "") f.sku = o.sku;
+    }
+    return f;
+  });
+  const priceBad = [];
+  const hiddenBad = [];
+  const redirBad = [];
+  let seoChecked = 0;
+  for (const f of seoProducts) {
+    const slug = String(f.sku || f.id || "").trim();
+    if (!slug) continue;
+    const pagePath = path.join(root, "barcode", slug, "index.html");
+    if (f.hidden) {
+      if (fs.existsSync(pagePath)) hiddenBad.push(f.id);
+      continue;
+    }
+    seoChecked++;
+    if (!fs.existsSync(pagePath)) { priceBad.push(f.id + ":missing"); continue; }
+    const html = fs.readFileSync(pagePath, "utf8");
+    const ld = html.match(/"price":"([\d.]+)"/);
+    if (!ld || ld[1] !== f.price.toFixed(3)) priceBad.push(f.id + ":" + (ld ? ld[1] : "?") + "!=" + f.price.toFixed(3));
+    const want = "https://xmodyosef.github.io/naqa-om/barcode/" + encodeURIComponent(slug) + "/";
+    for (const leg of [slug, String(f.id)]) {
+      const rp = path.join(root, "p", leg, "index.html");
+      if (!fs.existsSync(rp) || !fs.readFileSync(rp, "utf8").includes(want)) redirBad.push(leg);
+    }
+  }
+  if (priceBad.length) console.error("W-60 price drift:", priceBad.slice(0, 10).join(", "));
+  if (hiddenBad.length) console.error("W-60 hidden products with SEO pages:", hiddenBad.slice(0, 10).join(", "));
+  if (redirBad.length) console.error("W-60 broken p/ redirects:", redirBad.slice(0, 10).join(", "));
+  assert(seoChecked > 200 && priceBad.length === 0, "W-60 every barcode price equals final bundle+overrides price (" + seoChecked + " pages)");
+  assert(hiddenBad.length === 0, "W-60 hidden products have no barcode SEO page");
+  assert(redirBad.length === 0, "W-60 every p/ redirect targets its barcode page");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL PASSED");
 if (fail) process.exit(1);
 /* chain admin suite */

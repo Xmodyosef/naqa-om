@@ -18,11 +18,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "سيرم جلو ديب من بيوتي اوف جوسون بالأرز والألفا أربوتين - 30مل",
   "nameEn": "Beauty of Joseon Glow Deep Serum Rice + Alpha-Arbutin - 30ml",
   "descAr": "اختاري سيرم جلو ديب من بيوتي اوف جوسون بالأرز والألفا أربو… حين تريدين نتيجة بلا تعقيد. من Beauty of Joseon، يذوب على البشرة دون لزوجة. الحجم ≈ 30 مل. مُخصص تقريباً لـمعظم الأنواع — ابدئي بقطرات. الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  "descEn": "Reach for Beauty of Joseon Glow Deep Serum Rice + Alpha when you want results without a maze. From Beauty of Joseon, watery with a silk finish. Size ≈ 30 ml. Aimed at oily and combination. Ongoing sting? Ease off or ask a pro.",
+  "descEn": "Reach for Beauty of Joseon Glow Deep Serum Rice + Alpha when you want results without a maze. From Beauty of Joseon, melts in without a sticky film. Size ≈ 30 ml. Aimed at most types — start with drops. Quiet beauty loves a short, steady routine.",
   "useAr": "١) وجه نظيف ورطب قليلاً.\n٢) نقطة على الخد والجبهة والذقن، ثم توزيع.\n٣) دقيقة صبر ثم الكريم.\n٤) محيط العين فقط إن صُمّم لذلك.",
-  "useEn": "1) Clean skin; toner first if you use one.\n2) 2–3 drops — press from center out.\n3) Cream on top. AM: SPF.\n4) Retinoids/acids: night, slowly.",
+  "useEn": "1) Clean, slightly damp face.\n2) Dot cheeks, forehead, chin; spread.\n3) Wait a minute, then cream.\n4) Eye area only if the formula is made for it.",
   "skinAr": "معظم الأنواع — ابدئي بقطرات",
-  "skinEn": "oily and combination",
+  "skinEn": "most types — start with drops",
   "stock": 3
 },
 {
@@ -39,11 +39,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "واقي شمس بيوتي أوف جوسون رايس بروبيوتيك معامل حماية 50+ - 50 مل",
   "nameEn": "Beauty of Joseon Relief Sun Rice + Probiotics SPF50+ PA++++ - 50ml",
   "descAr": "لماذا Beauty of Joseon هنا؟ لأن واقي شمس بيوتي أوف جوسون رايس بروبيوتيك معامل حماية… يقدّم خطوة واحدة واضحة: نهاري لا يثقل. المكوّن الأبرز: حماية SPF (درع نهاري أساسي). الحجم ≈ 50 مل. لـبعد العناية الصباحية. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Why Beauty of Joseon? Because Beauty of Joseon Relief Sun Rice + Probiotics SPF50+ PA… does one clear job: protects and sits under makeup. Standout: SPF protection (essential daytime defense). Size ≈ 50 ml. For under makeup. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) آخر عناية صباحية.\n٢) كمية إصبعين تقريباً للوجه والرقبة.\n٣) دقيقة قبل المكياج.\n٤) أعيدي في الشمس الطويلة.",
-  "useEn": "1) Last morning step.\n2) About two fingers for face and neck.\n3) One minute before makeup.\n4) Reapply in long sun.",
+  "descEn": "Why Beauty of Joseon? Because Beauty of Joseon Relief Sun Rice + Probiotics SPF50+ PA… does one clear job: daytime without heaviness. Standout: SPF protection (essential daytime defense). Size ≈ 50 ml. For after morning care. Give it two steady weeks before you decide.",
+  "useAr": "١) صباحاً بعد المرطب.\n٢) وزّعي على الوجه والرقبة والأذنين.\n٣) انتظري قبل المكياج.\n٤) لا تقللي الكمية عن إصبعين.",
+  "useEn": "1) Morning, after moisturizer.\n2) Cover face, neck, and ears.\n3) Wait before makeup.\n4) Do not use less than two fingers' worth.",
   "skinAr": "بعد العناية الصباحية",
-  "skinEn": "under makeup",
+  "skinEn": "after morning care",
   "stock": 3
 },
 {
@@ -63,11 +63,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "سيرم العين المجدد بالجينسنغ والريتينال من بيوتي اوف جوسون - 30مل",
   "nameEn": "Beauty of Joseon Revive Eye Serum Ginseng + Retinal - 30ml",
   "descAr": "سيرم العين المجدد بالجينسنغ والريتينال من بيوتي اوف… من Beauty of Joseon. مائي بلمسة حريرية، مع حضور ريتينويد لـملمس أنعم ومظهر خطوط أدق. الحجم ≈ 30 مل. يناسب الجافة والعطشى. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "Beauty of Joseon Revive Eye Serum Ginseng + Retinal by Beauty of Joseon. Light and quick to settle, with retinoid care for smoother texture and a softer look of fine lines. Size ≈ 30 ml. Suits most types — start with drops. Quiet beauty loves a short, steady routine.",
+  "descEn": "Beauty of Joseon Revive Eye Serum Ginseng + Retinal by Beauty of Joseon. Watery with a silk finish, with retinoid care for smoother texture and a softer look of fine lines. Size ≈ 30 ml. Suits dry and thirsty. Give it two steady weeks before you decide.",
   "useAr": "١) بشرة نظيفة، بعد التونر إن وُجد.\n٢) ٢–٣ قطرات — اضغطي من الوسط للخارج.\n٣) مرطب فوقه. صباحاً: SPF.\n٤) الريتينول/الأحماض: ليلاً وبالتدريج.",
   "useEn": "1) Clean skin; toner first if you use one.\n2) 2–3 drops — press from center out.\n3) Cream on top. AM: SPF.\n4) Retinoids/acids: night, slowly.",
   "skinAr": "الجافة والعطشى",
-  "skinEn": "most types — start with drops",
+  "skinEn": "dry and thirsty",
   "stock": 3
 }
 );

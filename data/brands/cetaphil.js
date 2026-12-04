@@ -16,11 +16,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "غسول سيتافيل للبشرة العادية الى الجافة والحساسة - 237مل",
   "nameEn": "Cetaphil Gentle Skin Cleanser - 237ml",
   "descAr": "اختاري غسول سيتافيل للبشرة العادية الى الجافة والحساسة حين تريدين نتيجة بلا تعقيد. من Cetaphil، بدون شدّ مزعج بعد الشطف. الحجم ≈ 237 مل. مُخصص تقريباً لـالدهنية والمختلطة. الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  "descEn": "Reach for Cetaphil Gentle Skin Cleanser when you want results without a maze. From Cetaphil, cleans and leaves skin at ease. Size ≈ 237 ml. Aimed at after makeup as step one. Ongoing sting? Ease off or ask a pro.",
+  "descEn": "Reach for Cetaphil Gentle Skin Cleanser when you want results without a maze. From Cetaphil, no tight squeak after rinse. Size ≈ 237 ml. Aimed at oily and combination. Quiet beauty loves a short, steady routine.",
   "useAr": "١) ماء فاتر.\n٢) ٢٠–٣٠ ثانية تدليك ثم شطف كامل.\n٣) تربيت للتجفيف.\n٤) مكياج ثقيل: زيتي أولاً ثم هذا.",
   "useEn": "1) Lukewarm water.\n2) 20–30 seconds, full rinse.\n3) Pat dry.\n4) Heavy makeup: oil first, then this.",
   "skinAr": "الدهنية والمختلطة",
-  "skinEn": "after makeup as step one",
+  "skinEn": "oily and combination",
   "stock": 3
 }
 );

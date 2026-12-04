@@ -48,6 +48,18 @@ const P = ctx.window.NAQA_PRODUCTS;
 assert(P.length && P.every((p) => Number(p.stock) === 3), "catalog stock default 3");
 assert(fs.existsSync(path.join(root,"data/products.min.js")), "cards products.min.js exists");
 assert(fs.existsSync(path.join(root,"data/products.detail.json")), "detail json exists");
+const detailJson = JSON.parse(read("data/products.detail.json"));
+const detailVals = Object.values(detailJson);
+assert(detailVals.length === P.length && detailVals.every((v) => v.descAr && v.descEn && v.useAr && v.useEn), "W-59 detail AR/EN pairs complete");
+assert(detailVals.every((v) => v.useAr.split("\n").length === v.useEn.split("\n").length), "W-59 use AR/EN paired line counts");
+const thermalIds = ["328", "329", "330", "331", "332", "333", "334"];
+assert(thermalIds.every((id) => detailJson[id] && /heat protectant|heat that suits|unplug/i.test(detailJson[id].useEn) && !/shampoo scalp/i.test(detailJson[id].useEn)), "W-59 thermal tools get heat-tool instructions, not shampoo");
+assert(thermalIds.every((id) => /حرارة|مكواة/.test(detailJson[id].useAr) && !/شامبو للفروة/.test(detailJson[id].useAr)), "W-59 thermal AR instructions paired");
+const useCounts = {};
+for (const v of detailVals) useCounts[v.useEn] = (useCounts[v.useEn] || 0) + 1;
+assert(Math.max(...Object.values(useCounts)) <= 20, "W-59 no use template shared by more than 20 products");
+const staticOverrides = JSON.parse(read("data/overrides.json"));
+assert(Object.entries(staticOverrides).every(([id, o]) => !o || typeof o !== "object" || ["descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn"].every((k) => o[k] == null || o[k] === "" || o[k] === (detailJson[id] || {})[k])), "W-59 static overrides copy matches detail");
 
 const dry = read("js/features/wish-concerns.js").split('id:"dry"')[1].slice(0, 180);
 assert(!/moist|ترطيب/.test(dry), "dry quiz without moist/ترطيب");

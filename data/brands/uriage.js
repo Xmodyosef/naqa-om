@@ -13,12 +13,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "مزيل عرق رول أون باور 3 من يورياج – 50مل",
   "nameEn": "Uriage Power 3 Roll-On Deodorant - 50ml",
-  "descAr": "Uriage × عناية يومية: مزيل عرق رول أون باور 3 من يورياج. يُركّز على راحة الاستخدام. الملمس: يكمل ما تستخدمينه. الحجم ≈ 50 مل. حسب احتياج يومك. الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  "descEn": "Uriage for daily care: Uriage Power 3 Roll. Comfort-first use. Feel: slots into what you already use. Size ≈ 50 ml. Match today’s need. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) نظّفي → عالجي → احمي.\n٢) كمية معتدلة.\n٣) راقبي الأسبوع الأول.\n٤) SPF مع التفتيح أو الأحماض.",
-  "useEn": "1) Cleanse → treat → protect.\n2) Moderate amount.\n3) Watch week one.\n4) SPF with brightening or acids.",
-  "skinAr": "حسب احتياج يومك",
-  "skinEn": "match today’s need",
+  "descAr": "Uriage × عناية يومية: مزيل عرق رول أون باور 3 من يورياج. يُركّز على راحة الاستخدام. الملمس: رول أون سريع الجفاف. الحجم ≈ 50 مل. بعد الاستحمام. الجمال الأهدأ يأتي من روتين قصير ثابت.",
+  "descEn": "Uriage for daily care: Uriage Power 3 Roll. Comfort-first use. Feel: quick-dry roll-on. Size ≈ 50 ml. After showering. Quiet beauty loves a short, steady routine.",
+  "useAr": "١) على إبط نظيف وجاف.\n٢) طبقة رقيقة بالرول أون.\n٣) اتركيه يجف قبل اللبس.\n٤) لا يُستخدم على جلد متهيّج أو بعد الحلاقة مباشرة.",
+  "useEn": "1) On clean, dry underarms.\n2) Thin roll-on layer.\n3) Let it dry before dressing.\n4) Not on irritated or freshly shaved skin.",
+  "skinAr": "بعد الاستحمام",
+  "skinEn": "after showering",
   "stock": 3
 }
 );

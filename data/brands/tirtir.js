@@ -16,12 +16,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "كريم أساس ماسك فيت ريد كوشن من تيرتير 23N رملي - 18ج",
   "nameEn": "TIRTIR Mask Fit Red Cushion Foundation 23N Sand - 18g",
-  "descAr": "TIRTIR × عناية يومية: كريم أساس ماسك فيت ريد كوشن من تيرتير 23N رملي. يُركّز على راحة الاستخدام. الملمس: يندمج ولا يرسم قناعاً. الحجم ≈ 18 ج. مكياج يومي هادئ. الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  "descEn": "TIRTIR for daily care: TIRTIR Mask Fit Red Cushion Foundation 23N Sand. Comfort-first use. Feel: blends instead of masking. Size ≈ 18 g. Combo to dry. Quiet beauty loves a short, steady routine.",
-  "useAr": "١) بشرة مرطّبة (+ SPF نهاراً).\n٢) كمية قليلة ووزّعي.\n٣) غطّي بطبقات خفيفة.\n٤) ثبّتي عند الحاجة.",
-  "useEn": "1) Moisturized skin (+ SPF by day).\n2) Start small and blend.\n3) Build in thin layers.\n4) Set for longer wear.",
-  "skinAr": "مكياج يومي هادئ",
-  "skinEn": "combo to dry",
+  "descAr": "TIRTIR × عناية يومية: كريم أساس ماسك فيت ريد كوشن من تيرتير 23N رملي. يُركّز على راحة الاستخدام. الملمس: تغطية تندمج مع الجلد. الحجم ≈ 18 ج. طبقات رقيقة أفضل. الجمال الأهدأ يأتي من روتين قصير ثابت.",
+  "descEn": "TIRTIR for daily care: TIRTIR Mask Fit Red Cushion Foundation 23N Sand. Comfort-first use. Feel: coverage that melts into skin. Size ≈ 18 g. Thin layers work best. Quiet beauty loves a short, steady routine.",
+  "useAr": "١) اختبري الدرجة على خط الفك.\n٢) طبقة رقيقة أولاً.\n٣) زيدي فقط حيث تحتاجين تغطية.\n٤) رشة تثبيت خفيفة في النهاية.",
+  "useEn": "1) Check the shade along the jaw.\n2) Thin layer first.\n3) Add only where coverage is needed.\n4) Light setting mist to finish.",
+  "skinAr": "طبقات رقيقة أفضل",
+  "skinEn": "thin layers work best",
   "stock": 3
 },
 {
@@ -38,12 +38,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "كريم أساس ماسك فيت ريد كوشن من تيرتير 17N فانيليا - 18ج",
   "nameEn": "Tirtir Mask Fit Red Cushion 17n Vanilla",
-  "descAr": "لمسة TIRTIR في كريم أساس ماسك فيت ريد كوشن من تيرتير 17N فانيليا: يندمج ولا يرسم قناعاً. صيغة مباشرة تُحترم مع الوقت. الحجم ≈ 18 ج. يناسب اختبري التطابق على الفك. انتظمي أسبوعين قبل الحكم النهائي.",
-  "descEn": "TIRTIR's touch in Tirtir Mask Fit Red Cushion 17n Vanilla: finish is yours to choose. A direct formula that earns trust over time. Size ≈ 18 g. Fits quiet everyday makeup. Give it two steady weeks before you decide.",
-  "useAr": "١) بشرة مرطّبة (+ SPF نهاراً).\n٢) كمية قليلة ووزّعي.\n٣) غطّي بطبقات خفيفة.\n٤) ثبّتي عند الحاجة.",
-  "useEn": "1) Moisturized skin (+ SPF by day).\n2) Start small and blend.\n3) Build in thin layers.\n4) Set for longer wear.",
-  "skinAr": "اختبري التطابق على الفك",
-  "skinEn": "quiet everyday makeup",
+  "descAr": "لمسة TIRTIR في كريم أساس ماسك فيت ريد كوشن من تيرتير 17N فانيليا: تغطية تندمج مع الجلد. صيغة مباشرة تُحترم مع الوقت. الحجم ≈ 18 ج. يناسب اختبري الدرجة على الفك. انتظمي أسبوعين قبل الحكم النهائي.",
+  "descEn": "TIRTIR's touch in Tirtir Mask Fit Red Cushion 17n Vanilla: coverage that melts into skin. A direct formula that earns trust over time. Size ≈ 18 g. Fits swatch along the jaw. Give it two steady weeks before you decide.",
+  "useAr": "١) اختبري الدرجة على خط الفك.\n٢) طبقة رقيقة أولاً.\n٣) زيدي فقط حيث تحتاجين تغطية.\n٤) رشة تثبيت خفيفة في النهاية.",
+  "useEn": "1) Check the shade along the jaw.\n2) Thin layer first.\n3) Add only where coverage is needed.\n4) Light setting mist to finish.",
+  "skinAr": "اختبري الدرجة على الفك",
+  "skinEn": "swatch along the jaw",
   "stock": 3
 }
 );

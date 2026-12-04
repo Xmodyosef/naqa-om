@@ -1,8 +1,10 @@
 /* product sheet + carousel + lightbox */
-function slideHTML(src, realIdx, p, eager){
-  return '<div class="carousel-slide" data-i="'+realIdx+'">'
+function slideHTML(src, realIdx, p, eager, isClone){
+  /* W-67: loop clones are decorative duplicates — hidden from AT and
+     removed from tab order; their imgs carry empty alt. */
+  return '<div class="carousel-slide" data-i="'+realIdx+'"'+(isClone?' aria-hidden="true" inert':'')+'>'
     +(src
-      ? '<img src="'+esc(src)+'" alt="'+esc(pname(p))+'" data-full="'+esc(src)+'" loading="'+(eager?'eager':'lazy')+'">'
+      ? '<img src="'+esc(src)+'" alt="'+(isClone?'':esc(pname(p)))+'" data-full="'+esc(src)+'" loading="'+(eager?'eager':'lazy')+'"'+(isClone?' tabindex="-1"':'')+'>'
       : (p.em||'✨'))
     +'</div>';
 }
@@ -14,11 +16,11 @@ function carouselHTML(p, start){
   // circular: clone last + real slides + clone first
   let slides="";
   if(n>1){
-    slides+=slideHTML(imgs[n-1], n-1, p, false); // clone of last at start
+    slides+=slideHTML(imgs[n-1], n-1, p, false, true); // clone of last at start
   }
-  slides+=imgs.map((src,i)=>slideHTML(src, i, p, i===start)).join("");
+  slides+=imgs.map((src,i)=>slideHTML(src, i, p, i===start, false)).join("");
   if(n>1){
-    slides+=slideHTML(imgs[0], 0, p, false); // clone of first at end
+    slides+=slideHTML(imgs[0], 0, p, false, true); // clone of first at end
   }
   return ''
     +'<div class="carousel" id="car" data-count="'+n+'" data-loop="'+(n>1?'1':'0')+'">'
@@ -231,6 +233,20 @@ function bindCarousel(p){
   window.__naqaSetImg=setIdx;
   window.__naqaGoImg=function(i){ setIdx(i, true); };
   window.__naqaNavImg=function(d){ setIdx(galleryIndex + (+d||0), true); };
+  /* W-67: arrow keys move the gallery while the sheet is open
+     (RTL: ArrowLeft = next, ArrowRight = previous). */
+  if(car){
+    car.setAttribute("tabindex", "0");
+    car.setAttribute("role", "group");
+    car.setAttribute("aria-label", (typeof lang !== "undefined" && lang === "en") ? "Product photos — use arrow keys" : "صور المنتج — استخدمي الأسهم");
+    car.onkeydown = function(e){
+      if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      var rtl = document.documentElement.dir !== "ltr";
+      var d = (e.key === "ArrowLeft") ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+      setIdx(galleryIndex + d, true);
+    };
+  }
 
 }
 

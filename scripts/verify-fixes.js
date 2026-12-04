@@ -14,6 +14,21 @@ const assert = (c, m) => {
 };
 
 assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") refreshFaqLang()'), "W-30 applyLang refreshes FAQ language");
+/* W-24: version.txt is the single source for every cache key. */
+{
+  const version = read("version.txt").trim();
+  const shellFiles = ["index.html", "admin.html", "store.html", "clear-cache.html", "panel.html", "css/admin.css", "js/admin/load-modules.js", "js/admin/i18n.js", "js/app.js"];
+  const stale = [];
+  for (const f of shellFiles) {
+    const text = read(f);
+    for (const m of text.matchAll(/\?v=(\d+\.\d+\.\d+)/g)) if (m[1] !== version) stale.push(f + " ?v=" + m[1]);
+    for (const m of text.matchAll(/var (?:HERE|STORE_V|ADMIN_V|V) = "(\d+\.\d+\.\d+)"/g)) if (m[1] !== version) stale.push(f + " literal " + m[1]);
+  }
+  if (stale.length) console.error("W-24 stale cache keys:", stale.slice(0, 10).join(", "));
+  assert(stale.length === 0, "W-24 every cache key equals version.txt (" + version + ")");
+  assert(read("scripts/build-store.sh").includes("stamp-version.js"), "W-24 build stamps cache keys from version.txt");
+}
+
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

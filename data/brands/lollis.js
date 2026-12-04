@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "حواجب",
   "sku": "8681546110143",
   "price": 1.2,
-  "was": 1.715,
   "hot": true,
   "em": "✨",
   "imgs": [
@@ -29,7 +28,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "عيون",
   "sku": "8681546107044",
   "price": 3.15,
-  "was": 4.5,
   "em": "✨",
   "imgs": [
     "media/products/p113_0.webp"
@@ -71,7 +69,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "حواجب",
   "sku": "8681546110129",
   "price": 1.2,
-  "was": 1.715,
   "em": "✨",
   "imgs": [
     "media/products/p115_0.webp"
@@ -112,7 +109,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "حواجب",
   "sku": "8681546111324",
   "price": 3.3,
-  "was": 4.715,
   "em": "✨",
   "imgs": [
     "media/products/p117_0.webp",
@@ -134,7 +130,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "حواجب",
   "sku": "8681546110136",
   "price": 1.2,
-  "was": 1.715,
   "em": "✨",
   "imgs": [
     "media/products/p118_0.webp"

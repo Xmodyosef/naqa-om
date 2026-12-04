@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/firebase-config.js").includes("naqaInitAppCheck") && read("index.html").includes("firebase-app-check-compat"), "W-23b App Check client wired (key-gated)");
+assert(read("firestore.rules").includes("request.app != null"), "W-23b rules carry the App Check enforcement line");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

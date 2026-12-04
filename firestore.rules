@@ -97,6 +97,10 @@ service cloud.firestore {
        True per-client rate limiting needs App Check or a Cloud Function;
        rules alone cannot count requests. */
     match /naqa_inbox/{id} {
+      /* W-23b App Check: after the site key ships (js/firebase-config.js)
+         and Console enforcement is ON for Firestore, uncomment the next
+         line so only App-Check-verified clients can create reviews:
+         && request.app != null  */
       allow create: if request.resource.data.keys().hasOnly(['kind', 'pid', 'sku', 'name', 'stars', 'text', 'lang', 'photo', 'at'])
         && request.resource.data.kind == 'review'
         && request.resource.data.pid is int

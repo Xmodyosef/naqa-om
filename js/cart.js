@@ -4,6 +4,45 @@
  - COD list: 1.5 OMR; only for cash on delivery; bank-account method waives (struck)
  - Bank account = manual (no gateway): customer pays then sends proof on WhatsApp
 */
+/* W-28: normalize the persisted cart — merge duplicate ids, coerce qty to
+   positive integers, drop unknown/hidden products, clamp to stock.
+   Runs at load and on render (products/overrides may settle later);
+   persists only when something actually changed. */
+function normalizeCart(){
+  if(!Array.isArray(cart)) cart = [];
+  var byId = {};
+  var order = [];
+  cart.forEach(function(it){
+    if(!it) return;
+    var id = Number(it.id);
+    var qty = Math.floor(Number(it.qty));
+    if(!isFinite(id) || id <= 0 || !isFinite(qty) || qty <= 0) return;
+    if(byId[id]) byId[id].qty += qty;
+    else { byId[id] = { id: id, qty: qty }; order.push(id); }
+  });
+  var list = (typeof products !== "undefined" && Array.isArray(products)) ? products : null;
+  var out = [];
+  order.forEach(function(id){
+    var line = byId[id];
+    if(list){
+      var p = list.find(function(x){ return Number(x.id) === id; });
+      if(!p || p.hidden) return;
+      if(p.stock != null){
+        var stock = Number(p.stock);
+        if(isFinite(stock)){
+          if(stock <= 0) return;
+          if(line.qty > stock) line.qty = stock;
+        }
+      }
+    }
+    out.push(line);
+  });
+  if(JSON.stringify(out) !== JSON.stringify(cart)){
+    cart = out;
+    if(typeof saveCart === "function") saveCart();
+  }
+  return cart;
+}
 function cartQtyAllowed(product, qty){
   var n = Number(qty);
   if(!Number.isInteger(n) || n < 1 || n > 20) return false;

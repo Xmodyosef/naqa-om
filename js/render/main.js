@@ -293,6 +293,7 @@ function naqaRequestRender(opts) {
 }
 function render(){
   try { document.documentElement.classList.add("naqa-hydrated"); } catch (e) {}
+  try { if(typeof normalizeCart==="function") normalizeCart(); } catch (e) {}
 
   applyLang();
   const q=query;

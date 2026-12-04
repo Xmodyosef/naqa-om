@@ -81,10 +81,37 @@ function heroSwipeHTML() {
     esc(hint) + '" aria-live="off">' + slides.join("") + '</div></section>';
 }
 
+/* W-64: window/document listeners are installed once and delegate to the
+   current hero root, so rebinding after a home rebuild never stacks
+   duplicate resize/visibility handlers. */
+function __naqaInstallHeroGlobals() {
+  if (window.__naqaHeroGlobalsBound) return;
+  window.__naqaHeroGlobalsBound = true;
+  window.addEventListener("resize", function () {
+    var r = window.__naqaHeroCurrentRoot;
+    if (r && r.isConnected !== false && r.__naqaHeroOnResize) r.__naqaHeroOnResize();
+  });
+  document.addEventListener("visibilitychange", function () {
+    var r = window.__naqaHeroCurrentRoot;
+    if (r && r.__naqaHeroOnVisibility) r.__naqaHeroOnVisibility();
+  });
+}
+
 function __naqaBindHeroEnhanced(force) {
   var root = document.getElementById("heroSwipe");
   var track = document.getElementById("heroSwipeTrack");
   if (!root || !track) return;
+
+  /* W-64: a home rebuild can replace the hero element. Tear the previous
+     root down (observers + autoplay timer) so its listeners and timers do
+     not accumulate against a detached node. */
+  var prevRoot = window.__naqaHeroCurrentRoot || null;
+  if (prevRoot && prevRoot !== root) {
+    if (prevRoot.__naqaHeroIO) { try { prevRoot.__naqaHeroIO.disconnect(); } catch (e) {} prevRoot.__naqaHeroIO = null; }
+    if (prevRoot.__naqaHeroRO) { try { prevRoot.__naqaHeroRO.disconnect(); } catch (e2) {} prevRoot.__naqaHeroRO = null; }
+    if (prevRoot.__naqaHeroAuto && prevRoot.__naqaHeroAuto.clear) prevRoot.__naqaHeroAuto.clear();
+  }
+  window.__naqaHeroCurrentRoot = root;
 
   root.hidden = false;
   root.removeAttribute("aria-hidden");
@@ -169,12 +196,13 @@ function __naqaBindHeroEnhanced(force) {
 
   layout();
 
-  if (root.__naqaHeroUiBound) {
+  if (root.__naqaHeroUiBound || track.dataset.bound === "1") {
     if (viewW() >= 40) applyPx(-idx() * viewW(), false);
     if (root.__naqaHeroAuto && root.__naqaHeroAuto.kick) root.__naqaHeroAuto.kick();
     return;
   }
   root.__naqaHeroUiBound = true;
+  track.dataset.bound = "1";
 
   var EASE_MS = 900;
   var EASE_CSS = "transform .9s cubic-bezier(0.22, 0.61, 0.36, 1)";
@@ -357,10 +385,11 @@ function __naqaBindHeroEnhanced(force) {
   track.addEventListener("focusin", function () { hold(4000); });
   track.addEventListener("focusout", function () { hold(1000); });
 
-  window.addEventListener("resize", function () {
+  root.__naqaHeroOnResize = function () {
     layout();
     setIdx(idx(), false);
-  });
+  };
+  __naqaInstallHeroGlobals();
 
   root.__naqaSetIdx = setIdx;
   root.__naqaHold = hold;
@@ -374,7 +403,7 @@ function __naqaBindHeroEnhanced(force) {
     } catch (e) { reduced = false; }
     function clearT() { if (timer != null) { clearTimeout(timer); timer = null; } }
     function canRun() {
-      if (reduced || document.hidden || !inView || root.hidden) return false;
+      if (reduced || document.hidden || !inView || root.hidden || root.isConnected === false) return false;
       if (dragging || animating) return false;
       if (Date.now() < Number(root.dataset.naqaHoldUntil || 0)) return false;
       if (realCount() < 2) return false;
@@ -403,10 +432,10 @@ function __naqaBindHeroEnhanced(force) {
       if (animating) wait = Math.max(wait, EASE_MS + 80);
       timer = setTimeout(step, wait);
     }
-    document.addEventListener("visibilitychange", function () {
+    root.__naqaHeroOnVisibility = function () {
       if (document.hidden) clearT();
       else schedule();
-    });
+    };
     if ("IntersectionObserver" in window) {
       try {
         var io = new IntersectionObserver(function (entries) {
@@ -415,6 +444,7 @@ function __naqaBindHeroEnhanced(force) {
           if (inView) schedule();
           else clearT();
         }, { threshold: [0, 0.2, 0.5] });
+        root.__naqaHeroIO = io;
         io.observe(root);
       } catch (e2) { inView = true; }
     }

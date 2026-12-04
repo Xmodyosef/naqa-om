@@ -427,7 +427,16 @@ function render(){
           : ((typeof wishView!=="undefined" && wishView && !list.length)?T("wishEmpty"):T("empty"));
       }
       if(typeof renderPriceBar==="function") renderPriceBar();
-      if(gridEl) gridEl.innerHTML=list.map(cardHTML).join("");
+      /* W-31: skip the 307-card rebuild when nothing visible changed */
+      var cartQty = {};
+      (typeof cart !== "undefined" ? cart : []).forEach(function(it){ cartQty[it.id] = it.qty; });
+      var gridSig = lang + "|" + list.map(function(p){
+        return p.id + ":" + p.price + ":" + (p.stock == null ? "" : p.stock) + ":" + (p.was || "") + ":" + ((typeof isWish === "function" && isWish(p.id)) ? 1 : 0) + ":" + (cartQty[p.id] || 0);
+      }).join(",");
+      if(gridEl && gridSig !== window.__naqaGridSig){
+        window.__naqaGridSig = gridSig;
+        gridEl.innerHTML=list.map(cardHTML).join("");
+      }
     }
   }catch(e){
     try{ $("#empty").hidden=list.length>0; $("#grid").innerHTML=list.map(cardHTML).join(""); }catch(err){}

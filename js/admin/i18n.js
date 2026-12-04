@@ -224,7 +224,7 @@
   A.ensureLang = function (lang, done) {
     if (A.I18N && A.I18N[lang]) { done(); return; }
     var s = document.createElement("script");
-    s.src = "js/admin/i18n/dict-" + lang + ".js?v=1.0.5";
+    s.src = "js/admin/i18n/dict-" + lang + ".js?v=1.1.2";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);

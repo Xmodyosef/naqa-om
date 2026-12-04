@@ -13,6 +13,7 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(!read("index.html").includes('rel="manifest"') && read("index.html").includes("naqa_sw_retire_v5"), "W-25 explicit no-PWA: no manifest, single SW retirement key");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

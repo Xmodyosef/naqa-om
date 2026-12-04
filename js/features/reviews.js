@@ -20,7 +20,8 @@ function loadReviewsFromCloud() {
   } catch (e) { return Promise.resolve(null); }
 }
 function loadReviews() {
-  return fetch("data/reviews.json?v=" + Date.now())
+  /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
+  return fetch("data/reviews.json?v=1.2.2", { cache: "no-cache" })
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (list) {
       applyReviewsList(Array.isArray(list) ? list : []);

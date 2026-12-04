@@ -62,6 +62,7 @@ assert(read("css/store/base.css").includes(".search input{font-size:16px}") && r
 assert(read("404.html").includes("الصفحة غير موجودة") && read("js/core.js").includes("naqaIsNewArrival") && read("panel.html").includes("noindex, nofollow"), "W-35 real 404; added-date new arrivals; unified robots");
 assert(read("js/admin/core.js").includes('st === "done"') && read("js/admin/core.js").includes('return "delivered"') && read("scripts/build-store.sh").includes("buttons.bundle.js") && read("js/render/main.js").includes("broader signature"), "W-36 done=delivered; generated buttons bundle; broader overrides sig; css dedup");
 assert(read("css/store/base.css").includes(".camp-product-body small{ color:var(--rose-deep") && read("js/sheet/carousel.js").includes('aria-hidden="true" inert') && read("js/sheet/carousel.js").includes("ArrowLeft"), "W-67 small-text contrast; carousel clones hidden; arrow keys");
+assert(!/overrides\.json\?v="\+Date\.now/.test(read("js/app.js")) && !/reviews\.json\?v=" \+ Date\.now/.test(read("js/features/reviews.js")) && read("js/app.js").includes('cache: "no-cache"'), "W-68 stable ?v= data URLs with revalidation, no Date.now busters");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

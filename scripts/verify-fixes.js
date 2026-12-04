@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/core.js").includes("function naqaSelectCategory") && read("js/core.js").includes("naqaSafeDecode"), "W-27 unified nav/category/decode helpers");
+assert(!read("js/app.js").includes("history.pushState") && !read("js/features/catalogs.js").includes("history.pushState"), "W-27 no direct history calls outside core");
 assert(read("js/render/main.js").includes("naqaDigits") && read("js/render/main.js").includes("brandN === nq"), "W-26 search: Eastern digits + brand AND");
 assert(read("js/core.js").includes('get("q")'), "W-26 ?q= search route");
 assert(!read("index.html").includes('rel="manifest"') && read("index.html").includes("naqa_sw_retire_v5"), "W-25 explicit no-PWA: no manifest, single SW retirement key");

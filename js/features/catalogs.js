@@ -165,7 +165,7 @@ function openCatalog(id, opts){
   var s = document.getElementById("search"); if(s) s.value = "";
   var clr = document.getElementById("searchClear"); if(clr) clr.hidden = true;
   var sel = document.getElementById("sortSel"); if(sel) sel.value = currentSort;
-  try{ history.pushState({ naqa: "catalog", section: window.__naqaSectionChip }, "", "#cat/"+encodeURIComponent(currentCatalog)); }catch(e){}
+  try{ naqaNav({ naqa: "catalog", section: window.__naqaSectionChip }, "", "#cat/"+encodeURIComponent(currentCatalog)); }catch(e){}
   if(typeof closeSheet === "function") closeSheet(true);
   if(typeof render === "function") render();
   /* A catalog is its own page: start at the top. Never jump down the homepage. */
@@ -184,21 +184,7 @@ function openSectionPage(cat){
   var id = (typeof NAQA_SECTION_PAGE !== "undefined" && NAQA_SECTION_PAGE) ? NAQA_SECTION_PAGE[cat] : null;
   if(id){ openCatalog(id, { section: cat }); return; }
   /* fallback: filter by product category so a chip never does nothing */
-  currentCatalog = "";
-  currentBrand = "";
-  currentConcern = "";
-  if(typeof wishView !== "undefined") wishView = false;
-  query = "";
-  currentCat = cat;
-  window.__naqaSectionChip = cat;
-  var s = document.getElementById("search"); if(s) s.value = "";
-  document.querySelectorAll("#cats [data-cat]").forEach(function(x){
-    x.classList.toggle("on", x.dataset.cat === cat);
-  });
-  try{ history.pushState({ naqa: "section", cat: cat }, "", "#c/"+encodeURIComponent(cat)); }catch(e){}
-  if(typeof closeSheet === "function") closeSheet(true);
-  if(typeof render === "function") render();
-  naqaOpenPageTop();
+  naqaSelectCategory(cat, { sectionChip: true, closeSheet: true, scroll: "top" });
 }
 
 function backToCatalogs(){
@@ -215,7 +201,7 @@ function backToCatalogs(){
     x.classList.toggle("on", x.dataset.cat === "all");
   });
   var sel = document.getElementById("sortSel"); if(sel) sel.value = "new";
-  try{ history.pushState({ naqa: "shop" }, "", "#shop"); }catch(e){}
+  try{ naqaNav({ naqa: "shop" }, "", "#shop"); }catch(e){}
   window.__naqaSectionChip = "";
   if(typeof render === "function") render();
   try {

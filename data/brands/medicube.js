@@ -316,7 +316,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شفاه",
   "sku": "8800289470455",
   "price": 4.9,
-  "was": 7.001,
   "em": "✨",
   "imgs": [
     "media/products/p126_0.webp",
@@ -338,7 +337,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شعر",
   "sku": "8800289461965",
   "price": 8.7,
-  "was": 12.429,
   "em": "✨",
   "imgs": [
     "media/products/p167_0.webp"
@@ -359,7 +357,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شعر",
   "sku": "8800289461989",
   "price": 6.9,
-  "was": 9.858,
   "em": "✨",
   "imgs": [
     "media/products/p168_0.webp",
@@ -381,7 +378,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "أدوات",
   "sku": "8809960355425",
   "price": 2.9,
-  "was": 4.143,
   "hot": true,
   "em": "✨",
   "imgs": [

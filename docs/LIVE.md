@@ -1,8 +1,8 @@
 # نقاء — ما هو فعّال الآن على الموقع (LOCKED)
 
-> آخر تثبيت وثائق كاش: **2026-11-29** · CSS **`1.1.1`** · JS **`1.1.1`** · hero **`1.1.1`**  
+> آخر تثبيت وثائق كاش: **2026-12-04** · الإصدار الموحّد **`1.1.1`**  
 > الرابط: https://xmodyosef.github.io/naqa-om/?v=1.1.1  
-> ملاحظة: مفاتيح الأصول **مستقلة** — لا تفترض أن كل ملف يشارك نفس `?v=`. المصدر الحي = `index.html` + `admin.html` + `js/admin/load-modules.js`.  
+> ملاحظة (W-24): `version.txt` هو المصدر الوحيد لمفاتيح الكاش — عدّله وحده ثم شغّل `scripts/build-store.sh` فيختم `scripts/stamp-version.js` كل `?v=` والثوابت (`HERE`/`STORE_V`/`ADMIN_V`/`V`)، ويتحقق `verify-fixes.js` أن لا مفتاح قديماً بقي.  
 > المستودع: https://github.com/Xmodyosef/naqa-om  
 
 هذا الملف = **الورك فلو الحي الوحيد**. طلب الفحص الخارجي: **`docs/AUDIT-BRIEF.md`**. فحص عميق: **`docs/AUDIT-DEEP.md`**. أي خطة/ستاتس/أودت قديمة محذوفة.
@@ -95,7 +95,7 @@ admin.html → Firebase Auth (إيميل/Google)
 
 ---
 
-## 5) كاش (مفاتيح حية — 2026-11-29)
+## 5) كاش (مفاتيح حية — مصدر واحد `version.txt`، W-24)
 
 ### متجر (`index.html`)
 | أصل | `?v=` الحي |
@@ -109,6 +109,42 @@ admin.html → Firebase Auth (إيميل/Google)
 | `data/products.min.js` | `1.1.1` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
 | `sw.js` (تقاعد كاش) | `1.1.1` |
 | `data/products.detail.json` (fetch داخل store bundle) | `1.1.1` |
+| `css/store.min.css` | **`1.1.0`** |
+| `js/store.min.js` | **`1.1.0`** |
+| `js/hero-swipe.js` | **`1.1.0`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.1.0`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.1.0`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.1.0`** |
+| `data/products.min.js` | `1.1.0` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.1.0` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.1.0` |
+| `css/store.min.css` | **`1.0.9`** |
+| `js/store.min.js` | **`1.0.9`** |
+| `js/hero-swipe.js` | **`1.0.9`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.0.9`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.0.9`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.0.9`** |
+| `data/products.min.js` | `1.0.9` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.0.9` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.0.9` |
+| `css/store.min.css` | **`1.0.8`** |
+| `js/store.min.js` | **`1.0.8`** |
+| `js/hero-swipe.js` | **`1.0.8`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.0.8`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.0.8`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.0.8`** |
+| `data/products.min.js` | `1.0.8` (مستقل — يُرفع عند تغيير الكتالوج فقط) |
+| `sw.js` (تقاعد كاش) | `1.0.8` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.0.8` |
+| `css/store.min.css` | **`1.0.7`** |
+| `js/store.min.js` | **`1.0.7`** |
+| `js/hero-swipe.js` | **`1.0.7`** (صور ثابتة + لفة بالبكسل) |
+| `js/firebase-config.js` (مؤجّل) | **`1.0.7`** |
+| `js/cloud-overrides.js` (مؤجّل) | **`1.0.7`** |
+| `js/store-cloud-boot.js` (مؤجّل) | **`1.0.7`** |
+| `data/products.min.js` | `1.0.7` (موحّد — يُختم من `version.txt`) |
+| `sw.js` (تقاعد كاش) | `1.0.7` |
+| `data/products.detail.json` (fetch داخل store bundle) | `1.0.7` |
 
 ### اختصارات / مسح كاش
 | ملف | يوجّه إلى |

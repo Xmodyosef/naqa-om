@@ -215,27 +215,6 @@ function backToCatalogs(){
 }
 
 /** Mosaic cover: 1 big + up to 3 small, or single if few images */
-function catalogThumbHTML(list, c){
-  if(c && c.cover){
-    return '<div class="cat-cover cat-cover-art" aria-hidden="true">'
-      + '<img src="'+esc(c.cover)+'" alt="" loading="lazy" decoding="async" width="640" height="570">'
-      + '</div>';
-  }
-  var imgs = [];
-  (list || []).forEach(function(p){
-    if(imgs.length >= 4) return;
-    var g = typeof pimgs === "function" ? pimgs(p) : (p.imgs || []);
-    if(g && g[0] && imgs.indexOf(g[0]) < 0) imgs.push(g[0]);
-  });
-  if(!imgs.length) return '<div class="cat-cover cat-cover-empty"><span>✨</span></div>';
-  var n = Math.min(imgs.length, 4);
-  return '<div class="cat-cover cat-cover-'+n+'" aria-hidden="true">'
-    + imgs.slice(0,n).map(function(src){
-        return '<span class="cat-cover-cell"><img src="'+esc(src)+'" alt="" loading="lazy" decoding="async" width="240" height="240"></span>';
-      }).join("")
-    + '</div>';
-}
-
 function campaignProductHTML(p){
   if(!p) return "";
   var imgs = (typeof pimgs === "function") ? pimgs(p) : (p.imgs || []);
@@ -330,11 +309,6 @@ function getHomeCampaigns(){
   return out;
 }
 
-function naqaStartCampRails(){
-  /* Product rows stay still. The shopper swipes them. No auto-crawl. */
-}
-
-
 var NAQA_HERO_CUTS = {1:1, 2:1, 3:1, 4:1, 8:1, 17:1, 24:1, 34:1, 70:1, 84:1, 88:1, 100:1, 111:1, 113:1, 122:1, 154:1, 158:1, 166:1, 264:1, 293:1};
 function naqaHeroImage(id, fallback) {
   /* Professional rembg cutouts first; original product photo as fallback only. */
@@ -344,86 +318,9 @@ function naqaHeroImage(id, fallback) {
   return { image: fallback || "", fallback: "" };
 }
 
-function heroSwipeHTML() {
-  var en = typeof lang !== "undefined" && lang === "en";
-  var catalogs = ["hot", "eoy", "korean", "u10", "sheglam"];
-  var allProducts = typeof products !== "undefined" && Array.isArray(products) ? products : [];
-  var byId = {};
-  allProducts.forEach(function (p) { if (p && p.id != null) byId[String(p.id)] = p; });
-  var slides = [];
-
-  catalogs.forEach(function (id) {
-    var c = typeof catalogById === "function" ? catalogById(id) : null;
-    if (!c || !c.cover || typeof catalogList !== "function") return;
-
-    /* Never advertise an empty or fully hidden campaign. */
-    var available = [];
-    try { available = catalogList(id, 1) || []; } catch (e) { available = []; }
-    if (!available.length) return;
-
-    var candidates = [];
-    var curated = typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES
-      ? NAQA_BANNER_HEROES[id] || [] : [];
-    curated.forEach(function (productId) {
-      var p = byId[String(productId)];
-      if (p && !p.hidden && typeof pimgs === "function") {
-        var images = pimgs(p) || [];
-        if (images[0] && candidates.length < 3) {
-          var pic = naqaHeroImage(productId, images[0]);
-          candidates.push({ product: p, image: pic.image, fallback: pic.fallback });
-        }
-      }
-    });
-
-    if (candidates.length < 3) {
-      var fallback = [];
-      try { fallback = catalogList(id, 12) || []; } catch (e) { fallback = []; }
-      fallback.forEach(function (p) {
-        if (candidates.length >= 3 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
-        var images = typeof pimgs === "function" ? pimgs(p) || [] : [];
-        if (images[0]) {
-          var pic2 = naqaHeroImage(p.id, images[0]);
-          candidates.push({ product: p, image: pic2.image, fallback: pic2.fallback });
-        }
-      });
-    }
-    if (!candidates.length) return;
-
-    var title = en ? (c.en || c.ar || id) : (c.ar || c.en || id);
-    var subtitle = en ? (c.subEn || "") : (c.subAr || "");
-    var art = candidates.map(function (item, index) {
-      var name = typeof pname === "function" ? pname(item.product) : (item.product.nameAr || item.product.nameEn || title);
-      var loading = slides.length === 0 ? "eager" : "lazy";
-      var priority = slides.length === 0 && index === 0 ? ' fetchpriority="high"' : "";
-      var fb = item.fallback ? (' onerror="this.onerror=null;this.src=\'' + esc(item.fallback) + '\'"') : '';
-      return '<img src="' + esc(item.image) + '" alt="' + esc(name) + '" loading="' + loading +
-        '" decoding="async" width="520" height="520"' + priority + ' draggable="false"' + fb + '>';
-    }).join("");
-
-    slides.push(
-      '<div class="hero-slide" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
-        '" data-open-catalog="' + esc(c.id) + '" aria-label="' + esc(title) + '">' +
-        '<span class="hero-slide-art" aria-hidden="true">' + art + '</span>' +
-        '<span class="hero-slide-copy"><span class="hero-kicker">' + (en ? "Naqa" : "نقاء") + '</span><strong>' + esc(title) + '</strong>' +
-        (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') +
-        '<em>' + (en ? "Explore collection" : "اكتشفي المجموعة") + '</em></span>' +
-      '</div>'
-    );
-  });
-
-  if (!slides.length) return "";
-  var label = en ? "Featured collections" : "المجموعات المميزة";
-  var hint = en ? "Swipe to browse. Use arrow keys to move." : "اسحب لاستعراض المجموعات، أو استخدم الأسهم للتنقل";
-  return '<section class="hero-swipe" id="heroSwipe" role="region" aria-roledescription="' +
-    (en ? "carousel" : "عارض") + '" aria-label="' + esc(label) + '">' +
-    '<div class="hero-swipe-track" id="heroSwipeTrack" tabindex="0" role="group" aria-label="' +
-    esc(hint) + '" aria-live="off">' + slides.join("") + '</div></section>';
-}
-
-/* bindHeroSwipe lives in js/hero-swipe.js (loaded after this bundle).
-   The duplicate binder that used to sit here was shadowed at runtime by
-   the hero-swipe.js definition, so it is removed (W-64). Callers keep
-   their typeof guards, so a missing hero script degrades to no binder. */
+/* R-hero + W-64: heroSwipeHTML and bindHeroSwipe live only in js/hero-swipe.js
+   (loaded after the store bundle). Catalogs calls them via typeof guards so a
+   missing hero script degrades safely; no local duplicate remains. */
 
 function naqaHomeSurfaceSig(){
   /* Stable signature for home rails + hero — skip rebuild when unchanged (kills FOUC).

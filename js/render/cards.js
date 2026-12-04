@@ -112,9 +112,6 @@ function offPct(p){
   if(!(p.was>p.price)) return 0;
   return Math.round((1-p.price/p.was)*100);
 }
-function vatChip(){
-  return ""; /* VAT note removed from UI sections */
-}
 function priceHTML(p){
   const pct=offPct(p);
   if(!pct) return '<div class="card-price">'+money(p.price)+'</div>';
@@ -181,16 +178,4 @@ function cardHTML(p){
     +'<button class="btn-open-ghost" data-qv="'+p.id+'" type="button">'+T("qv")+'</button>'
     +'</div></div></article>';
 }
-function shelfBanner(kind, list){
-  const thumbs=list.slice(0,4).map(p=>{
-    const imgs=pimgs(p);
-    if(imgs[0]) return '<img src="'+esc(imgs[0])+'" alt="'+esc(pname(p))+'" width="120" height="120" loading="lazy">';
-    return '<span class="em">'+(p.em||"✨")+'</span>';
-  }).join("");
-  if(kind==="hot"){
-    return '<div class="banner banner-hot" data-shelf="hot"><div class="banner-copy"><b>'+T("hot")+'</b><span>'+T("banHotSub")+'</span><span class="banner-badge">★ '+(lang==='ar'?'مختارات':'Top picks')+'</span></div><div class="banner-thumbs">'+thumbs+'</div></div>';
-  }
-  return '<div class="banner banner-year" data-shelf="year"><div class="banner-copy"><b>'+T("year")+'</b><span>'+T("banYearSub")+'</span><span class="banner-badge">−30%</span></div><div class="banner-thumbs">'+thumbs+'</div></div>';
-}
-
 /* home catalogs: see js/features/catalogs.js */

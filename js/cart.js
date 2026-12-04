@@ -99,12 +99,6 @@ function feeBreakdown(subtotal, pay){
     freeShipMin:min
   };
 }
-function deliveryFee(subtotal, pay){
-  return feeBreakdown(subtotal, pay).shipping;
-}
-function cartGrand(subtotal, pay){
-  return feeBreakdown(subtotal, pay).grand;
-}
 function feeCell(listAmt, charged, waived, freeLab){
   if(waived){
     return '<span class="fee-was">'+money(listAmt)+'</span><span class="fee-now">'+(freeLab||"0")+'</span>';

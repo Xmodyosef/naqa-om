@@ -138,6 +138,8 @@ assert(read("index.html").includes('var HERE = "' + storeVer + '"'), "index HERE
 assert(read("index.html").includes("store.min.js?v=" + storeVer), "store bundle cache key is current");
 assert(/dataset\.bound/.test(heroSource) && /__naqaHeroGlobalsBound/.test(heroSource) && /__naqaHeroIO/.test(heroSource) && /__naqaHeroCurrentRoot/.test(heroSource), "hero rebinding is guarded: bound flag, once-only global listeners, tracked observers (W-64)");
 assert(!/function bindHeroSwipe/.test(read("js/features/catalogs.js")), "catalogs carries no shadowed bindHeroSwipe duplicate (W-64)");
+assert(!/function heroSwipeHTML/.test(read("js/features/catalogs.js")), "catalogs carries no shadowed heroSwipeHTML duplicate (R-hero)");
+assert(/function heroSwipeHTML/.test(read("js/hero-swipe.js")), "heroSwipeHTML lives in hero-swipe.js (R-hero)");
 
 const min = read("js/store.min.js");
 assert(min.includes("order.html#"), "min bundle has bridge");

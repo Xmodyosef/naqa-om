@@ -137,8 +137,14 @@ function applyLang(){
 }
 
 
-function naqaNorm(s){
+/* W-26: Eastern Arabic numerals (٠-٩, ۰-۹) → ASCII so SKU/size searches match. */
+function naqaDigits(s){
   return String(s||"")
+    .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+}
+function naqaNorm(s){
+  return naqaDigits(s)
     .toLowerCase()
     .replace(/[أإآٱ]/g,"ا")
     .replace(/ة/g,"ه")
@@ -182,16 +188,21 @@ function productMatchesQuery(p, rawQ){
   if(!q) return true;
   var nq = naqaNorm(q);
   var sku = String(p.sku||"");
-  var digits = q.replace(/\D/g,"");
-  // barcode / SKU: exact, prefix, or includes (4+ digits)
+  var digits = naqaDigits(q).replace(/\D/g,"");
+  // W-26 barcode / SKU: exact or prefix only (loose includes gave false hits)
   if(sku){
-    if(sku === q || sku.indexOf(q) >= 0) return true;
-    if(digits.length >= 4 && sku.indexOf(digits) >= 0) return true;
+    var skuN = naqaNorm(sku).replace(/ /g,"");
+    var qN = nq.replace(/ /g,"");
+    if(skuN && qN && (skuN === qN || (qN.length >= 4 && skuN.indexOf(qN) === 0))) return true;
+    if(digits.length >= 4 && sku.indexOf(digits) === 0) return true;
   }
+  /* W-26: a numeric query is a barcode lookup — no loose blob substring. */
+  if(digits.length >= 4 && /^[\d ]+$/.test(nq)) return false;
   var terms = naqaExpandQuery(q);
   var brandN = naqaNorm(p.brand);
-  // brand-only: whole query matches brand
-  if(brandN && (brandN === nq || brandN.indexOf(nq) >= 0 || nq.indexOf(brandN) >= 0)) return true;
+  // W-26 brand shortcut only when the query IS the brand; multi-word
+  // queries fall through to AND matching (brand is part of the blob).
+  if(brandN && brandN === nq) return true;
   var blob = naqaNorm([
     p.nameAr, p.nameEn, p.brand, p.sku, p.cat,
     p.descAr, p.descEn, p.useAr, p.useEn, p.skinAr, p.skinEn, p.em
@@ -213,13 +224,12 @@ function productSearchScore(p, rawQ){
   var q = String(rawQ).trim();
   var nq = naqaNorm(q);
   var sku = String(p.sku||"");
-  var digits = q.replace(/\D/g,"");
+  var digits = naqaDigits(q).replace(/\D/g,"");
   var score = 0;
-  // exact / strong SKU
+  // W-26 exact / prefix SKU only
   if(sku){
     if(sku === q || naqaNorm(sku) === nq) score += 1000;
     else if(sku.indexOf(q) === 0 || (digits.length>=4 && sku.indexOf(digits)===0)) score += 800;
-    else if(sku.indexOf(q) >= 0 || (digits.length>=4 && sku.indexOf(digits)>=0)) score += 600;
   }
   var brandN = naqaNorm(p.brand);
   if(brandN && nq){

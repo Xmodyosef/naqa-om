@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/render/main.js").includes("naqaDigits") && read("js/render/main.js").includes("brandN === nq"), "W-26 search: Eastern digits + brand AND");
+assert(read("js/core.js").includes('get("q")'), "W-26 ?q= search route");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

@@ -133,8 +133,9 @@
       var disc = Number(o.discount) || 0;
       var grand = Number(o.total) || 0;
       if (!sub && grand) {
-        /* تقدير: المجموع الفرعي ≈ الإجمالي - توصيل - COD - ضريبة + خصم */
-        sub = grand - del - cod - tax + disc;
+        /* W-37: الأسعار شاملة الضريبة — الفرعي = الإجمالي - توصيل - COD + خصم
+           (الضريبة داخل الفرعي وتُعرض «منها»، لا تُطرح مرة ثانية) */
+        sub = grand - del - cod + disc;
       }
       var pay = "";
       if (A.payText) {
@@ -179,6 +180,19 @@
     rows.push(ar()
       ? ["ملخص", "", "", "", "", "", "", "", "", "", "مجموع البنود", sumLines.toFixed(3), "", "", "", "", "", "مجموع الطلبات", sumOrders.toFixed(3)]
       : ["summary", "", "", "", "", "", "", "", "", "", "lines_sum", sumLines.toFixed(3), "", "", "", "", "", "orders_sum", sumOrders.toFixed(3)]
+    );
+    /* W-37: الصافي والضريبة بجانب الإجمالي — الضريبة «منها» لا تُطرح مرتين */
+    var sumVat = 0, sumNet = 0;
+    activeOrders().forEach(function (o) {
+      var s2 = Number(o.subtotal);
+      if (!isFinite(s2) || !s2) s2 = (Number(o.total) || 0) - (Number(o.delivery) || 0) - (Number(o.codFee) || 0) + (Number(o.discount) || 0);
+      var v2 = Number(o.vat != null ? o.vat : o.tax);
+      if (!isFinite(v2) || v2 < 0) v2 = s2 * 5 / 105;
+      sumVat += v2; sumNet += (s2 - v2);
+    });
+    rows.push(ar()
+      ? ["تعريفات", "", "", "", "", "", "", "", "", "", "صافٍ بدون ضريبة وتوصيل", sumNet.toFixed(3), "", "", "", "منها ضريبة", sumVat.toFixed(3), "", ""]
+      : ["definitions", "", "", "", "", "", "", "", "", "", "net_ex_vat_delivery", sumNet.toFixed(3), "", "", "", "of_which_vat", sumVat.toFixed(3), "", ""]
     );
     var fname = "naqa-sales-" + (A.finDateFrom || "all") + (A.finDateTo ? ("_" + A.finDateTo) : "") + ".csv";
     A.downloadCsv(fname, rows);
@@ -333,6 +347,7 @@
     }
 
     var sales = 0, count = 0, cancel = 0, todaySales = 0, todayCount = 0;
+    var vatSum = 0, netSales = 0;
     var delivered = 0, ship = 0, prep = 0, neu = 0;
     var byArea = {}, byProduct = {};
     var today = (function () {
@@ -351,6 +366,13 @@
       count++;
       var tot = Number(o.total) || 0;
       sales += tot;
+      /* W-37: تعريفان معاً — إجمالي محصّل، وصافٍ بلا ضريبة/توصيل/استلام */
+      var oSub = Number(o.subtotal);
+      if (!isFinite(oSub) || !oSub) oSub = tot - (Number(o.delivery) || 0) - (Number(o.codFee) || 0) + (Number(o.discount) || 0);
+      var oVat = Number(o.vat != null ? o.vat : o.tax);
+      if (!isFinite(oVat) || oVat < 0) oVat = oSub * 5 / 105;
+      vatSum += oVat;
+      netSales += (oSub - oVat);
       if (day === today) { todaySales += tot; todayCount++; }
       if (st === "delivered") delivered++;
       else if (st === "ship") ship++;
@@ -426,6 +448,8 @@
       + '<div class="stat"><strong>' + todaySales.toFixed(3) + '</strong><span>' + A.t("f_todaySales") + '</span></div>'
       + '<div class="stat"><strong>' + todayCount + '</strong><span>' + A.t("f_todayOrders") + '</span></div>'
       + '<div class="stat"><strong>' + sales.toFixed(3) + '</strong><span>' + A.t("f_totalSales") + '</span></div>'
+      + '<div class="stat"><strong>' + netSales.toFixed(3) + '</strong><span>' + A.t("f_netSales") + '</span></div>'
+      + '<div class="stat"><strong>' + vatSum.toFixed(3) + '</strong><span>' + A.t("f_vatAmt") + '</span></div>'
       + '<div class="stat"><strong>' + count + '</strong><span>' + A.t("f_active") + '</span></div>'
       + '<div class="stat"><strong>' + (count ? (sales / count).toFixed(3) : "0.000") + '</strong><span>' + A.t("f_avg") + '</span></div>'
       + '<div class="stat"><strong>' + delivered + '</strong><span>' + A.t("f_delivered") + '</span></div>'

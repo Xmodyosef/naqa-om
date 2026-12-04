@@ -50,6 +50,7 @@ assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") r
   const waLinks = [...idx.matchAll(/id="(waHero|waFooter|waFloat|dockWa)"[^>]*href="([^"]+)"/g)];
   assert(waLinks.length === 4 && waLinks.every(m => /^https:\/\/wa\.me\/\d+$/.test(m[2])), "W-32 WA links valid in static HTML before catalog loads");
 }
+assert(read("js/admin/finance.js").includes("sub = grand - del - cod + disc") && read("js/admin/finance.js").includes("f_netSales"), "W-37 VAT not subtracted twice; net+VAT shown");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

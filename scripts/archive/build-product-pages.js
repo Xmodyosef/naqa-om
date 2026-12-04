@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+/* ARCHIVED (W-65, 2026-12-04): superseded by scripts/build-seo-pages.js.
+   Do not run: this script deletes root-level slug folders it does not
+   recognize, and its __dirname-relative root no longer resolves from
+   scripts/archive/. Kept for history only. If ever revived, fix the root
+   path and apply the same jsonLd() escaping as build-seo-pages.js. */
 "use strict";
 const fs = require("fs");
 const path = require("path");

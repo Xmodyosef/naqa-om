@@ -374,7 +374,10 @@
 
   w.naqaBootCloudOverridesForStore = function () {
     if (typeof mergeOverrides !== "function") return;
-    w.naqaLoadCloudOverrides().then(function (map) {
+    /* W-61: one in-flight cloud load — the double boot tick must not
+       fetch/merge twice. */
+    if (w.__naqaOvBootPromise) return w.__naqaOvBootPromise;
+    w.__naqaOvBootPromise = w.naqaLoadCloudOverrides().then(function (map) {
       if (!map) map = {};
       /* Respect admin stock: explicit 0 = out of stock. Only an invalid
          (non-numeric) override stock is dropped so the catalog value applies. */
@@ -396,7 +399,10 @@
         sessionStorage.removeItem("naqa_ov_pub_v1");
       } catch (e) {}
       if (!Object.keys(map).length) return;
-      try { mergeOverrides(map); } catch (e) {}
+      try {
+        if (typeof mergeOverridesVersioned === "function") mergeOverridesVersioned(map, true);
+        else mergeOverrides(map);
+      } catch (e) {}
       try {
         if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock();
         if (typeof naqaUnhideIfEmptyCatalog === "function") naqaUnhideIfEmptyCatalog();
@@ -420,6 +426,7 @@
       if (typeof w.naqaHydrateFsImages === "function") {
         w.naqaHydrateFsImages().then(done).catch(done);
       } else done();
-    });
+    }).then(function () { w.__naqaOvBootPromise = null; }, function () { w.__naqaOvBootPromise = null; });
+    return w.__naqaOvBootPromise;
   };
 })(window);

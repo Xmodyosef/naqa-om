@@ -446,6 +446,26 @@ function naqaUnhideIfEmptyCatalog(){
     }
   }catch(e){}
 }
+/* W-61: version priority between static snapshot and cloud map.
+   Per product, the entry with the newer updatedAt wins wholesale;
+   ties go to the cloud (live source). A late static fetch can no
+   longer overwrite fresher cloud values. */
+function mergeOverridesVersioned(map, isCloud){
+  if(!map || typeof map !== "object") return;
+  var applied = window.__naqaOvTs || (window.__naqaOvTs = {});
+  var winners = {};
+  Object.keys(map).forEach(function(id){
+    var o = map[id];
+    if(!o || typeof o !== "object") return;
+    var ts = Number(o.updatedAt) || 0;
+    var cur = applied[id];
+    if(cur == null || ts > cur || (ts === cur && isCloud)){
+      winners[id] = o;
+      applied[id] = ts;
+    }
+  });
+  if(Object.keys(winners).length) mergeOverrides(winners);
+}
 function mergeOverrides(map){
   if(!map) map={};
   /* Inject admin-created products (_new) into live catalog */

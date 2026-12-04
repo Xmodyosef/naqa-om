@@ -393,7 +393,10 @@
     return el ? el.value : "";
   };
   A.normalizeStatus = function (st) {
-    if (st === "done") return "ship";
+    /* W-36: "done" means delivered, not in-transit */
+    if (st === "done" || st === "completed" || st === "complete") return "delivered";
+    if (st === "cancelled" || st === "canceled") return "cancel";
+    if (st === "shipped" || st === "shipping") return "ship";
     if (A.STATUS[st]) return st;
     return "new";
   };

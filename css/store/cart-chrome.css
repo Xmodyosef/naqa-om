@@ -464,9 +464,7 @@ html[data-theme="night"] .dock{
 }
 html[data-theme="night"] .brands-panel,
 html[data-theme="night"] .cats-panel,
-html[data-theme="night"] .sections-panel{
-  background: #12100e !important;
-}
+
 .brands-panel-body{
   padding-bottom: 16px !important;
 }
@@ -491,9 +489,7 @@ body.sections-open .dock{
 body.sheet-open .dock,
 body.modal-open .dock,
 body.drawer-open .dock,
-body.quiz-open .dock{
-  display: none !important;
-}
+
 /* brand name fit inside tile box */
 .brands-tile{
   min-height: 0 !important;

@@ -135,12 +135,12 @@ html[lang="en"] .price-badge{display:none}
 .brand-icon-only:hover .brand-logo,.brand-icon-only:hover .brand-mono{outline:2px solid var(--rose-deep);outline-offset:2px}
 .brand-name-only{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 .brand-link span{text-decoration:underline;text-underline-offset:3px}
-.brand-logo{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;object-fit:contain;background:var(--card);border:1px solid var(--line);padding:4px;box-sizing:border-box;display:block;flex-shrink:0}
+
 .card-brand.brand-link{display:inline-flex;align-items:center;gap:8px;color:var(--rose-deep);font-weight:800;text-decoration:none;font-size:.9rem;max-width:100%}
-.brand-icon-only{display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0 0 8px;border:0;background:transparent}
-.brand-icon-only .brand-logo,.brand-icon-only .brand-mono{width:48px;height:48px;min-width:48px;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.brand-icon-only:hover .brand-logo,.brand-icon-only:hover .brand-mono{outline:2px solid var(--rose-deep);outline-offset:2px}
-.brand-name-only{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+
+
+
+
 .qty-pick{display:none!important}
 .qty-pick span{font-weight:800;margin-inline-end:6px}
 .qty-pick button{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-weight:800;font-size:1.1rem}
@@ -177,7 +177,7 @@ html[lang="en"] .price-badge{display:none}
 
 .pay-sum .vat-line{display:flex;justify-content:space-between;gap:10px;padding:2px 0;opacity:.9}
 .cart-item .vat-note{font-size:.65rem;color:#a89890}
-.vat-line-soft{margin-top:4px;opacity:.95}
+
 
 
 
@@ -1898,7 +1898,7 @@ body.naqa-page, body.sheet-open, body.brands-open, body.cats-open, body.sections
   flex-direction: column;
   min-width: 0;
 }
-.card-actions, .card-actions-v2{ margin-top: auto; }
+
 
 
 /* heroIntro first placement under header search */

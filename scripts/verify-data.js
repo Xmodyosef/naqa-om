@@ -171,6 +171,89 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
   }
 }
 
+// Stage-2 schema contract: strict catalog + overrides shape.
+// Plain checks (no Ajv): the contract is small and the error messages name
+// the product id + field, which is what an agent needs to fix data fast.
+// Money = OMR: finite number > 0 with at most 3 decimals (baisa precision).
+{
+  const CATS = ["عناية", "وجه", "أدوات", "عيون", "حواجب", "شفاه", "شعر"];
+  const money = (v) => typeof v === "number" && isFinite(v) && v > 0 && Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-9;
+  const str = (v) => typeof v === "string" && v.trim().length > 0;
+  const cap = (arr) => arr.slice(0, 8).join("; ") + (arr.length > 8 ? " …(+" + (arr.length - 8) + ")" : "");
+
+  if (Array.isArray(products)) {
+    const ALLOWED = new Set(["id", "brand", "cat", "sku", "price", "was", "imgs", "nameAr", "nameEn", "stock", "hot", "em"]);
+    const reqBad = [], extraBad = [], moneyBad = [], imgBad = [];
+    const seenId = new Set(), seenSku = new Set();
+    for (const p of products) {
+      const tag = "id=" + p.id;
+      if (!Number.isInteger(p.id) || p.id <= 0) reqBad.push(tag + " id");
+      if (seenId.has(p.id)) reqBad.push(tag + " duplicate id");
+      seenId.add(p.id);
+      for (const k of ["brand", "nameAr", "nameEn", "em", "sku"]) if (!str(p[k])) reqBad.push(tag + " " + k);
+      if (!CATS.includes(p.cat)) reqBad.push(tag + " cat=" + p.cat);
+      if (str(p.sku)) { if (seenSku.has(p.sku)) reqBad.push(tag + " duplicate sku"); seenSku.add(p.sku); }
+      if (!Number.isInteger(p.stock) || p.stock < 0) reqBad.push(tag + " stock");
+      if (!Array.isArray(p.imgs) || !p.imgs.length) reqBad.push(tag + " imgs");
+      if ("hot" in p && typeof p.hot !== "boolean") reqBad.push(tag + " hot");
+      for (const k of Object.keys(p)) if (!ALLOWED.has(k)) extraBad.push(tag + " ." + k);
+      if (!money(p.price)) moneyBad.push(tag + " price=" + p.price);
+      if ("was" in p && (!money(p.was) || !(p.was > p.price))) moneyBad.push(tag + " was=" + p.was);
+      if (Array.isArray(p.imgs)) {
+        if (p.imgs[0] !== "media/products/p" + p.id + "_0.webp") imgBad.push(tag + " primary=" + p.imgs[0]);
+        // Gallery entries may reference a sibling product's shots (e.g.
+        // id=203 reuses p202 gallery); the primary must stay its own.
+        for (const im of p.imgs) {
+          if (typeof im !== "string" || !/^media\/products\/p\d+_\d+\.webp$/.test(im)) imgBad.push(tag + " img=" + im);
+        }
+      }
+    }
+    assert(reqBad.length === 0, "schema catalog required fields/types (" + products.length + " products)" + (reqBad.length ? " — " + cap(reqBad) : ""));
+    assert(extraBad.length === 0, "schema catalog no extra fields" + (extraBad.length ? " — " + cap(extraBad) : ""));
+    assert(moneyBad.length === 0, "schema price format (OMR, >0, ≤3 decimals; was>price)" + (moneyBad.length ? " — " + cap(moneyBad) : ""));
+    assert(imgBad.length === 0, "schema imgs pattern + primary p{id}_0" + (imgBad.length ? " — " + cap(imgBad) : ""));
+  }
+
+  // Overrides contract: keys/types mirror mergeOverrides (js/core.js).
+  let ov = null;
+  try { ov = JSON.parse(read("data/overrides.json")); } catch (e) { ov = null; }
+  assert(ov && typeof ov === "object" && !Array.isArray(ov), "schema data/overrides.json parses as an object");
+  if (ov && Array.isArray(products)) {
+    const OV_ALLOWED = new Set(["_new", "_del", "brand", "cat", "sku", "price", "was", "stock", "imgs", "removedImgs", "nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "em", "hot", "hidden", "taxMode", "taxCustom", "updatedAt"]);
+    const byId = new Map(products.map((p) => [String(p.id), p]));
+    const ovBad = [];
+    for (const [id, o] of Object.entries(ov)) {
+      const tag = "ov id=" + id;
+      if (!o || typeof o !== "object" || Array.isArray(o)) { ovBad.push(tag + " not-object"); continue; }
+      for (const k of Object.keys(o)) if (!OV_ALLOWED.has(k)) ovBad.push(tag + " ." + k);
+      const base = byId.get(id);
+      if (!base && o._del !== true && o._new !== true) ovBad.push(tag + " unknown product");
+      if ("price" in o && !money(Number(o.price))) ovBad.push(tag + " price=" + o.price);
+      if ("was" in o) {
+        const finalPrice = "price" in o ? Number(o.price) : base && base.price;
+        if (!money(Number(o.was)) || !(Number(o.was) > finalPrice)) ovBad.push(tag + " was=" + o.was);
+      }
+      if ("stock" in o && (!Number.isInteger(Number(o.stock)) || Number(o.stock) < 0)) ovBad.push(tag + " stock=" + o.stock);
+      for (const k of ["hidden", "hot", "_new", "_del"]) if (k in o && typeof o[k] !== "boolean") ovBad.push(tag + " " + k);
+      if ("taxMode" in o && !["exempt", "custom", "vat5"].includes(o.taxMode)) ovBad.push(tag + " taxMode=" + o.taxMode);
+      if ("taxCustom" in o && !(Number(o.taxCustom) >= 0)) ovBad.push(tag + " taxCustom=" + o.taxCustom);
+      for (const k of ["brand", "cat", "sku", "nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "em"]) {
+        if (k in o && !str(o[k])) ovBad.push(tag + " " + k);
+      }
+      if ("cat" in o && !CATS.includes(o.cat)) ovBad.push(tag + " cat=" + o.cat);
+      if ("imgs" in o) {
+        if (!Array.isArray(o.imgs)) ovBad.push(tag + " imgs");
+        else for (const im of o.imgs) {
+          if (typeof im !== "string" || !/^media\/products\/p\d+_\d+\.webp$/.test(im)) ovBad.push(tag + " img=" + im);
+        }
+      }
+      if ("removedImgs" in o && !Array.isArray(o.removedImgs)) ovBad.push(tag + " removedImgs");
+      if ("updatedAt" in o && !(Number(o.updatedAt) >= 0)) ovBad.push(tag + " updatedAt=" + o.updatedAt);
+    }
+    assert(ovBad.length === 0, "schema overrides contract (" + Object.keys(ov).length + " entries)" + (ovBad.length ? " — " + cap(ovBad) : ""));
+  }
+}
+
 // R-A gates: duplicate top-level functions and dead functions in the store
 // scope. Detection lives in scripts/audit-pack.js (IIFE-safe: named function
 // expressions such as installAuto/installNaqaHero are never flagged).

@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/render/cards.js").includes('class="card-media-link" href="') && read("js/render/cards.js").includes('class="card-name" href="'), "W-17 cards use real productHref links");
+assert(read("js/app.js").includes("e.metaKey||e.ctrlKey"), "W-17 plain clicks intercepted, modified clicks keep link behavior");
 assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") refreshFaqLang()'), "W-30 applyLang refreshes FAQ language");
 /* W-24: version.txt is the single source for every cache key. */
 {

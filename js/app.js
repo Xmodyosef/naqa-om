@@ -31,7 +31,12 @@ function onCatalogClick(e){
     return true;
   }
   const qv=e.target.closest("[data-qv]"); if(qv){ openSheet(+qv.dataset.qv, "qv"); return true; }
-  const open=e.target.closest("[data-open]"); if(open){ openSheet(+open.dataset.open, "full"); return true; }
+  const open=e.target.closest("[data-open]"); if(open){
+    /* W-17: card links are real anchors; intercept only plain clicks so
+       ctrl/cmd/middle-click opens the product URL in a new tab. */
+    if(open.tagName==="A" && (e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.button!=null&&e.button!==0))) return false;
+    e.preventDefault(); openSheet(+open.dataset.open, "full"); return true;
+  }
   return false;
 }
 $("#grid").addEventListener("click", onCatalogClick);
@@ -559,7 +564,7 @@ function boot(){
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
     /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-    fetch("data/products.detail.json?v=1.0.8").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+    fetch("data/products.detail.json?v=1.0.9").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
       if (!d || typeof naqaMergeProductDetails !== "function") return;
       naqaMergeProductDetails(d);
       try {

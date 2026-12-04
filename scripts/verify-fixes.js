@@ -56,6 +56,8 @@ assert(read("css/admin.css").includes("body.naqa-optimistic #tools"), "W-38 neut
 assert(read("order.html").includes("payload validation") && read("order.html").includes("index.html?sku="), "W-39 order page validates payload; SKU + unit price + store links");
 assert(read("js/core.js").includes("mergeOverridesVersioned") && read("js/cloud-overrides.js").includes("__naqaOvBootPromise"), "W-61 overrides version priority + single cloud tick");
 assert(read("js/hero-swipe.js").includes('firstImg ? "eager" : "lazy"') && read("js/hero-swipe.js").includes('setAttribute("inert"'), "W-29 hero eager first only; clones inert");
+assert(read("js/render/main.js").includes("__naqaGridSig") && read("js/sheet/panel.js").includes("_keepScroll"), "W-31 grid rebuild skipped when unchanged; sheet scroll preserved");
+assert(read("scripts/build-store.sh").includes("terser@5.51.4") && read("js/sheet/panel.js").includes("data-defer-sec") && read("js/render/cards.js").includes("srcset="), "W-33 pinned terser; deferred sheet sections; card srcset");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

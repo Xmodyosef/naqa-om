@@ -215,9 +215,9 @@ async function openSheet(id, mode, reset){
       <h4 class="block-h">${T("how")}</h4>
       <p class="long steps">${typeof nl2br==="function"?nl2br(puse(p)):esc(puse(p))}</p>
       <div class="tip-box">${lang==="en"?"Tip: patch-test new actives and always pair brightening/acids with daytime SPF. Store in a cool place and close the cap well.":"نصيحة: اختبري المكوّنات الجديدة على منطقة صغيرة، وواقي الشمس ضروري مع التفتيح/التقشير. خزّني المنتج بمكان معتدل وأغلقي الغطاء جيداً."}</div>
-      ${typeof reviewsSection==="function"?reviewsSection(p):""}
-      ${typeof naqaPairSectionHTML==="function"?naqaPairSectionHTML(p):""}
-      ${typeof naqaSameBrandHTML==="function"?naqaSameBrandHTML(p):""}
+      <div data-defer-sec="reviews"></div>
+      <div data-defer-sec="pairs"></div>
+      <div data-defer-sec="same"></div>
     `}
 `;
   }
@@ -231,6 +231,23 @@ async function openSheet(id, mode, reset){
   lockBodyScroll();
   $("#sheetCard").scrollTop=0;
   bindCarousel(p);
+  /* W-33: heavy detail sections render after first paint */
+  (function deferSections(){
+    var fill = function(){
+      if(openProductId !== p.id) return;
+      var map = {
+        reviews: typeof reviewsSection === "function" ? reviewsSection(p) : "",
+        pairs: typeof naqaPairSectionHTML === "function" ? naqaPairSectionHTML(p) : "",
+        same: typeof naqaSameBrandHTML === "function" ? naqaSameBrandHTML(p) : ""
+      };
+      document.querySelectorAll("[data-defer-sec]").forEach(function(el){
+        var html = map[el.getAttribute("data-defer-sec")] || "";
+        if(html) el.innerHTML = html; else el.remove();
+      });
+    };
+    if(window.requestIdleCallback) requestIdleCallback(fill, { timeout: 800 });
+    else setTimeout(fill, 60);
+  })();
   document.title=pname(p)+" · Naqa";
   try{
     if(!qv){

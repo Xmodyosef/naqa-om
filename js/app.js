@@ -521,7 +521,8 @@ function boot(){
         /* identical to last applied — skip merge/render FOUC */
         return;
       }
-      if (typeof mergeOverrides === "function") mergeOverrides(map);
+      if (typeof mergeOverridesVersioned === "function") mergeOverridesVersioned(map, !!opts.cloud);
+      else if (typeof mergeOverrides === "function") mergeOverrides(map);
       try {
         if (Object.keys(map).length) sessionStorage.setItem(OV_CACHE, JSON.stringify(map));
       } catch (e) {}
@@ -533,7 +534,7 @@ function boot(){
     /* Instant: last known public overrides (session) — kills flash of hidden items */
     try {
       var cached = JSON.parse(sessionStorage.getItem(OV_CACHE) || "null");
-      if (cached && typeof cached === "object") naqaApplyOverrides(cached, { render: false });
+      if (cached && typeof cached === "object") naqaApplyOverrides(cached, { render: false, cloud: true });
     } catch (e) {}
     const wa="https://wa.me/"+WA_NUMBER;
     $("#waFooter").href=wa; $("#waFloat").href=wa; $("#waHero").href=wa; try{var __dw=document.getElementById("dockWa"); if(__dw) __dw.href=wa;}catch(__e){}
@@ -557,7 +558,7 @@ function boot(){
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
     /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-    fetch("data/products.detail.json?v=1.1.9").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+    fetch("data/products.detail.json?v=1.2.1").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
       if (!d || typeof naqaMergeProductDetails !== "function") return;
       naqaMergeProductDetails(d);
       try {

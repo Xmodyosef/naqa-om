@@ -159,7 +159,9 @@ if(searchEl){
     }, 120);
   });
   searchEl.addEventListener("keydown", e=>{
-    if(e.key==="Enter"){ e.preventDefault(); clearTimeout(__naqaSearchT); runSearch(true); }
+    /* W-34: Enter searches and dismisses the mobile keyboard; Esc clears */
+    if(e.key==="Enter"){ e.preventDefault(); clearTimeout(__naqaSearchT); runSearch(true); searchEl.blur(); }
+    else if(e.key==="Escape"){ e.preventDefault(); query=""; searchEl.value=""; if(searchClear) searchClear.hidden=true; render(); searchEl.blur(); }
   });
 }
 const searchForm=$("#searchForm");

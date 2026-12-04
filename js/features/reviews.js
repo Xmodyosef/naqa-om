@@ -159,10 +159,6 @@ function openReviewForm(id) {
   el.hidden = false;
 }
 
-function hasArabic(s) {
-  return /[\u0600-\u06FF]/.test(s || "");
-}
-
 function submitReview(e) {
   e.preventDefault();
   var el = document.getElementById("reviewOverlay");

@@ -113,6 +113,6 @@
 
 ## R — حوكمة المستودع (بعد طابور W)
 - [x] **R-A** audit-pack + CODE-INDEX مع البناء + بوابات تكرار/ميت + DECISIONS (PR #72).
-- [ ] **R-hero** حذف نسخة `heroSwipeHTML` من `catalogs.js` بعد مقارنة سلوك مع `hero-swipe.js` (قرار DECISIONS).
-- [ ] **R-dead** تنظيف baseline الدوال غير المستدعاة بعد فحص حي — **استثناء IIFE** (`installAuto` / `installNaqaHero`).
+- [x] **R-hero** حذف نسخة `heroSwipeHTML` من `catalogs.js` بعد مقارنة سلوك مع `hero-swipe.js` (قرار DECISIONS).
+- [x] **R-dead** تنظيف baseline الدوال غير المستدعاة بعد فحص حي — **استثناء IIFE** (`installAuto` / `installNaqaHero`).
 - [ ] **R-04 / R-05** تقسيم `products.js` / `base.css` — **مؤجّل** بقرار.

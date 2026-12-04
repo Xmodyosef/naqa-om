@@ -79,25 +79,15 @@ function collectDead() {
 // Known duplicate kept deliberately until its scheduled cleanup.
 // Gate: any duplicate NOT listed here fails verify-data.
 const DUPLICATE_ALLOW = {
-  heroSwipeHTML:
-    "hero-swipe.js copy wins (loads after bundle); catalogs.js copy removed later within R after behavior comparison",
+  // R-hero: heroSwipeHTML remains only in js/hero-swipe.js
 };
 
 // Baseline of currently-unreferenced helpers (measured 2026-12-04).
 // Gate: any dead function NOT listed here fails verify-data; entries that
 // stop being dead are reported as stale so the baseline can shrink.
 const DEAD_ALLOW = {
-  cartGrand: "js/cart.js — unused total helper",
-  catalogThumbHTML: "js/features/catalogs.js — unused thumb builder",
-  deliveryFee: "js/cart.js — unused fee helper",
-  hasArabic: "js/features/reviews.js — unused language check",
-  naqaSkuType: "js/core.js — W-62 SKU classifier kept for admin/tests",
-  naqaStartCampRails: "js/features/catalogs.js — unused rails starter",
-  productHash: "js/core.js — unused hash helper",
-  refreshSocialProof: "js/features/bundles.js — unused social-proof refresh",
-  shelfBanner: "js/render/cards.js — unused banner builder",
-  vatChip: "js/render/cards.js — unused VAT chip",
-  vatNoteHTML: "js/core.js — unused VAT note",
+  // R-dead: baseline cleaned 2026-12-04. Keep intentional API helpers only.
+  naqaSkuType: "js/core.js — W-62 SKU classifier kept for admin/SEO tooling",
 };
 
 function dirStats(dir) {

@@ -370,16 +370,6 @@ function productLink(idOrProduct){
   var key=encodeURIComponent(String(idOrProduct||"").trim());
   return location.origin + siteBasePath() + (key?("?sku="+key):"");
 }
-function productHash(idOrProduct){
-  var p=null;
-  if(idOrProduct && typeof idOrProduct==="object") p=idOrProduct;
-  else if(idOrProduct!=null && idOrProduct!==""){
-    p=(typeof products!=="undefined"?products:[]).find(function(x){ return Number(x.id)===Number(idOrProduct) || String(x.id)===String(idOrProduct); })||null;
-  }
-  var key=p ? productRouteKey(p) : encodeURIComponent(String(idOrProduct||"").trim());
-  return siteBasePath() + (key?("?sku="+key):"");
-}
-
 function naqaNormImgPath(u){
   u=String(u||"").trim();
   if(!u) return "";
@@ -688,23 +678,12 @@ const vatOf=(amount, rate)=>{
   return r<=0?0:n*r/(1+r);
 };
 const exVat=(amount, rate)=>(Number(amount)||0)-vatOf(amount, rate);
-function productTaxLabel(p){
-  var m=(p&&p.taxMode)||"vat5";
-  if(m==="exempt") return (lang==="en"?"VAT exempt":"معفى من الضريبة");
-  if(m==="custom"){
-    var r=Number(p.taxCustom); if(!isFinite(r)||r<0) r=0;
-    return (lang==="en"?("Tax "+r+"% incl."):("ضريبة "+r+"٪ شاملة"));
-  }
-  return T("vatInc") || ""; /* default VAT label hidden in storefront */
-}
 function cartVatFromLines(lines){
   return (lines||[]).reduce(function(s,x){
     var rate=productTaxRate(x);
     return s+vatOf(Number(x.price)||0, rate)*(Number(x.qty)||0);
   },0);
 }
-function vatNoteHTML(p){return '<span class="vat-note">'+productTaxLabel(p)+'</span>';}
-
 const pname=p=>lang==="en"?(p.nameEn||p.nameAr):(p.nameAr||p.nameEn);
 const pdesc=p=>cleanProductCopy(lang==="en"?(p.descEn||p.descAr||""):(p.descAr||p.descEn||""));
 const puse=p=>cleanProductCopy(lang==="en"?(p.useEn||p.useAr||""):(p.useAr||p.useEn||""));

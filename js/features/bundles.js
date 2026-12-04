@@ -81,36 +81,6 @@ function refreshFaqLang() {
     if (p) p.textContent = src[i][1];
   });
 }
-function refreshSocialProof() {
-  var en = lang === "en";
-  var map = en
-    ? { spProducts: ["products", "Authentic products"], spBrands: ["brands", "Brands"], spShip: ["Oman", "Delivery nationwide"], spOrder: ["WhatsApp", "Order in minutes"] }
-    : { spProducts: ["منتج أصلي", null], spBrands: ["ماركة", null], spShip: ["عُمان", "توصيل لكل الولايات"], spOrder: ["واتساب", "طلب خلال دقائق"] };
-  // keep numeric b/counts; only update span labels
-  try {
-    var root = document.getElementById("socialProof"); if (!root) return;
-    var spans = root.querySelectorAll(".sp-item span");
-    var labels = en
-      ? ["Authentic products", "Brands", "Delivery nationwide", "Order in minutes"]
-      : ["منتج أصلي", "ماركة", "توصيل لكل الولايات", "طلب خلال دقائق"];
-    spans.forEach(function (s, i) { if (labels[i]) s.textContent = labels[i]; });
-    var chips = document.querySelectorAll("#offersBar .offer-chip");
-    if (chips.length >= 4) {
-      if (en) {
-        chips[0].textContent = "% Deals & offers";
-        chips[1].textContent = "★ Bestsellers";
-        chips[2].textContent = "Under 10 OMR";
-        chips[3].textContent = "🌸 K-beauty";
-      } else {
-        chips[0].textContent = "٪ عروض وتخفيضات";
-        chips[1].textContent = "★ الأكثر طلباً";
-        chips[2].textContent = "تحت ١٠ ر.ع";
-        chips[3].textContent = "🌸 عناية كورية";
-      }
-    }
-  } catch (e) {}
-}
-
 function renderTrust() {
   var el = $("#trustRow"); if (!el) return;
   var items = lang === "en"

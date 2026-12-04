@@ -45,6 +45,11 @@ assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") r
   ctx.normalizeCart();
   assert(JSON.stringify(ctx.cart) === JSON.stringify([{id:1,qty:2},{id:4,qty:2}]), "W-28 cart normalized: merge, clamp, drop hidden/unknown/out-of-stock");
 }
+{
+  const idx = read("index.html");
+  const waLinks = [...idx.matchAll(/id="(waHero|waFooter|waFloat|dockWa)"[^>]*href="([^"]+)"/g)];
+  assert(waLinks.length === 4 && waLinks.every(m => /^https:\/\/wa\.me\/\d+$/.test(m[2])), "W-32 WA links valid in static HTML before catalog loads");
+}
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

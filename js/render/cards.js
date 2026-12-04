@@ -129,7 +129,9 @@ function visual(p, idx, opts){
     var eager = !!opts.eager;
     var loading = eager ? 'eager' : 'lazy';
     var prio = eager ? 'high' : 'low';
-    return '<img src="'+esc(imgs[i])+'" alt="'+esc(pname(p))+'" width="800" height="800" loading="'+loading+'" decoding="async" fetchpriority="'+prio+'" sizes="(max-width:600px) 50vw, (max-width:1000px) 33vw, 220px" draggable="false" style="width:100%;height:100%;object-fit:contain;object-position:center">';
+    /* W-33: srcset+sizes declared (single 800w candidate today; variant
+       files can join the set without markup changes). */
+    return '<img src="'+esc(imgs[i])+'" srcset="'+esc(imgs[i])+' 800w" alt="'+esc(pname(p))+'" width="800" height="800" loading="'+loading+'" decoding="async" fetchpriority="'+prio+'" sizes="(max-width:600px) 50vw, (max-width:1000px) 33vw, 220px" draggable="false" style="width:100%;height:100%;object-fit:contain;object-position:center">';
   }
   return '<span class="card-em" style="font-size:2rem;display:grid;place-items:center;height:100%">'+ esc(p.em||'✨') +'</span>';
 }

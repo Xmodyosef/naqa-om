@@ -1,0 +1,8 @@
+{
+  "name": "naqa-om",
+  "private": true,
+  "description": "Build tooling pins for the Naqa storefront (W-33). The store itself is static HTML/CSS/JS.",
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}

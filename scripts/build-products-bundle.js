@@ -59,8 +59,8 @@ fs.writeFileSync(path.join(root, "products.bundle.js"),
   "/* AUTO-GENERATED full catalog (admin) */\nwindow.NAQA_PRODUCTS=" + JSON.stringify(full) + ";\n");
 
 try {
-  execSync("npx --yes terser data/products.cards.js -c -m --safari10 -o data/products.min.js", { stdio: "inherit", cwd: path.join(__dirname, "..") });
-  execSync("npx --yes terser data/products.bundle.js -c -m --safari10 -o data/products.admin.min.js", { stdio: "inherit", cwd: path.join(__dirname, "..") });
+  execSync("npx --yes terser@5.51.4 data/products.cards.js -c -m --safari10 -o data/products.min.js", { stdio: "inherit", cwd: path.join(__dirname, "..") });
+  execSync("npx --yes terser@5.51.4 data/products.bundle.js -c -m --safari10 -o data/products.admin.min.js", { stdio: "inherit", cwd: path.join(__dirname, "..") });
 } catch (e) {
   /* W-66: in CI a terser failure is a build failure, never a silent
      unminified copy. Locally the copy fallback stays for offline work. */

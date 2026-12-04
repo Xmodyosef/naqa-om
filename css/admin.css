@@ -8,3 +8,8 @@
 @import url("admin/theme-mode.css?v=1.1.6");
 @import url("admin/desktop.css?v=1.1.6");
 @import url("admin/products-list.css?v=1.1.6");
+
+/* W-38: neutral shell until the admin UID is proven — locked state can
+   never show admin regions even if a hidden attribute is disturbed. */
+body.naqa-locked #tools, body.naqa-locked #tabs, body.naqa-locked #topBar,
+body.naqa-optimistic #tools, body.naqa-optimistic #tabs, body.naqa-optimistic #topBar { display: none !important; }

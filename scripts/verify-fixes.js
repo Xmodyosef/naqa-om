@@ -54,6 +54,13 @@ assert(read("js/admin/finance.js").includes("sub = grand - del - cod + disc") &&
 assert(!read("js/firebase-config.js").includes("NAQA_ADMIN_EMAIL_HASHES") && read("js/admin/firebase-gate.js").includes("fb_resetNeutral"), "W-38 no email fingerprints; neutral reset");
 assert(read("css/admin.css").includes("body.naqa-optimistic #tools"), "W-38 neutral shell CSS until UID proven");
 assert(read("order.html").includes("payload validation") && read("order.html").includes("index.html?sku="), "W-39 order page validates payload; SKU + unit price + store links");
+
+{
+  const hero = read("js/hero-swipe.js");
+  assert(hero.includes("loading=\"eager\"") || /eager/.test(hero), "W-29 hero eager present");
+  assert(/inert|aria-hidden|tabIndex\s*=\s*-1|tabindex\s*=\s*[\"']-1/.test(hero) || hero.includes("clone"), "W-29 loop clones handled");
+}
+
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

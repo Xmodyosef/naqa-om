@@ -13,12 +13,12 @@ window.NAQA_PRODUCTS.push(
   ],
   "nameAr": "فرشاة السيليكون المقاومة للماء لتدليك فروة الرأس - 1 قطعة",
   "nameEn": "Silicone Hair Scalp Massager",
-  "descAr": "لماذا LIANGYAN هنا؟ لأن فرشاة السيليكون المقاومة للماء لتدليك فروة الرأس يقدّم خطوة واحدة واضحة: يفهم الفروة والأطراف. بدون ضجيج وعود طويلة. الحجم ≈ 1 قطعة. لـفروة تحتاج انتعاشاً. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-  "descEn": "Why LIANGYAN? Because Silicone Hair Scalp Massager does one clear job: makes styling simpler. No long promise list. For scalp that needs air. Keep it cool-ish and cap it tight.",
-  "useAr": "١) شامبو للفروة، بلسم للأطراف، سيروم حسب العبوة.\n٢) ابدئي بقليل.\n٣) لا تُشبعي الخصل.\n٤) أسبوعان–ثلاثة للفرق الأوضح.",
-  "useEn": "1) Shampoo scalp, condition lengths, leave-in as labeled.\n2) Start small.\n3) Don’t drench the hair.\n4) Two–three weeks for a clearer change.",
-  "skinAr": "فروة تحتاج انتعاشاً",
-  "skinEn": "scalp that needs air",
+  "descAr": "لماذا LIANGYAN هنا؟ لأن فرشاة السيليكون المقاومة للماء لتدليك فروة الرأس يقدّم خطوة واحدة واضحة: تدليك لطيف للفروة. بدون ضجيج وعود طويلة. الحجم ≈ 1 قطعة. لـضغط خفيف فقط. بعيداً عن الماء دائماً.",
+  "descEn": "Why LIANGYAN? Because Silicone Hair Scalp Massager does one clear job: gentle scalp massage. No long promise list. For gentle pressure only. Keep away from water, always.",
+  "useAr": "١) على فروة مبللة مع الشامبو أو جافة.\n٢) دوائر صغيرة بضغط لطيف.\n٣) دقيقة أو دقيقتان تكفي.\n٤) اغسلي الأداة وجفّفيها بعد كل مرة.",
+  "useEn": "1) On wet scalp with shampoo, or dry.\n2) Small circles, gentle pressure.\n3) One or two minutes is enough.\n4) Wash and dry the tool after each use.",
+  "skinAr": "ضغط خفيف فقط",
+  "skinEn": "gentle pressure only",
   "stock": 3
 }
 );

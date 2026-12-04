@@ -16,7 +16,7 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "مقشر اكيور لتفتيح الوجه - 118مل",
   "nameEn": "Acure Brightening Facial Scrub - 118ml",
   "descAr": "رقيق في الإحساس، صادق في الدور — مقشر اكيور لتفتيح الوجه. علامة Acure. مرات قليلة في الأسبوع. الحجم ≈ 118 مل. يناسب بعيداً عن ريتينول قوي بنفس الليلة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Soft to the touch, honest in role — Acure Brightening Facial Scrub. Acure. Only a few times a week. Size ≈ 118 ml. Best with not with strong retinoid same night. Ongoing sting? Ease off or ask a pro.",
+  "descEn": "Soft to the touch, honest in role — Acure Brightening Facial Scrub. Acure. Only a few times a week. Size ≈ 118 ml. Best with not with strong retinoid same night. Keep it cool-ish and cap it tight.",
   "useAr": "١) بشرة مبللة بعد الغسول.\n٢) دوائر ناعمة ثوانٍ.\n٣) شطف + ترطيب.\n٤) ١–٢× أسبوعياً فقط.",
   "useEn": "1) Wet skin after cleanse.\n2) Soft circles, few seconds.\n3) Rinse + moisturize.\n4) Only 1–2× weekly.",
   "skinAr": "بعيداً عن ريتينول قوي بنفس الليلة",

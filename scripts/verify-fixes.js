@@ -53,6 +53,7 @@ assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") r
 assert(read("js/admin/finance.js").includes("sub = grand - del - cod + disc") && read("js/admin/finance.js").includes("f_netSales"), "W-37 VAT not subtracted twice; net+VAT shown");
 assert(!read("js/firebase-config.js").includes("NAQA_ADMIN_EMAIL_HASHES") && read("js/admin/firebase-gate.js").includes("fb_resetNeutral"), "W-38 no email fingerprints; neutral reset");
 assert(read("css/admin.css").includes("body.naqa-optimistic #tools"), "W-38 neutral shell CSS until UID proven");
+assert(read("order.html").includes("payload validation") && read("order.html").includes("index.html?sku="), "W-39 order page validates payload; SKU + unit price + store links");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

@@ -16,9 +16,9 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "مجموعة جلو فلتر بفيتامين سي لإشراقة وتفتيح البشرة من إيكوال بيري - 3قطع",
   "nameEn": "Eqqualberry Vitamin Illuminating Glow Filter Set - 3pcs",
   "descAr": "مجموعة جلو فلتر بفيتامين سي لإشراقة وتفتيح البشرة م… من EQQUALBERRY. مريح مع الانتظام، مع حضور فيتامين سي لـإشراقة صباحية أوضح. الحجم ≈ 3 قطعة. يناسب حسب احتياج يومك. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Eqqualberry Vitamin Illuminating Glow Filter Set by EQQUALBERRY. Slots into what you already use, with vitamin C for a clearer morning glow. Size ≈ 3 pcs. Suits match today’s need. Ongoing sting? Ease off or ask a pro.",
-  "useAr": "١) نظّفي → عالجي → احمي.\n٢) كمية معتدلة.\n٣) راقبي الأسبوع الأول.\n٤) SPF مع التفتيح أو الأحماض.",
-  "useEn": "1) Cleanse → treat → protect.\n2) Moderate amount.\n3) Watch week one.\n4) SPF with brightening or acids.",
+  "descEn": "Eqqualberry Vitamin Illuminating Glow Filter Set by EQQUALBERRY. Comfortable with steady use, with vitamin C for a clearer morning glow. Size ≈ 3 pcs. Suits match today’s need. Keep it cool-ish and cap it tight.",
+  "useAr": "١) اتبعي ترتيب العبوة إن كان طقماً.\n٢) أدخلي منتجاً جديداً واحداً كل مرة.\n٣) راقبي أسبوعاً.\n٤) بسّطي عند التهيّج.",
+  "useEn": "1) Follow the set order if it is a kit.\n2) Introduce one new product at a time.\n3) Watch for a week.\n4) Simplify if irritation appears.",
   "skinAr": "حسب احتياج يومك",
   "skinEn": "match today’s need",
   "stock": 3
@@ -39,11 +39,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "سيروم الببتيدات لشد ونضارة البشرة من إيكوال بيري - 50مل",
   "nameEn": "Eqqualberry NAD+ Peptide Boosting Serum - 50ml",
   "descAr": "سيروم الببتيدات لشد ونضارة البشرة من إيكوال بيري من EQQUALBERRY. يذوب على البشرة دون لزوجة، مع حضور ببتيدات/كولاجين لـمرونة ونضارة في المظهر. الحجم ≈ 50 مل. يناسب الجافة والعطشى. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-  "descEn": "Eqqualberry NAD+ Peptide Boosting Serum by EQQUALBERRY. Watery with a silk finish, with peptides/collagen support for a springier, fresher look. Size ≈ 50 ml. Suits sensitive after a patch test. Quiet beauty loves a short, steady routine.",
+  "descEn": "Eqqualberry NAD+ Peptide Boosting Serum by EQQUALBERRY. Melts in without a sticky film, with peptides/collagen support for a springier, fresher look. Size ≈ 50 ml. Suits dry and thirsty. Ongoing sting? Ease off or ask a pro.",
   "useAr": "١) بعد التنظيف.\n٢) طبقة خفيفة تكفي؛ لا تُغرقي.\n٣) أغلقي الترطيب.\n٤) إن لسع خفيفاً أول أيام، باعدي الاستخدام.",
-  "useEn": "1) Clean skin; toner first if you use one.\n2) 2–3 drops — press from center out.\n3) Cream on top. AM: SPF.\n4) Retinoids/acids: night, slowly.",
+  "useEn": "1) After cleansing.\n2) A thin layer is enough; do not flood.\n3) Seal with moisturizer.\n4) Mild tingle in the first days? Space it out.",
   "skinAr": "الجافة والعطشى",
-  "skinEn": "sensitive after a patch test",
+  "skinEn": "dry and thirsty",
   "stock": 3
 },
 {
@@ -62,11 +62,11 @@ window.NAQA_PRODUCTS.push(
   "nameAr": "سيروم الباكوشيول لشد وتكثيف البشرة من إيكوال بيري – 30مل",
   "nameEn": "Eqqualberry Bakuchiol Plumping Serum - 30ml",
   "descAr": "رقيق في الإحساس، صادق في الدور — سيروم الباكوشيول لشد وتكثيف البشرة من إيكوال بيري. علامة EQQUALBERRY. مائي بلمسة حريرية. الحجم ≈ 30 مل. يناسب الدهنية والمختلطة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Soft to the touch, honest in role — Eqqualberry Bakuchiol Plumping Serum. EQQUALBERRY. Watery with a silk finish. Size ≈ 30 ml. Best with sensitive after a patch test. Ongoing sting? Ease off or ask a pro.",
+  "descEn": "Soft to the touch, honest in role — Eqqualberry Bakuchiol Plumping Serum. EQQUALBERRY. Watery with a silk finish. Size ≈ 30 ml. Best with oily and combination. Keep it cool-ish and cap it tight.",
   "useAr": "١) وجه نظيف ورطب قليلاً.\n٢) نقطة على الخد والجبهة والذقن، ثم توزيع.\n٣) دقيقة صبر ثم الكريم.\n٤) محيط العين فقط إن صُمّم لذلك.",
-  "useEn": "1) Clean skin; toner first if you use one.\n2) 2–3 drops — press from center out.\n3) Cream on top. AM: SPF.\n4) Retinoids/acids: night, slowly.",
+  "useEn": "1) Clean, slightly damp face.\n2) Dot cheeks, forehead, chin; spread.\n3) Wait a minute, then cream.\n4) Eye area only if the formula is made for it.",
   "skinAr": "الدهنية والمختلطة",
-  "skinEn": "sensitive after a patch test",
+  "skinEn": "oily and combination",
   "stock": 3
 }
 );

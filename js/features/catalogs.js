@@ -434,23 +434,10 @@ function heroSwipeHTML() {
     esc(hint) + '" aria-live="off">' + slides.join("") + '</div></section>';
 }
 
-function bindHeroSwipe(force) {
-  /* Enhanced binder lives in hero-swipe.js (transform + autoplay). */
-  var root = document.getElementById("heroSwipe");
-  var track = document.getElementById("heroSwipeTrack");
-  if (!root || !track) return;
-  track.style.display = "flex";
-  track.style.width = "100%";
-  var slides = track.querySelectorAll(".hero-slide");
-  Array.prototype.forEach.call(slides, function (s) {
-    s.style.flex = "0 0 100%";
-    s.style.minWidth = "100%";
-    s.style.width = "100%";
-  });
-  if (typeof window.__naqaBindHeroEnhanced === "function") {
-    window.__naqaBindHeroEnhanced(force);
-  }
-}
+/* bindHeroSwipe lives in js/hero-swipe.js (loaded after this bundle).
+   The duplicate binder that used to sit here was shadowed at runtime by
+   the hero-swipe.js definition, so it is removed (W-64). Callers keep
+   their typeof guards, so a missing hero script degrades to no binder. */
 
 function naqaHomeSurfaceSig(){
   /* Stable signature for home rails + hero — skip rebuild when unchanged (kills FOUC).

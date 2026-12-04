@@ -150,6 +150,27 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
   assert(orphanTargets.length === 0, "W-62 every SKU alias target exists in the catalog" + (orphanTargets.length ? " — missing: " + orphanTargets.join(", ") : ""));
 }
 
+/* --- W-69: image-source documentation integrity ---
+   Every documented product must carry exactly 3 direct HTTPS source
+   URLs. Coverage itself is reported, not gated: pre-existing packshots
+   predate the policy; new images require documentation first. */
+{
+  let doc = null;
+  try { doc = JSON.parse(read("data/product-image-sources.json")); } catch (e) {}
+  assert(doc && Array.isArray(doc.products), "W-69 data/product-image-sources.json parses with a products list");
+  if (doc && Array.isArray(doc.products)) {
+    const bad = [];
+    let documented = 0, pending = 0;
+    for (const e of doc.products) {
+      const urls = e.imageUrls || e.urls || e.sources || e.images || [];
+      if (Array.isArray(urls) && urls.length === 0) { pending++; continue; }
+      if (!Array.isArray(urls) || urls.length !== 3 || urls.some((u) => !/^https:\/\//.test(String(u)))) bad.push(e.id);
+      else documented++;
+    }
+    assert(bad.length === 0, "W-69 image sources: no partial/invalid sets (documented " + documented + ", pending skeletons " + pending + ", catalog " + (products ? products.length : "?") + ")" + (bad.length ? " — bad: " + bad.join(", ") : ""));
+  }
+}
+
 if (failures) {
   console.log("\nDATA CHECKS FAILED: " + failures);
   process.exit(1);

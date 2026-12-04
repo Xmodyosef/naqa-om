@@ -162,6 +162,12 @@ function plannedRedirects() {
       if (leg) map[leg] = url;
     }
   }
+  /* W-62: alias redirects are planned too */
+  const coreSrc = fs.readFileSync(path.join(root, "js/core.js"), "utf8");
+  const block = (coreSrc.match(/NAQA_SKU_ALIAS=\{([\s\S]*?)\};/) || [])[1] || "";
+  for (const m of block.matchAll(/"([^"]+)":"([^"]+)"/g)) {
+    map[m[1]] = base + "/barcode/" + encodeURIComponent(m[2]) + "/";
+  }
   return map;
 }
 
@@ -323,12 +329,23 @@ for (const p of products) {
   }
 }
 
+/* W-69: sitemap lastmod — product pages use their override updatedAt
+   when known; everything else uses the build date (pages are snapshots
+   regenerated at build time). */
+const buildDate = new Date().toISOString().slice(0, 10);
+const lastmodByUrl = {};
+for (const p of products) {
+  const o = ovMap[String(p.id)] || {};
+  const ts = o.updatedAt ? new Date(o.updatedAt) : null;
+  lastmodByUrl[base + "/barcode/" + encodeURIComponent(slugOf(p)) + "/"] =
+    ts && !isNaN(ts) ? ts.toISOString().slice(0, 10) : buildDate;
+}
 let sm = '<?xml version="1.0" encoding="UTF-8"?>\n';
 sm += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 urls.forEach(function (u, i) {
   const prio = i === 0 ? "1.0" : "0.7";
   const freq = i === 0 ? "daily" : "weekly";
-  sm += "  <url>\n    <loc>" + u + "</loc>\n    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>\n";
+  sm += "  <url>\n    <loc>" + u + "</loc>\n    <lastmod>" + (lastmodByUrl[u] || buildDate) + "</lastmod>\n    <changefreq>" + freq + "</changefreq>\n    <priority>" + prio + "</priority>\n  </url>\n";
 });
 sm += "</urlset>\n";
 fs.writeFileSync(path.join(root, "sitemap.xml"), sm);

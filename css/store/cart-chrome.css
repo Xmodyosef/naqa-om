@@ -636,7 +636,7 @@ html[data-theme="night"] .brands-panel-head{
   overflow: hidden !important;
   background: #fdf8f6 !important;
   touch-action: pan-y !important;
-  inset: auto !important; /* cancel earlier inset:0 */
+  /* B1: removed inset:auto — was overriding top/left/right/bottom */
   padding: 0 !important;
   margin: 0 !important;
 }
@@ -684,3 +684,13 @@ html[data-theme="night"] #brandsPanel,
 html[data-theme="night"] #catsPanel{
   background: #12100e !important;
 }
+
+/* B1 beauty: re-assert viewport box after any prior inset shorthand */
+#brandsPanel.brands-panel.show,
+#catsPanel.cats-panel.show{
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+}
+

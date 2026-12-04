@@ -113,7 +113,7 @@ body.has-cart-bar{padding-bottom:calc(144px + env(safe-area-inset-bottom, 0px))}
 .card-visual img{width:100%;height:100%;object-fit:contain;background:#fff;padding:4px;box-sizing:border-box;content-visibility:visible;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 
 .tag-off{position:absolute;top:10px;inset-inline-start:10px;z-index:3;background:var(--rose-deep);color:#fff;font-weight:800;font-size:.72rem;padding:4px 9px;border-radius:999px;pointer-events:none}
-.tag-hot{position:absolute;top:10px;inset-inline-end:10px;z-index:3;background:#1f1a17;color:#fff;font-weight:800;font-size:.68rem;padding:4px 9px;border-radius:999px;pointer-events:none}
+.tag-hot{position:absolute;top:10px;inset-inline-start:10px;inset-inline-end:auto;z-index:3;background:#1f1a17;color:#fff;font-weight:800;font-size:.68rem;padding:4px 9px;border-radius:999px;pointer-events:none}
 .shelf{margin:8px 0 22px}
 .shelf-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;gap:8px}
 .shelf-head h3{margin:0;font-size:1.05rem;font-weight:800}
@@ -1946,3 +1946,129 @@ a.camp-product-name{text-decoration:none;color:inherit}
 .brand-chip{min-height:44px;display:inline-flex;align-items:center}
 #cats button{min-height:44px}
 .dock-item{min-height:44px}
+
+
+/* ===== B1 beauty three (2026-12-04) ===== */
+/* Search clear: respect hidden attribute (display:grid was overriding it) */
+.search-clear[hidden]{ display:none !important; }
+
+/* Product card: one price only (body), no float on image */
+.card-price-float{ display:none !important; }
+
+/* Name: exactly 2 lines reserved, then price — no overlap */
+.card-v2 .card-name, .card .card-name{
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  line-height: 1.35 !important;
+  min-height: 2.7em !important;
+  max-height: 2.7em !important;
+  margin: 0 !important;
+}
+
+/* Shelf rail cards: same name clamp so price stays readable */
+.home-rails .camp-product-name,
+.camp-product-name{
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.35 !important;
+  min-height: 2.7em !important;
+  max-height: 2.7em !important;
+}
+.home-rails .camp-product-price,
+.camp-product-price{
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex-shrink: 0 !important;
+}
+
+/* Wish heart end-side; hot badge start-side (no overlap) */
+.wish-btn{
+  position: absolute !important;
+  top: 10px !important;
+  inset-inline-end: 10px !important;
+  inset-inline-start: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 4 !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.92) !important;
+  border: 1px solid var(--line,#eadeda) !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.tag-hot{
+  top: 10px !important;
+  inset-inline-start: 10px !important;
+  inset-inline-end: auto !important;
+}
+.tag-off ~ .tag-hot{ top: 42px !important; }
+
+/* Hero actions: balanced on mobile */
+@media (max-width: 700px){
+  .hero-actions{
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+  .hero-actions .btn-primary{ grid-column: 1 / -1 !important; }
+  .hero-actions .btn{ width: 100% !important; justify-content: center !important; }
+}
+
+/* First paint: product swipe tight under header */
+#heroSlot{ margin-top: 8px !important; margin-bottom: 6px !important; }
+#heroIntro.hero-strong{ margin-top: 6px !important; }
+
+/* ===== B1 beauty-3 ===== */
+.search-clear[hidden]{ display:none !important; }
+.card-price-float{ display:none !important; } /* price only under name */
+.card-v2 .card-name, .card .card-name{
+  min-height: 2.9em !important;
+  max-height: 2.9em !important;
+  margin-bottom: 2px;
+}
+.card-v2 .card-price, .card .card-price{
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.tag-hot{ z-index: 3; }
+.wish-btn{ z-index: 4; }
+.home-rails .camp-product-name{
+  min-height: 2.5em;
+  max-height: 2.5em;
+  margin-bottom: 2px;
+}
+.home-rails .camp-product-price{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-actions{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hero-actions .btn:last-child{
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px){
+  .hero-actions{
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .hero-actions .btn:last-child{ grid-column: auto; }
+}
+

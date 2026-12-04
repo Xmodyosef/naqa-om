@@ -48,7 +48,7 @@ JS source files: 62 · top-level functions: 243
 | js/features/wish-concerns.js | 126 | concernCount, concernLabel, isWish, renderBrandsGrid, renderConcernBar, saveWish, tagConcerns, toggleWish | — |
 | js/firebase-config.js | 50 | — | NAQA_ADMIN_EMAILS, NAQA_ADMIN_UIDS, NAQA_APPCHECK_SITE_KEY, NAQA_FIREBASE, naqaFirebaseEnabled, naqaInitAppCheck, naqaIsAdminUid |
 | js/hero-swipe.js | 487 | __naqaBindHeroEnhanced, __naqaInstallHeroGlobals, bindHeroSwipe, heroSwipeHTML | __naqaBindHeroEnhanced, __naqaHeroCurrentRoot, __naqaHeroGlobalsBound |
-| js/render/cards.js | 182 | cardBenefit, cardHTML, cartLineQty, offPct, priceHTML, productCartControls, refreshCardCartControls, refreshProductCartUI, refreshSheetCartControls, visual | — |
+| js/render/cards.js | 181 | cardBenefit, cardHTML, cartLineQty, offPct, priceHTML, productCartControls, refreshCardCartControls, refreshProductCartUI, refreshSheetCartControls, visual | — |
 | js/render/main.js | 461 | applyLang, galleryList, isExactProductMatch, naqaDigits, naqaExpandQuery, naqaNorm, naqaOverridesSig, naqaRequestRender, productMatchesQuery, productSearchScore, render, syncShipMarquee | __naqaGridSig, __naqaShipResize |
 | js/scroll-lock.js | 97 | — | — |
 | js/sheet/carousel.js | 253 | bindCarousel, carouselHTML, naqaBindSheetCardClicks, slideHTML | __naqaGoImg, __naqaNavImg, __naqaSetImg |
@@ -66,7 +66,7 @@ JS source files: 62 · top-level functions: 243
 | scripts/shorten-copy-apple.js | 159 | kind, patchFile, rewrite, shortName, sizeHint | NAQA_PRODUCTS |
 | scripts/stamp-version.js | 49 | — | — |
 | scripts/verify-admin.js | 163 | loadDict | NAQA_ADMIN_UIDS |
-| scripts/verify-data.js | 204 | assert, imagePresent, read | — |
+| scripts/verify-data.js | 302 | assert, imagePresent, read | — |
 | scripts/verify-fixes.js | 250 | siteBasePath | — |
 
 Run `node scripts/audit-pack.js` for sizes, duplicates, dead code, and hotspots.

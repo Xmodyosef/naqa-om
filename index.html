@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "1.3.0";
+  var HERE = "1.3.1";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=1.3.0" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=1.3.0" />
+<link rel="preload" href="css/store.min.css?v=1.3.1" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=1.3.1" />
 <link rel="preload" as="image" href="media/hero-cutouts/p293.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -322,7 +322,9 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 </header>
 
 <main id="main" tabindex="-1" class="wrap">
-  <!-- Order: intro block first (under header/search), then banner swipe -->
+  
+  <!-- B1: product hero first, then text intro -->
+  <div id="heroSlot"></div>
   <section class="hero hero-strong" id="heroIntro" aria-label="مقدمة نقاء">
     <div class="pills">
       <span class="pill">✓ منتجات أصلية</span>
@@ -343,7 +345,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       <li><b>سهل</b><span>طلب خلال دقائق</span></li>
     </ul>
   </section>
-  <div id="heroSlot"></div>
+
   <div id="shelves"></div>
   <div id="bundles"></div>
   <div class="section-head" hidden>
@@ -541,10 +543,10 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     </div>
   </div>
 </div>
-<script defer src="data/products.min.js?v=1.3.0"></script>
+<script defer src="data/products.min.js?v=1.3.1"></script>
 
-<script defer src="js/store.min.js?v=1.3.0"></script>
-<script defer src="js/hero-swipe.js?v=1.3.0"></script>
+<script defer src="js/store.min.js?v=1.3.1"></script>
+<script defer src="js/hero-swipe.js?v=1.3.1"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {
@@ -559,13 +561,13 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     });
   }
   function start() {
-    load("js/firebase-config.js?v=1.3.0")
+    load("js/firebase-config.js?v=1.3.1")
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"); })
       .then(function () { if (window.naqaInitAppCheck) window.naqaInitAppCheck(); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"); })
-      .then(function () { return load("js/cloud-overrides.js?v=1.3.0"); })
-      .then(function () { return load("js/store-cloud-boot.js?v=1.3.0"); })
+      .then(function () { return load("js/cloud-overrides.js?v=1.3.1"); })
+      .then(function () { return load("js/store-cloud-boot.js?v=1.3.1"); })
       .catch(function () {});
   }
   if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2500 });

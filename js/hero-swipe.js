@@ -54,8 +54,11 @@ function heroSwipeHTML() {
     var subtitle = en ? (c.subEn || "") : (c.subAr || "");
     var art = candidates.map(function (item, index) {
       var name = typeof pname === "function" ? pname(item.product) : (item.product.nameAr || item.product.nameEn || title);
-      var loading = "eager";
-      var priority = slides.length === 0 && index === 0 ? ' fetchpriority="high"' : "";
+      /* W-29: only the first hero image is eager/high-priority (LCP);
+         the rest load lazily so they never compete with it. */
+      var firstImg = slides.length === 0 && index === 0;
+      var loading = firstImg ? "eager" : "lazy";
+      var priority = firstImg ? ' fetchpriority="high"' : "";
       var fb = item.fallback ? (' onerror="this.onerror=null;this.src=\'' + esc(item.fallback) + '\'"') : '';
       return '<img src="' + esc(item.image) + '" alt="' + esc(name) + '" loading="' + loading +
         '" decoding="async" width="520" height="520"' + priority + ' draggable="false"' + fb + '>';
@@ -132,6 +135,12 @@ function __naqaBindHeroEnhanced(force) {
       tail.setAttribute("data-clone", "1");
       head.setAttribute("aria-hidden", "true");
       tail.setAttribute("aria-hidden", "true");
+      /* W-29: loop clones are visual only — inert, unfocusable, lazy imgs */
+      [head, tail].forEach(function (c) {
+        c.setAttribute("inert", "");
+        c.removeAttribute("tabindex");
+        c.querySelectorAll("img").forEach(function (im) { im.loading = "lazy"; im.removeAttribute("fetchpriority"); });
+      });
       track.insertBefore(head, real[0]);
       track.appendChild(tail);
       track.dataset.looped = "1";
@@ -141,9 +150,11 @@ function __naqaBindHeroEnhanced(force) {
 
   var slides = Array.prototype.slice.call(track.querySelectorAll(".hero-slide"));
   if (!slides.length) return;
-  slides.forEach(function (s) {
+  /* W-29: keep only the first real slide's images eager; clones stay lazy. */
+  slides.forEach(function (s, si) {
+    if (s.getAttribute("data-clone")) return;
     var imgs = s.querySelectorAll("img");
-    for (var i = 0; i < imgs.length; i++) imgs[i].loading = "eager";
+    for (var i = 0; i < imgs.length; i++) imgs[i].loading = si <= 1 ? "eager" : "lazy";
   });
 
   function viewW() {

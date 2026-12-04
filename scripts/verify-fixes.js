@@ -55,6 +55,7 @@ assert(!read("js/firebase-config.js").includes("NAQA_ADMIN_EMAIL_HASHES") && rea
 assert(read("css/admin.css").includes("body.naqa-optimistic #tools"), "W-38 neutral shell CSS until UID proven");
 assert(read("order.html").includes("payload validation") && read("order.html").includes("index.html?sku="), "W-39 order page validates payload; SKU + unit price + store links");
 assert(read("js/core.js").includes("mergeOverridesVersioned") && read("js/cloud-overrides.js").includes("__naqaOvBootPromise"), "W-61 overrides version priority + single cloud tick");
+assert(read("js/hero-swipe.js").includes('firstImg ? "eager" : "lazy"') && read("js/hero-swipe.js").includes('setAttribute("inert"'), "W-29 hero eager first only; clones inert");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

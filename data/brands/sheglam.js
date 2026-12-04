@@ -258,7 +258,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شفاه",
   "sku": "6957317600970",
   "price": 2.2,
-  "was": 3.143,
   "hot": true,
   "em": "✨",
   "imgs": [
@@ -280,7 +279,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شفاه",
   "sku": "9780201379438",
   "price": 7.7,
-  "was": 11.001,
   "em": "✨",
   "imgs": [
     "media/products/p127_0.webp",

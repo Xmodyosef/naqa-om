@@ -38,4 +38,6 @@ echo OK
 if [[ "${NAQA_BUILD_SEO:-0}" == "1" && "${NAQA_SKIP_SEO_BUILD:-0}" != "1" ]]; then
   node scripts/build-seo-pages.js
 fi
+# W-24: stamp every cache key from version.txt (single source) before verifying.
+node scripts/stamp-version.js
 node scripts/verify-fixes.js

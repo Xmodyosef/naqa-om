@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "عيون",
   "sku": "4250947516027",
   "price": 1.8,
-  "was": 2.572,
   "hot": true,
   "em": "✨",
   "imgs": [
@@ -30,7 +29,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "عيون",
   "sku": "4251232221619",
   "price": 1.8,
-  "was": 2.572,
   "em": "✨",
   "imgs": [
     "media/products/p109_0.webp",
@@ -54,7 +52,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "عيون",
   "sku": "4059729207241",
   "price": 1.8,
-  "was": 2.572,
   "em": "✨",
   "imgs": [
     "media/products/p110_0.webp",
@@ -77,7 +74,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "عيون",
   "sku": "4250947543214",
   "price": 1.8,
-  "was": 2.572,
   "em": "✨",
   "imgs": [
     "media/products/p111_0.webp",

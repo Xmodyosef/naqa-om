@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/firebase-config.js").includes("naqaInitAppCheck") && read("index.html").includes("firebase-app-check-compat"), "W-23b App Check client wired (key-gated)");
+assert(read("firestore.rules").includes("request.app != null"), "W-23b rules carry the App Check enforcement line");
 assert(read("js/render/cards.js").includes('class="card-media-link" href="') && read("js/render/cards.js").includes('class="card-name" href="'), "W-17 cards use real productHref links");
 assert(read("js/app.js").includes("e.metaKey||e.ctrlKey"), "W-17 plain clicks intercepted, modified clicks keep link behavior");
 assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") refreshFaqLang()'), "W-30 applyLang refreshes FAQ language");

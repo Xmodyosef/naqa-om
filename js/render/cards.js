@@ -156,18 +156,20 @@ function cardHTML(p){
   const qty=cartLineQty(p.id);
   const catLab=esc(T(catLabel[p.cat]||"all"));
   return '<article class="card card-v2" data-id="'+p.id+'" aria-label="'+esc(pname(p))+'">'
-    +'<div class="card-visual" data-open="'+p.id+'">'
-    +'<button type="button" class="wish-btn'+(typeof isWish==='function'&&isWish(p.id)?' on':'')+'" data-wish="'+p.id+'" aria-label="'+(lang==="en"?"Save to wishlist":"حفظ في المفضلة")+'">♥</button>'
-    +'<span class="card-cart-chip'+(qty?' show':'')+'" data-chip="'+p.id+'">'+(qty?('×'+qty):'')+'</span>'
+    +'<div class="card-visual">'
+    +'<a class="card-media-link" href="'+esc(productHref(p))+'" data-open="'+p.id+'" aria-label="'+esc(pname(p))+'">'
     +tags+visual(p,0,{eager:false})
     +'<div class="card-price-float">'+money(p.price)+'</div>'
+    +'</a>'
+    +'<button type="button" class="wish-btn'+(typeof isWish==='function'&&isWish(p.id)?' on':'')+'" data-wish="'+p.id+'" aria-label="'+(lang==="en"?"Save to wishlist":"حفظ في المفضلة")+'">♥</button>'
+    +'<span class="card-cart-chip'+(qty?' show':'')+'" data-chip="'+p.id+'">'+(qty?('×'+qty):'')+'</span>'
     +'</div>'
     +'<div class="card-body">'
     +'<div class="card-meta-row">'
     +brandMark(p.brand, {nameOnly:true})
     +'<span class="card-cat-pill">'+catLab+'</span>'
     +'</div>'
-    +'<button class="card-name" data-open="'+p.id+'" type="button">'+esc(pname(p))+'</button>'
+    +'<a class="card-name" href="'+esc(productHref(p))+'" data-open="'+p.id+'">'+esc(pname(p))+'</a>'
     +(function(){ var b=cardBenefit(p); return b?('<p class="card-benefit">'+esc(b)+'</p>'):''; })()
     +(p.stock!=null && Number(p.stock)<=2?('<div class="card-code">'+(lang==="en"?"Low stock · ":"مخزون منخفض · ")+p.stock+'</div>'):'')
     +(typeof reviewHTML==='function'?reviewHTML(p):'')

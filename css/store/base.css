@@ -1931,3 +1931,9 @@ body.home-photo #heroIntro.hero-strong{ display:block; }
 /* vat + home brands removed */
 #vatBar, .vat-bar, .vat-chip, .vat-note { display:none !important; height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; }
 #brandsGrid, .brands-head, .brands-row { display:none !important; height:0 !important; margin:0 !important; padding:0 !important; }
+
+/* W-17: card media/name are real product links */
+.card-media-link{display:block;height:100%;text-decoration:none;color:inherit}
+a.card-name{display:block;text-decoration:none;color:inherit}
+a.camp-product-media{text-decoration:none;color:inherit}
+a.camp-product-name{text-decoration:none;color:inherit}

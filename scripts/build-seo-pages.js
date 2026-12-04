@@ -95,6 +95,16 @@ function esc(s) {
     .split('"').join("&" + "quot;");
 }
 
+/* W-65: JSON-LD inside <script> must not let product copy break out of the
+   script element (e.g. a name/description containing "</script>"). Escape
+   <, > and & as unicode escapes — valid JSON, identical parsed value. */
+function jsonLd(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
 const RESERVED = new Set([
   "admin","order","panel","media","js","css","data","p","docs","scripts",
   "tmp",".github","index","store","clear-cache","products","barcode","logo.svg",
@@ -250,7 +260,7 @@ for (const p of products) {
     "<meta property=\"og:description\" content=\"" + esc(desc) + "\" />\n" +
     "<meta property=\"og:url\" content=\"" + esc(url) + "\" />\n" +
     "<meta property=\"og:image\" content=\"" + esc(img) + "\" />\n" +
-    "<script type=\"application/ld+json\">" + JSON.stringify(ld) + "</script>\n" +
+    "<script type=\"application/ld+json\">" + jsonLd(ld) + "</script>\n" +
     "<style>\n" +
     "body{margin:0;font-family:system-ui,\"Noto Kufi Arabic\",Tahoma,sans-serif;background:#fdf8f6;color:#1f1a17;line-height:1.6}\n" +
     ".wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}\n" +

@@ -26,6 +26,20 @@ window.NAQA_ADMIN_UIDS = [
   "a8z7XCtr63Xze6hKlloXyplju2i1"
 ];
 window.NAQA_ADMIN_EMAILS = [];
+/* W-23b: Firebase App Check (reCAPTCHA v3). Paste the site key from the
+   Firebase Console (App Check → register web app) to enable; empty = off
+   and current behavior is unchanged. Enforcement is switched on in the
+   Console per service only after the key ships — see docs/LIVE.md. */
+window.NAQA_APPCHECK_SITE_KEY = "";
+window.naqaInitAppCheck = function () {
+  try {
+    var key = String(window.NAQA_APPCHECK_SITE_KEY || "").trim();
+    if (!key || !window.firebase || !firebase.appCheck) return false;
+    if (!firebase.apps.length) firebase.initializeApp(window.NAQA_FIREBASE);
+    firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(key), true);
+    return true;
+  } catch (e) { return false; }
+};
 window.naqaFirebaseEnabled = function () {
   var c = window.NAQA_FIREBASE || {};
   return !!(c.apiKey && c.projectId && c.appId);

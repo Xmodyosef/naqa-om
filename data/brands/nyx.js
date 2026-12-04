@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "وجه",
   "sku": "800897266004",
   "price": 5.7,
-  "was": 8.143,
   "hot": true,
   "em": "✨",
   "imgs": [

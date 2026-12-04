@@ -7,7 +7,6 @@ window.NAQA_PRODUCTS.push(
   "cat": "شعر",
   "sku": "8809689631091",
   "price": 12.6,
-  "was": 18,
   "em": "✨",
   "imgs": [
     "media/products/p169_0.webp"

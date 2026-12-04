@@ -13,6 +13,8 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+assert(read("js/render/cards.js").includes('class="card-media-link" href="') && read("js/render/cards.js").includes('class="card-name" href="'), "W-17 cards use real productHref links");
+assert(read("js/app.js").includes("e.metaKey||e.ctrlKey"), "W-17 plain clicks intercepted, modified clicks keep link behavior");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

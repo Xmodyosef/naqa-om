@@ -12,6 +12,12 @@ on:
       - "css/store/**"
       - "scripts/build-store.sh"
       - "scripts/verify-fixes.js"
+      - "data/**"
+      - "index.html"
+      - "js/hero-swipe.js"
+      - "js/sheet/**"
+      - "scripts/verify-data.js"
+      - "scripts/build-seo-pages.js"
       - ".github/workflows/verify-storefront.yml"
   push:
     branches: [main]
@@ -25,6 +31,12 @@ on:
       - "css/store/**"
       - "scripts/build-store.sh"
       - "scripts/verify-fixes.js"
+      - "data/**"
+      - "index.html"
+      - "js/hero-swipe.js"
+      - "js/sheet/**"
+      - "scripts/verify-data.js"
+      - "scripts/build-seo-pages.js"
       - ".github/workflows/verify-storefront.yml"
   workflow_dispatch:
 # Default: read-only. Write access is granted only to the bundle-refresh job
@@ -55,6 +67,8 @@ jobs:
         run: NAQA_SKIP_SEO_BUILD=1 bash scripts/build-store.sh
       - name: Verify generated bundles and admin behavior
         run: node scripts/verify-fixes.js
+      - name: Verify data integrity (PII, images, calc spacing)
+        run: node scripts/verify-data.js
       - name: Check whitespace errors
         run: git diff --check
   refresh-bundles:

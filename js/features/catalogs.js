@@ -73,7 +73,7 @@ function getNaqaCatalogs(){
       sort:"new", match:function(p){ return naqaIsSerum(p); } },
     { id:"new", cover:"media/catalogs/new.webp", ar:"وصل حديثاً", en:"New arrivals", em:"✦", tone:"new", home:true, group:"shop",
       subAr:"آخر الإضافات وصلت للمتجر", subEn:"Latest drops just landed",
-      sort:"new", match:function(p){ return Number(p.id) >= 250; } },
+      sort:"new", match:function(p){ return typeof naqaIsNewArrival === "function" ? naqaIsNewArrival(p) : Number(p.id) >= 250; } },
     { id:"tools", cover:"media/catalogs/tools.webp", ar:"أدوات التجميل", en:"Beauty tools", em:"🔧", tone:"tools", home:true, group:"shop",
       subAr:"فرش وأجهزة تكمّل روتينك", subEn:"Brushes & devices for your routine",
       sort:"new", match:function(p){ return p.cat === "أدوات"; } },

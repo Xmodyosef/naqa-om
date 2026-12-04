@@ -3,38 +3,66 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>نقاء · توجيه</title>
+<meta name="robots" content="noindex, nofollow" />
+<title>الصفحة غير موجودة · نقاء</title>
 <script>
 (function () {
+  /* W-35: product-like slugs still route to their barcode page;
+     everything else is a real 404 (no silent bounce to home). */
   try {
     var path = location.pathname || "";
     var parts = path.split("/").filter(Boolean);
-    /* /naqa-om/SKU/ or /SKU/ → /naqa-om/barcode/SKU/ */
     var base = "";
     var i = parts.indexOf("naqa-om");
     if (i >= 0) {
       base = "/" + parts.slice(0, i + 1).join("/");
       parts = parts.slice(i + 1);
     }
-    if (parts[0] === "barcode" || parts[0] === "p" || parts[0] === "media" || parts[0] === "js" || parts[0] === "css" || parts[0] === "data" || parts[0] === "docs") {
-      location.replace(base + "/");
+    window.__naqa404Base = base;
+    if (parts.length === 1 && /^[0-9]{6,}$/.test(parts[0])) {
+      location.replace(base + "/barcode/" + encodeURIComponent(parts[0]) + "/");
       return;
     }
-    if (parts.length >= 1) {
-      var slug = parts[0];
-      if (/^[0-9]{6,}$/.test(slug) || /^[A-Za-z0-9][A-Za-z0-9._-]{3,}$/.test(slug)) {
-        location.replace(base + "/barcode/" + encodeURIComponent(slug) + "/");
-        return;
-      }
+    if (parts.length === 1 && /^[A-Za-z0-9][A-Za-z0-9._-]{5,}$/.test(parts[0]) && parts[0].indexOf(".") < 0) {
+      location.replace(base + "/barcode/" + encodeURIComponent(parts[0]) + "/");
+      return;
     }
-    location.replace(base + "/");
-  } catch (e) {
-    location.replace("/");
-  }
+  } catch (e) {}
 })();
 </script>
+<style>
+  body{margin:0;background:#f6f1ee;color:#1c1412;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif}
+  .wrap{max-width:440px;margin:0 auto;padding:48px 18px;text-align:center}
+  .mark{font-family:"Noto Naskh Arabic",serif;font-size:2rem;font-weight:700;color:#8d3048;margin:0}
+  h1{font-size:1.3rem;margin:14px 0 6px}
+  p{color:#6b625c;margin:0 0 20px}
+  .btn{display:inline-block;background:#8d3048;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:13px 26px;margin:4px}
+  .ghost{background:#fffdfb;color:#1c1412;border:1px solid #e7dcd4}
+  form{margin:18px 0 6px;display:flex;gap:8px}
+  input{flex:1;border:1.5px solid #e7dcd4;border-radius:999px;padding:12px 16px;font-size:16px;font:inherit;background:#fffdfb}
+  button{background:#8d3048;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font:inherit}
+</style>
 </head>
-<body style="font-family:system-ui;padding:24px;text-align:center">
-  <p>جاري التوجيه… <a href="./">المتجر</a></p>
+<body>
+<div class="wrap">
+  <p class="mark">نقاء</p>
+  <h1>الصفحة غير موجودة</h1>
+  <p>الرابط الذي فتحتِه غير متاح. جرّبي البحث أو تصفّحي المتجر.</p>
+  <form id="f404"><input id="q404" type="search" placeholder="ابحثي عن منتج أو ماركة…" aria-label="بحث" /><button type="submit">بحث</button></form>
+  <a class="btn" id="home404" href="./">الصفحة الرئيسية</a>
+  <a class="btn ghost" id="shop404" href="./#shop">تسوّقي الآن</a>
+</div>
+<script>
+(function () {
+  var base = window.__naqa404Base || "";
+  document.getElementById("home404").href = base + "/";
+  document.getElementById("shop404").href = base + "/#shop";
+  document.getElementById("f404").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = document.getElementById("q404").value.trim();
+    location.href = base + "/?q=" + encodeURIComponent(q);
+  });
+})();
+</script>
 </body>
 </html>

@@ -58,6 +58,8 @@ assert(read("js/core.js").includes("mergeOverridesVersioned") && read("js/cloud-
 assert(read("js/hero-swipe.js").includes('firstImg ? "eager" : "lazy"') && read("js/hero-swipe.js").includes('setAttribute("inert"'), "W-29 hero eager first only; clones inert");
 assert(read("js/render/main.js").includes("__naqaGridSig") && read("js/sheet/panel.js").includes("_keepScroll"), "W-31 grid rebuild skipped when unchanged; sheet scroll preserved");
 assert(read("scripts/build-store.sh").includes("terser@5.51.4") && read("js/sheet/panel.js").includes("data-defer-sec") && read("js/render/cards.js").includes("srcset="), "W-33 pinned terser; deferred sheet sections; card srcset");
+assert(read("css/store/base.css").includes(".search input{font-size:16px}") && read("js/app.js").includes('e.key==="Escape"') && read("js/render/cards.js").includes("<bdi>"), "W-34 16px search, keyboard dismiss, 44px targets, bdi names");
+assert(read("404.html").includes("الصفحة غير موجودة") && read("js/core.js").includes("naqaIsNewArrival") && read("panel.html").includes("noindex, nofollow"), "W-35 real 404; added-date new arrivals; unified robots");
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

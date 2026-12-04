@@ -446,6 +446,39 @@ function naqaUnhideIfEmptyCatalog(){
     }
   }catch(e){}
 }
+/* W-61: version priority between static snapshot and cloud map.
+   Per product, the entry with the newer updatedAt wins wholesale;
+   ties go to the cloud (live source). A late static fetch can no
+   longer overwrite fresher cloud values. */
+/* W-35: "new arrival" by added date when present, else newest-40 ids —
+   replaces the fixed id>=250 rule that never aged. */
+function naqaIsNewArrival(p){
+  if(!p) return false;
+  var at = p.addedAt != null ? Number(p.addedAt) : NaN;
+  if(!isFinite(at) && typeof p.addedAt === "string") at = Date.parse(p.addedAt);
+  if(isFinite(at) && at > 0) return (Date.now() - at) <= 90 * 24 * 60 * 60 * 1000;
+  if(window.__naqaNewIdFloor == null){
+    var ids = products.map(function(x){ return Number(x.id) || 0; }).sort(function(a,b){ return b - a; });
+    window.__naqaNewIdFloor = ids.length > 40 ? ids[39] : 0;
+  }
+  return Number(p.id) >= window.__naqaNewIdFloor;
+}
+function mergeOverridesVersioned(map, isCloud){
+  if(!map || typeof map !== "object") return;
+  var applied = window.__naqaOvTs || (window.__naqaOvTs = {});
+  var winners = {};
+  Object.keys(map).forEach(function(id){
+    var o = map[id];
+    if(!o || typeof o !== "object") return;
+    var ts = Number(o.updatedAt) || 0;
+    var cur = applied[id];
+    if(cur == null || ts > cur || (ts === cur && isCloud)){
+      winners[id] = o;
+      applied[id] = ts;
+    }
+  });
+  if(Object.keys(winners).length) mergeOverrides(winners);
+}
 function mergeOverrides(map){
   if(!map) map={};
   /* Inject admin-created products (_new) into live catalog */
@@ -493,6 +526,7 @@ function mergeOverrides(map){
     ["nameAr","nameEn","descAr","descEn","useAr","useEn","skinAr","skinEn","brand","cat","sku","em"].forEach(function(k){
       if(o[k]!=null && o[k]!=="") p[k]=o[k];
     });
+    if(o.addedAt!=null && o.addedAt!=="") p.addedAt=o.addedAt;
     var rem={}; (o.removedImgs||[]).forEach(function(u){ rem[naqaNormImgPath(u)]=1; });
     if(Array.isArray(o.imgs)){
       if(naqaIsWipeImgs(p.imgs, o.imgs)) p.imgs=naqaKeepImgs(p.imgs, o.imgs, rem);

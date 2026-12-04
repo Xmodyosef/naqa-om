@@ -38,6 +38,13 @@ assert(read("js/render/main.js").includes('typeof refreshFaqLang==="function") r
   assert(read("scripts/build-store.sh").includes("stamp-version.js"), "W-24 build stamps cache keys from version.txt");
 }
 
+{
+  const ctx = { products: [{id:1,stock:2},{id:2,hidden:true},{id:3,stock:0},{id:4}], cart: [{id:1,qty:1},{id:"1",qty:5},{id:2,qty:1},{id:3,qty:1},{id:99,qty:1},{id:4,qty:0},{id:4,qty:2.7},null,{qty:3}], saveCart(){ ctx.saved = JSON.stringify(ctx.cart); } };
+  vm.createContext(ctx);
+  vm.runInContext(read("js/cart.js"), ctx);
+  ctx.normalizeCart();
+  assert(JSON.stringify(ctx.cart) === JSON.stringify([{id:1,qty:2},{id:4,qty:2}]), "W-28 cart normalized: merge, clamp, drop hidden/unknown/out-of-stock");
+}
 assert(/cart\s*=\s*\[\s*\]/.test(read("js/cart.js")), "cart clears after checkout");
 assert(read("js/cart.js").includes("order.html#"), "order.html bridge in WhatsApp");
 assert(read("js/cart.js").includes("siteBasePath"), "saveLink uses siteBasePath");

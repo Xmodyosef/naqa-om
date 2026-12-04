@@ -566,6 +566,7 @@ function esc(v){
 }
 let lang="ar"; try{lang=localStorage.getItem("naqa_lang")||"ar"}catch(e){}
 let cart=[]; try{cart=JSON.parse(localStorage.getItem("naqa_cart")||"[]"); if(!Array.isArray(cart)) cart=[]}catch(e){cart=[]}
+try{ if(typeof normalizeCart==="function") normalizeCart(); }catch(e){}
 let query="", currentCat="all", currentBrand="", currentSort="new", openProductId=null, galleryIndex=0, sheetMode="full", pickQty=1;
 
 const ui={

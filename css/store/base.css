@@ -1937,3 +1937,12 @@ body.home-photo #heroIntro.hero-strong{ display:block; }
 a.card-name{display:block;text-decoration:none;color:inherit}
 a.camp-product-media{text-decoration:none;color:inherit}
 a.camp-product-name{text-decoration:none;color:inherit}
+
+/* W-34: 16px inputs (no iOS focus zoom) + 44px touch targets */
+.search input{font-size:16px}
+.checkout-card input,.checkout-card select,.checkout-card textarea{font-size:16px}
+.search-clear{width:44px;height:44px}
+.lang-btn{min-height:44px}
+.brand-chip{min-height:44px;display:inline-flex;align-items:center}
+#cats button{min-height:44px}
+.dock-item{min-height:44px}

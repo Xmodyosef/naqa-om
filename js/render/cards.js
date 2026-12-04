@@ -171,7 +171,7 @@ function cardHTML(p){
     +brandMark(p.brand, {nameOnly:true})
     +'<span class="card-cat-pill">'+catLab+'</span>'
     +'</div>'
-    +'<a class="card-name" href="'+esc(productHref(p))+'" data-open="'+p.id+'">'+esc(pname(p))+'</a>'
+    +'<a class="card-name" href="'+esc(productHref(p))+'" data-open="'+p.id+'"><bdi>'+esc(pname(p))+'</bdi></a>'
     +(function(){ var b=cardBenefit(p); return b?('<p class="card-benefit">'+esc(b)+'</p>'):''; })()
     +(p.stock!=null && Number(p.stock)<=2?('<div class="card-code">'+(lang==="en"?"Low stock · ":"مخزون منخفض · ")+p.stock+'</div>'):'')
     +(typeof reviewHTML==='function'?reviewHTML(p):'')

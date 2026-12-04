@@ -64,33 +64,8 @@
     });
   }
 
-  function emailHashes() {
-    return (w.NAQA_ADMIN_EMAIL_HASHES || []).map(function (e) {
-      return String(e || "").trim().toLowerCase();
-    }).filter(Boolean);
-  }
-
-  function hashEmail(email) {
-    email = String(email || "").trim().toLowerCase();
-    if (!email || !w.crypto || !crypto.subtle || !w.TextEncoder) return Promise.resolve("");
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(email)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-        return ("0" + b.toString(16)).slice(-2);
-      }).join("");
-    });
-  }
-
-  function allowedEmail(userOrEmail) {
-    var list = emailHashes();
-    var email = typeof userOrEmail === "string"
-      ? userOrEmail
-      : String((userOrEmail && userOrEmail.email) || "");
-    if (!list.length || !String(email).trim()) return Promise.resolve(false);
-    return hashEmail(email).then(function (hex) {
-      return !!(hex && list.indexOf(hex) >= 0);
-    });
-  }
-
+  /* W-38: no published email fingerprints. Password reset is neutral —
+     it never reveals whether an address is an admin account. */
   function adminContinueUrl() {
     return "https://naqa-om.firebaseapp.com";
   }
@@ -311,7 +286,7 @@
    * UID hit → open in the same tick (0 await). Any other signed-in user is rejected,
    * even if their email hash matches — an email-only admin would open the UI while
    * every cloud write fails permission-denied and local data silently diverges.
-   * Email hashes now serve only the password-reset pre-check.
+   * Password reset is neutral (W-38): no email fingerprint list is consulted.
    */
   function handleUser(user) {
     if (!user) {
@@ -367,18 +342,14 @@
     }
     setBusy(true);
     setMsg(t("fb_wait", "جاري الإرسال…"), "info");
-    allowedEmail(email).then(function (ok) {
-      if (!ok) {
-        setMsg(t("fb_notAllowed", "هذا الحساب غير مصرّح له."), "err");
-        setBusy(false);
-        return null;
-      }
-      return sendPasswordReset(email).then(function () {
-        setMsg(t("fb_resetSent", "تم إرسال رابط استعادة كلمة السر إلى بريدك."), "ok");
-      }).catch(function (err) {
-        setMsg(mapAuthError(err, "reset"), "err");
-      }).finally(function () { setBusy(false); });
-    });
+    /* W-38 neutral reset: same answer whether or not the address is an
+       admin account; only a malformed address is reported as such. */
+    sendPasswordReset(email).then(function () {
+      setMsg(t("fb_resetNeutral", "إن كان هذا البريد مسجلاً كحساب أدمن فسيصله رابط الاستعادة."), "ok");
+    }).catch(function (err) {
+      if (err && err.code === "auth/invalid-email") setMsg(mapAuthError(err, "reset"), "err");
+      else setMsg(t("fb_resetNeutral", "إن كان هذا البريد مسجلاً كحساب أدمن فسيصله رابط الاستعادة."), "ok");
+    }).finally(function () { setBusy(false); });
   }
 
   A.fbSignOut = function () {

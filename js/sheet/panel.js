@@ -154,6 +154,10 @@ function naqaSameBrandHTML(p){
 
 async function openSheet(id, mode, reset){
   const p=products.find(x=>x.id===id); if(!p) return;
+  /* W-31: re-rendering the same open product (reviews/overrides refresh)
+     must not throw the reader back to the top of the sheet. */
+  var _sameOpen = openProductId === id && document.getElementById("sheet") && document.getElementById("sheet").classList.contains("show");
+  var _keepScroll = _sameOpen ? (document.getElementById("sheetCard") || {}).scrollTop || 0 : 0;
   naqaRememberShopScroll();
   openProductId=id; sheetMode=mode||"full";
   if(typeof pickQty==="undefined"){ try{ pickQty=1; }catch(e){} }
@@ -229,7 +233,7 @@ async function openSheet(id, mode, reset){
   try{ document.documentElement.classList.remove("sku-boot"); }catch(err){}
   const sh=$("#sheet"); if(sh){ sh.setAttribute("aria-modal","true"); sh.setAttribute("aria-labelledby","sheetTitle"); }
   lockBodyScroll();
-  $("#sheetCard").scrollTop=0;
+  $("#sheetCard").scrollTop=_keepScroll;
   bindCarousel(p);
   document.title=pname(p)+" · Naqa";
   try{

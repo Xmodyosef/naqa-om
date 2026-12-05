@@ -185,7 +185,7 @@ async function openSheet(id, mode, reset){
     <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
     ${carouselHTML(p, galleryIndex)}
     <div class="sheet-head">
-      <h3 id="sheetTitle">${esc(pname(p))}</h3>
+      <h3 id="sheetTitle"><bdi>${esc(pname(p))}</bdi></h3>
       ${brandBtn}
     </div>
     <div class="sheet-unavailable" role="status">
@@ -199,7 +199,7 @@ async function openSheet(id, mode, reset){
     <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
     ${carouselHTML(p, galleryIndex)}
     <div class="sheet-head">
-      <h3 id="sheetTitle">${esc(pname(p))}</h3>
+      <h3 id="sheetTitle"><bdi>${esc(pname(p))}</bdi></h3>
       ${brandBtn}
       ${typeof reviewHTML==="function"?reviewHTML(p):""}
     </div>

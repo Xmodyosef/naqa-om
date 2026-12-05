@@ -297,6 +297,8 @@ function renderCart(){
    cart -> checkout transition replaces the entry instead of stacking. */
 function naqaLayerPush(layer){
   try{
+    if(layer==="checkout") window.__naqaCheckoutFromCart=(window.__naqaLayerEntry==="cart" || window.__naqaLayerReleasedEntry==="cart");
+    else if(layer==="cart") window.__naqaCheckoutFromCart=false;
     if(window.__naqaLayerReleasedEntry){
       clearTimeout(window.__naqaLayerReleaseTimer);
       window.__naqaLayerReleasedEntry="";
@@ -336,8 +338,16 @@ function naqaLayerPopstate(){
     if(!window.__naqaLayerEntry) return false;
     window.__naqaLayerEntry="";
     var co=$("#checkoutModal"), dr=$("#drawer");
-    if(co && co.classList.contains("show")) closeCheckout();
-    else if(dr && dr.classList.contains("show")) closeCart();
+    if(co && co.classList.contains("show")){
+      /* Back from checkout returns to the cart layer it came from: reopen
+         the drawer and bind a fresh cart entry (push, not replace — the
+         entry Back just landed on may be the store base or a product
+         entry, and relabeling it would lose that step). */
+      var fromCart=window.__naqaCheckoutFromCart;
+      closeCheckout();
+      window.__naqaCheckoutFromCart=false;
+      if(fromCart) openCart();
+    } else if(dr && dr.classList.contains("show")) closeCart();
     return true;
   }catch(e){ return false; }
 }

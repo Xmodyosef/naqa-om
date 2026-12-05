@@ -88,7 +88,7 @@ window.NAQA_PRODUCTS.push(
 {
   "id": 182,
   "brand": "MISSHA",
-  "cat": "شعر",
+  "cat": "أدوات",
   "sku": "8806185767422",
   "price": 1.7,
   "em": "✨",

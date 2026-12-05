@@ -123,6 +123,17 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   font:800 .62rem/16px system-ui, sans-serif; text-align:center;
 }
 .dock-wa .dock-ico{ filter:none; }
+/* B3: desktop dock is a centered bar with a cap, not a full-width strip */
+@media (min-width: 768px){
+  .dock.dock{
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(560px, 100%);
+    border-radius: 18px 18px 0 0;
+    border-inline: 1px solid var(--line, #efe4df);
+  }
+}
 /* cart strip sits above dock */
 .cart-bar{
   bottom: calc(58px + env(safe-area-inset-bottom)) !important;

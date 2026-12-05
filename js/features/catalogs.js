@@ -168,6 +168,7 @@ function openCatalog(id, opts){
   try{ naqaNav({ naqa: "catalog", section: window.__naqaSectionChip }, "", "#cat/"+encodeURIComponent(currentCatalog)); }catch(e){}
   if(typeof closeSheet === "function") closeSheet(true);
   if(typeof render === "function") render();
+  if(opts.section && typeof naqaScrollChipIntoRow === "function") naqaScrollChipIntoRow(opts.section);
   /* A catalog is its own page: start at the top. Never jump down the homepage. */
   naqaOpenPageTop();
   try{

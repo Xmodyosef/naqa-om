@@ -1200,7 +1200,8 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
 
 .campaign-banner{
   position:relative; overflow:hidden; display:flex; align-items:center;
-  min-height:280px; border-radius:28px; padding:32px 36px;
+  /* B4: one banner ratio everywhere, height no longer varies with copy length */
+  aspect-ratio:7/2; min-height:240px; border-radius:28px; padding:32px 36px;
   color:#fff; text-align:start; border:0; width:100%; cursor:pointer;
   background-size:cover; background-position:center right; isolation:isolate;
   box-shadow:0 12px 40px rgba(37,27,27,.12);
@@ -1242,8 +1243,8 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
   white-space:nowrap;
 }
 .campaign-art{
-  position:absolute; z-index:1; left:2%; bottom:-6%;
-  width:min(320px, 48vw); height:auto; object-fit:contain;
+  position:absolute; z-index:1; left:2%; bottom:0;
+  width:min(320px, 48vw); height:auto; max-height:96%; object-fit:contain;
   filter:drop-shadow(0 18px 28px rgba(20,8,14,.22));
   pointer-events:none;
 }
@@ -1282,11 +1283,11 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
   .campaign{ margin-top: 22px; }
   .campaign-head h2{ font-size:1.05rem; }
   .campaign-head p{ font-size:.68rem; }
-  .campaign-banner{ min-height:210px; border-radius:21px; padding:20px 18px; }
+  .campaign-banner{ aspect-ratio:5/3; min-height:210px; border-radius:21px; padding:20px 18px; }
   .campaign-copy{ max-width:72%; }
   .campaign-copy h3{ font-size:1.2rem; }
   .campaign-copy p{ font-size:.72rem; }
-  .campaign-art{ width:150px; bottom:-18px; left:2%; }
+  .campaign-art{ width:150px; max-height:88%; bottom:-10px; left:2%; }
   .campaign-banner.tone-korean .campaign-art{ width:165px; left:0; }
   .campaign-products{
     display:flex; overflow-x:auto; gap:9px; padding-bottom:4px;

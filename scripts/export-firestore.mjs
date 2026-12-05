@@ -3,11 +3,13 @@
  * export-firestore.mjs — read-only Firestore backup export (owner-run).
  *
  * WHAT IT DOES
- *   Reads four fixed targets and writes JSON files locally:
+ *   Reads fixed targets and writes JSON files locally. Default scope
+ *   is the two backup-critical targets only:
  *     - doc        naqa/orders_private   (orders — customer data)
  *     - doc        naqa/overrides
- *     - doc        naqa/reviews
- *     - collection naqa_inbox            (review submissions)
+ *   Two more targets exist behind explicit opt-in flags:
+ *     - doc        naqa/reviews          (--include-reviews)
+ *     - collection naqa_inbox            (--include-inbox, review submissions)
  *   Reads only: this script contains no set/update/delete/add calls.
  *   A verify-data assertion keeps it that way.
  *
@@ -34,7 +36,7 @@
  * USAGE
  *   node scripts/export-firestore.mjs --dry-run   # print plan, no network
  *   GOOGLE_APPLICATION_CREDENTIALS=/path/key.json NAQA_EXPORT_DIR=/path/backups \
- *     node scripts/export-firestore.mjs
+ *     node scripts/export-firestore.mjs [--include-reviews] [--include-inbox]
  *
  * Requires devDependency firebase-admin (npm install). It is build-time
  * tooling only and never enters the storefront bundle.
@@ -45,12 +47,28 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// B5: default scope is orders_private + overrides only. reviews and
+// naqa_inbox join the plan only when their explicit flag is passed.
 const DOC_TARGETS = [
   { col: "naqa", id: "orders_private", file: "orders_private.json" },
   { col: "naqa", id: "overrides", file: "overrides.json" },
-  { col: "naqa", id: "reviews", file: "reviews.json" },
+  { col: "naqa", id: "reviews", file: "reviews.json", flag: "--include-reviews" },
 ];
-const COL_TARGETS = [{ col: "naqa_inbox", file: "naqa_inbox.json", cap: 5000 }];
+const COL_TARGETS = [{ col: "naqa_inbox", file: "naqa_inbox.json", cap: 5000, flag: "--include-inbox" }];
+const KNOWN_FLAGS = ["--dry-run", "--include-reviews", "--include-inbox"];
+
+function selectTargets() {
+  const args = process.argv.slice(2);
+  for (const a of args) {
+    if (!KNOWN_FLAGS.includes(a)) fail("unknown flag: " + a + " (known: " + KNOWN_FLAGS.join(" ") + ")");
+  }
+  const picked = (t) => !t.flag || args.includes(t.flag);
+  return {
+    docs: DOC_TARGETS.filter(picked),
+    cols: COL_TARGETS.filter(picked),
+    skipped: [...DOC_TARGETS, ...COL_TARGETS].filter((t) => !picked(t)),
+  };
+}
 
 function fail(msg) {
   console.error("export-firestore: " + msg);
@@ -67,10 +85,11 @@ function resolveOutDir() {
   return resolved;
 }
 
-function plan(outDir) {
+function plan(outDir, targets) {
   console.log("export-firestore plan (read-only):");
-  for (const t of DOC_TARGETS) console.log(`  doc ${t.col}/${t.id} -> ${t.file}`);
-  for (const t of COL_TARGETS) console.log(`  collection ${t.col} (cap ${t.cap}) -> ${t.file}`);
+  for (const t of targets.docs) console.log(`  doc ${t.col}/${t.id} -> ${t.file}`);
+  for (const t of targets.cols) console.log(`  collection ${t.col} (cap ${t.cap}) -> ${t.file}`);
+  for (const t of targets.skipped) console.log(`  skipped (pass ${t.flag} to include): ${t.col}${t.id ? "/" + t.id : ""}`);
   console.log("  output dir: " + outDir);
 }
 
@@ -88,8 +107,9 @@ function serialize(value) {
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
+  const targets = selectTargets();
   const outDir = resolveOutDir();
-  plan(outDir);
+  plan(outDir, targets);
   if (dryRun) {
     console.log("dry-run: no credentials read, no network calls.");
     return;
@@ -127,11 +147,11 @@ async function main() {
     console.log(`wrote ${path.basename(full)} (${count} record(s))`);
   };
 
-  for (const t of DOC_TARGETS) {
+  for (const t of targets.docs) {
     const snap = await db.collection(t.col).doc(t.id).get();
     writeJson(t.file, snap.exists ? snap.data() : null, snap.exists ? 1 : 0);
   }
-  for (const t of COL_TARGETS) {
+  for (const t of targets.cols) {
     const snap = await db.collection(t.col).limit(t.cap).get();
     if (snap.size >= t.cap) console.warn(`warning: ${t.col} hit the ${t.cap} cap — export may be partial.`);
     writeJson(t.file, snap.docs.map((d) => ({ id: d.id, ...d.data() })), snap.size);

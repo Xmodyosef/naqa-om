@@ -1283,7 +1283,7 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
   .campaign{ margin-top: 22px; }
   .campaign-head h2{ font-size:1.05rem; }
   .campaign-head p{ font-size:.68rem; }
-  .campaign-banner{ aspect-ratio:5/3; min-height:210px; border-radius:21px; padding:20px 18px; }
+  .campaign-banner{ aspect-ratio:5/3; min-height:200px; border-radius:21px; padding:20px 18px; }
   .campaign-copy{ max-width:72%; }
   .campaign-copy h3{ font-size:1.2rem; }
   .campaign-copy p{ font-size:.72rem; }
@@ -1446,7 +1446,7 @@ html[data-theme="night"] .home-rails .camp-product-name{ color:#f5ebe8; }
   object-fit: contain;
 }
 @media (max-width:700px){
-  .home-rails .campaign-banner{ min-height:220px; border-radius: 18px; }
+  .home-rails .campaign-banner{ min-height:200px; border-radius: 18px; }
   .home-rails .campaign-copy{ max-width: 70%; }
   .home-rails .campaign-art{ width: 128px; bottom: -10px; }
   .home-rails .camp-product{ width: 136px; }
@@ -1457,9 +1457,9 @@ html[data-theme="night"] .home-rails .camp-product-name{ color:#f5ebe8; }
 .card-visual{ background:#fff !important; }
 .card-visual img{ background:#fff !important; padding:4px !important; object-fit:contain !important; }
 .camp-product-media{ background:#fff !important; padding:4px !important; }
-.campaign-banner{ min-height:280px; }
+.campaign-banner{ min-height:240px; }
 @media (max-width:700px){
-  .campaign-banner{ min-height:230px; }
+  .campaign-banner{ min-height:200px; }
 }
 
 /* banner text fix — avoid tofu squares */

@@ -145,7 +145,7 @@ function renderPriceBar() {
   var items = [
     ["all", lang === "en" ? "Any price" : "كل الأسعار"],
     ["low", lang === "en" ? "Under 5" : "تحت ٥"],
-    ["mid", "5–15"],
+    ["mid", lang === "en" ? "5–15" : "٥–١٥"],
     ["high", lang === "en" ? "Over 15" : "فوق ١٥"]
   ];
   el.innerHTML = items.map(function (it) {

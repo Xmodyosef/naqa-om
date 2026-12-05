@@ -156,9 +156,9 @@ window.NAQA_PRODUCTS.push(
   "imgs": [
     "media/products/p323_0.webp"
   ],
-  "nameAr": "لوريال زيت إلسيف إكستراأورديناري",
+  "nameAr": "لوريال زيت إلسيف إكسترا أورديناري",
   "nameEn": "L'Oréal Elvive Extraordinary Oil",
-  "descAr": "لمسة L'oréal في لوريال زيت إلسيف إكستراأورديناري: قطرات لمعان خفيفة. صيغة مباشرة تُحترم مع الوقت. يناسب الأطراف الجافة والنافشة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
+  "descAr": "لمسة L'oréal في لوريال زيت إلسيف إكسترا أورديناري: قطرات لمعان خفيفة. صيغة مباشرة تُحترم مع الوقت. يناسب الأطراف الجافة والنافشة. خزّنيها في مكان معتدل وأغلقي الغطاء.",
   "descEn": "L'oréal's touch in L'Oréal Elvive Extraordinary Oil: light drops of shine. A direct formula that earns trust over time. Fits dry, frizzy ends. Keep it cool-ish and cap it tight.",
   "useAr": "١) قطرات قليلة على راحة اليد.\n٢) على أطراف شعر رطب أو جاف.\n٣) تجنّبي الفروة.\n٤) زيدي فقط عند الجفاف.",
   "useEn": "1) A few drops in your palm.\n2) On damp or dry ends.\n3) Keep off the scalp.\n4) Add more only if ends stay dry.",

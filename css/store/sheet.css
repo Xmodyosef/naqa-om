@@ -5,7 +5,7 @@
   overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
   overscroll-behavior-x:none;overscroll-behavior-y:contain;
   padding:14px 18px 48px;max-width:680px;margin:0 auto;left:0;right:0}
-.qv .sheet-card{inset:auto 0 0 0;max-height:92vh;border-radius:22px 22px 0 0;padding:8px 16px 36px;
+.qv .sheet-card{inset:auto 0 0 0;max-height:92vh;border-radius:22px 22px 0 0;padding:8px 20px 36px;
   overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none;overscroll-behavior-y:contain}
 .text-back{
   display:inline-flex;align-items:center;gap:6px;
@@ -21,8 +21,9 @@
 .text-back:active{transform:scale(.97)}
 .text-back:hover{opacity:.75}
 .qv .carousel{margin:0 0 10px}
-.qv .carousel-track,.qv .carousel-slide{height:min(78vw,420px)!important}
-.qv .carousel-slide img{width:100%;height:100%;object-fit:contain;object-position:center;padding:10px;box-sizing:border-box;background:#faf7f5}
+.qv .carousel-track{height:auto;aspect-ratio:1/1;max-height:420px}
+.qv .carousel-slide{height:100%}
+.qv .carousel-slide img{width:100%;height:100%;object-fit:contain;object-position:center;padding:6px;box-sizing:border-box;background:#fff}
 .banner{position:relative;border-radius:18px;overflow:hidden;margin:0 0 12px;min-height:120px;display:flex;align-items:center;padding:16px 14px;gap:12px}
 .banner-hot{background:linear-gradient(120deg,#1f1a17 0%,#3d2a28 55%,#8d3048 100%);color:#fff}
 .banner-year{background:linear-gradient(120deg,#8d3048 0%,#d98a9a 45%,#f3d4c2 100%);color:#1f1a17}
@@ -63,7 +64,8 @@
   font-size:.72rem;font-weight:800;padding:4px 8px;border-radius:999px;z-index:2;display:none}
 .card-cart-chip.show{display:inline-block}
 .card-visual{position:relative}
-.qv .carousel-track,.qv .carousel-slide{height:min(78vw,420px)}
+.qv .carousel-track{height:auto;aspect-ratio:1/1;max-height:420px}
+.qv .carousel-slide{height:100%}
 .qv .thumbs{display:none}
 
 .block-h{margin:16px 0 6px;font-size:1rem}
@@ -205,7 +207,7 @@ html.sheet-open, body.sheet-open{overflow:hidden!important;overscroll-behavior:n
 
 /* Option 3 — photo first, dots on the photo, add button pinned */
 .sheet.show:not(.qv) .sheet-card{
-  padding: 0 16px calc(112px + env(safe-area-inset-bottom));
+  padding: 0 20px calc(112px + env(safe-area-inset-bottom));
 }
 .sheet.show .sheet-card{
   padding-bottom: calc(112px + env(safe-area-inset-bottom));
@@ -224,15 +226,21 @@ html[data-theme="night"] .sheet.show:not(.qv) .text-back{
   color: #fff;
 }
 .sheet.show:not(.qv) .carousel{
-  margin: 0 -16px 8px;
-  width: calc(100% + 32px);
+  margin: 0 -20px 8px;
+  width: calc(100% + 40px);
   border: 0;
   border-radius: 0;
   background: #fff;
 }
-.sheet.show:not(.qv) .carousel-track,
+/* B2: square frame so one packshot fills the width complete, never cropped */
+.sheet.show:not(.qv) .carousel-track{
+  height: auto;
+  aspect-ratio: 1/1;
+  max-height: 70vh;
+  background: #fff;
+}
 .sheet.show:not(.qv) .carousel-slide{
-  height: min(92vw, 70vh, 520px);
+  height: 100%;
   background: #fff;
 }
 .sheet.show:not(.qv) .carousel-slide img{
@@ -240,7 +248,7 @@ html[data-theme="night"] .sheet.show:not(.qv) .text-back{
   height: 100%;
   object-fit: contain;
   background: #fff;
-  padding: 8px;
+  padding: 6px;
   box-sizing: border-box;
 }
 .sheet.show .sheet-card{ scrollbar-width: none; }
@@ -324,7 +332,7 @@ html[data-theme="night"] .sheet.show .sheet-actions{
 /* naqa-sheet-pad-fix */
 .sheet.show:not(.qv) .sheet-card,
 .sheet.show:not(.qv) #sheetCard{
-  padding-inline: 16px;
+  padding-inline: 20px;
   box-sizing: border-box;
 }
 .sheet-detail-grid{
@@ -336,9 +344,9 @@ html[data-theme="night"] .sheet.show .sheet-actions{
 .sheet-detail{ min-width:0; }
 .sheet-detail b{ display:block; font-size:.72rem; color:var(--muted); margin-bottom:2px; }
 .sheet-detail span{ display:block; font-size:.88rem; font-weight:700; word-break:break-word; }
-@media(max-width:420px){
-  .sheet.show:not(.qv) .sheet-card,
-  .sheet.show:not(.qv) #sheetCard{ padding-inline:14px; }
+@media(max-width:480px){
+  /* B2: details in one full-width column, no narrow two-column squeeze */
+  .sheet-detail-grid{ grid-template-columns:1fr !important; gap:8px !important; }
 }
 
 
@@ -352,12 +360,12 @@ html[data-theme="night"] .sheet.show .sheet-actions{
     left: 0 !important;
     right: 0 !important;
     margin: 0 !important;
-    padding-inline: 16px !important;
+    padding-inline: 20px !important;
     box-sizing: border-box !important;
   }
   .sheet.show:not(.qv) .carousel{
-    margin: 0 -16px 8px !important;
-    width: calc(100% + 32px) !important;
+    margin: 0 -20px 8px !important;
+    width: calc(100% + 40px) !important;
     max-width: 100vw !important;
   }
   .sheet.show > .sheet-actions{
@@ -390,6 +398,10 @@ html[data-theme="night"] .sheet.show .sheet-actions{
     right: 0 !important;
     margin: 0 !important;
   }
+}
+/* B2: single-column details on small phones (after the 680 block so it wins) */
+@media (max-width: 480px){
+  .sheet-detail-grid{ grid-template-columns:1fr !important; gap:8px !important; }
 }
 .sheet-unavailable{margin:16px;padding:18px;border:1px solid #e7dcd4;border-radius:16px;background:#f8f1ec;text-align:center}
 .sheet-unavailable p{margin:6px 0;color:#5b4a42}

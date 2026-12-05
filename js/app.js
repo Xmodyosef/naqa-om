@@ -423,6 +423,8 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
     }, 0);
   }
   window.addEventListener("popstate", function(){
+    /* P0: a cart/checkout layer entry closes its layer and keeps the route below. */
+    if(typeof naqaLayerPopstate==="function" && naqaLayerPopstate()) return;
     /* Leaving a product state consumes one in-session product push. */
     try{
       if((window.__naqaProductPushes||0)>0 && !(history.state && history.state.naqa==="product")) window.__naqaProductPushes--;

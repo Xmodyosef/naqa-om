@@ -290,17 +290,71 @@ function renderCart(){
   try{ if(typeof refreshSheetCartControls==="function") refreshSheetCartControls(); }catch(e){}
 }
 
+/* P0 cart/checkout back: one history entry per open layer so browser Back
+   closes the layer in-store (panels already push #brands/#sections).
+   Explicit closes consume the entry via history.back() so a later Back
+   takes the normal previous step instead of reopening the layer. The
+   cart -> checkout transition replaces the entry instead of stacking. */
+function naqaLayerPush(layer){
+  try{
+    if(window.__naqaLayerReleasedEntry){
+      clearTimeout(window.__naqaLayerReleaseTimer);
+      window.__naqaLayerReleasedEntry="";
+      naqaNavR({naqaLayer:layer},"",location.href);
+    } else if(window.__naqaLayerEntry===layer){
+      return;
+    } else if(window.__naqaLayerEntry){
+      naqaNavR({naqaLayer:layer},"",location.href);
+    } else {
+      naqaNav({naqaLayer:layer},"",location.href);
+    }
+    if(history.state && history.state.naqaLayer===layer) window.__naqaLayerEntry=layer;
+  }catch(e){}
+}
+function naqaLayerRelease(layer){
+  try{
+    if(window.__naqaLayerEntry!==layer) return;
+    window.__naqaLayerEntry="";
+    window.__naqaLayerReleasedEntry=layer;
+    clearTimeout(window.__naqaLayerReleaseTimer);
+    window.__naqaLayerReleaseTimer=setTimeout(function(){
+      window.__naqaLayerReleasedEntry="";
+      window.__naqaLayerConsumePending=true;
+      try{ history.back(); }catch(e){ window.__naqaLayerConsumePending=false; }
+    },0);
+  }catch(e){}
+}
+function naqaLayerPopstate(){
+  try{
+    if(window.__naqaLayerConsumePending){ window.__naqaLayerConsumePending=false; return true; }
+    if(window.__naqaLayerReleasedEntry){
+      clearTimeout(window.__naqaLayerReleaseTimer);
+      window.__naqaLayerReleasedEntry="";
+      return true;
+    }
+    if(history.state && history.state.naqaLayer && !window.__naqaLayerEntry) return true;
+    if(!window.__naqaLayerEntry) return false;
+    window.__naqaLayerEntry="";
+    var co=$("#checkoutModal"), dr=$("#drawer");
+    if(co && co.classList.contains("show")) closeCheckout();
+    else if(dr && dr.classList.contains("show")) closeCart();
+    return true;
+  }catch(e){ return false; }
+}
+
 function openCart(){
   $("#overlay").classList.add("show");
   $("#drawer").classList.add("show");
   document.body.classList.add("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.lock();
+  naqaLayerPush("cart");
 }
 function closeCart(){
   $("#overlay").classList.remove("show");
   $("#drawer").classList.remove("show");
   document.body.classList.remove("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
+  naqaLayerRelease("cart");
 }
 
 function openCheckout(){
@@ -315,11 +369,13 @@ function openCheckout(){
   const m=$("#checkoutModal"); if(m) m.classList.add("show");
   if(window.naqaScrollLock) naqaScrollLock.lock();
   document.body.classList.add("modal-open");
+  naqaLayerPush("checkout");
 }
 function closeCheckout(){
   const m=$("#checkoutModal"); if(m) m.classList.remove("show");
   document.body.classList.remove("modal-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
+  naqaLayerRelease("checkout");
 }
 function orderSlipHtml(order){
   if(!order) return "";

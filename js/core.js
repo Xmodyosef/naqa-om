@@ -54,6 +54,14 @@ function naqaNavR(state, url){
   if(arguments.length > 2) url = arguments[2];
   try{ history.replaceState(state, "", url); }catch(e){}
 }
+/* B3: keep the active chip visible inside its own row */
+function naqaScrollChipIntoRow(cat){
+  try{
+    var row=document.getElementById("cats"); if(!row) return;
+    var chip=row.querySelector('[data-cat="'+cat+'"]'); if(!chip) return;
+    chip.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+  }catch(e){}
+}
 /* W-27: single category-selection path for chips, cats panel and section fallback. */
 function naqaSelectCategory(cat, opts){
   opts = opts || {};
@@ -72,6 +80,7 @@ function naqaSelectCategory(cat, opts){
   document.querySelectorAll("#cats [data-cat]").forEach(function(x){
     x.classList.toggle("on", x.dataset.cat === cat);
   });
+  naqaScrollChipIntoRow(cat);
   naqaNav({naqa:"cat"}, cat === "all" ? "#shop" : "#c/" + encodeURIComponent(cat));
   if(opts.closeSheet && typeof closeSheet === "function") closeSheet(true);
   if(typeof render === "function") render();

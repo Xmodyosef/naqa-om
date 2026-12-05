@@ -357,6 +357,7 @@ function openCart(){
   $("#drawer").classList.add("show");
   document.body.classList.add("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.lock();
+  try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("cart"); }catch(e){}
   naqaLayerPush("cart");
 }
 function closeCart(){
@@ -364,6 +365,7 @@ function closeCart(){
   $("#drawer").classList.remove("show");
   document.body.classList.remove("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
+  try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("home"); }catch(e){}
   naqaLayerRelease("cart");
 }
 
@@ -379,12 +381,14 @@ function openCheckout(){
   const m=$("#checkoutModal"); if(m) m.classList.add("show");
   if(window.naqaScrollLock) naqaScrollLock.lock();
   document.body.classList.add("modal-open");
+  try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("cart"); }catch(e){}
   naqaLayerPush("checkout");
 }
 function closeCheckout(){
   const m=$("#checkoutModal"); if(m) m.classList.remove("show");
   document.body.classList.remove("modal-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
+  try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("home"); }catch(e){}
   naqaLayerRelease("checkout");
 }
 function orderSlipHtml(order){

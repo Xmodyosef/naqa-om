@@ -2073,3 +2073,17 @@ a.camp-product-name{text-decoration:none;color:inherit}
   .hero-actions .btn:last-child{ grid-column: auto; }
 }
 
+/* C1 · desktop hero ≥900px: taller, balanced banner (art 60 / copy 40) */
+@media (min-width:900px){
+  .hero-swipe{height:360px!important;min-height:360px!important;margin:10px 0 18px!important;border-radius:26px!important}
+  .hero-swipe-track{height:360px!important;width:100%!important;max-width:100%!important}
+  .hero-slide{flex:0 0 auto!important;height:360px!important;min-height:360px!important}
+  .hero-slide-art{flex:0 0 60%!important;width:60%!important;height:360px!important;min-height:360px!important;align-items:center!important;justify-content:center!important;padding:0 0 0 24px!important}
+  .hero-slide-art img{flex:0 1 auto!important;width:auto!important;height:312px!important;max-width:33%!important;margin:0 -3%!important;object-position:center bottom!important}
+  .hero-slide-copy{flex:0 0 40%!important;width:40%!important;height:360px!important;min-height:360px!important;padding:32px 30px 28px 16px!important;justify-content:center!important;align-items:flex-start!important;gap:8px!important}
+  .hero-kicker{font-size:.66rem!important;letter-spacing:.16em!important}
+  .hero-slide-copy strong{font-size:clamp(1.45rem,2.4vw,2.05rem)!important;line-height:1.3!important}
+  .hero-slide-copy small{font-size:.97rem!important;line-height:1.62!important;max-width:26em!important}
+  .hero-slide-copy em{margin-top:6px!important;padding:11px 20px!important;font-size:.82rem!important}
+}
+

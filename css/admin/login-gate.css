@@ -204,3 +204,39 @@ body.naqa-open #fbLogin,
 body.naqa-optimistic #fbLogin {
   display: none !important;
 }
+
+
+/* C3 admin EN bidi — login card follows lang; credentials always LTR */
+#pin[dir="ltr"],
+#pin[lang="en"] {
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+#pin[dir="rtl"],
+#pin[lang="ar"] {
+  direction: rtl;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+#pin .fb-lab input[type="email"],
+#pin .fb-lab input[type="password"],
+#pin .fb-lab input[type="text"],
+#pin #fbEmail,
+#pin #fbPass {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+#pin .fb-links,
+#pin .auth-notes,
+#pin .auth-or,
+#pin #fbReset,
+#pin #fbGo,
+#pin #fbGoogle {
+  unicode-bidi: isolate;
+}
+html[lang="en"] .admin-top a.store,
+html[lang="en"] #adminLang {
+  unicode-bidi: isolate;
+}

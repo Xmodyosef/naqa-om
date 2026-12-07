@@ -5,15 +5,18 @@
   try { if (localStorage.getItem("naqa_admin_lang") === "en") A.lang = "en"; } catch (e) {}
   /* Dictionaries: dict-ar.js + dict-en.js loaded as defer scripts in admin.html (before this file). */
   A.t = function (k, fallback) {
-    /* W-36: explicit fallback wins over echoing the raw key, so
-       A.t("x", "نص") never leaks "x" into the UI. */
+    /* C3/W-36: current lang first; explicit fallback before other-language pack
+       so EN never silently shows Arabic when a key is missing. */
     try {
       var packs = A.I18N || {};
-      var pack = packs[A.lang] || packs.ar || {};
+      var pack = packs[A.lang] || {};
       if (pack && pack[k] != null) return pack[k];
-      if (packs.ar && packs.ar[k] != null) return packs.ar[k];
     } catch (e) {}
-    return fallback != null ? fallback : k;
+    if (fallback != null) return fallback;
+    try {
+      if (A.I18N && A.I18N.ar && A.I18N.ar[k] != null) return A.I18N.ar[k];
+    } catch (e2) {}
+    return k;
   };
   A.statusLabel = function (k) { return A.t("st_" + k); };
   A.payState = function (o) {

@@ -170,10 +170,20 @@ html[data-theme="night"] .dock-item:hover{ color:#f0a8b8; }
 /* toast above dock */
 #toast{ bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
 body.has-cart-bar #toast{ bottom: calc(148px + env(safe-area-inset-bottom)) !important; }
-@media (min-width: 1100px){
-  /* keep dock on large too for parity, slightly roomier labels */
-  .dock-lab{ font-size:.68rem; }
-  .dock-item{ padding:8px 6px 6px; }
+@media (min-width: 1024px){
+  /* C2: dock is mobile-only — hide on desktop even when brands/cats/sections open
+     (later body.brands-open .dock has higher class specificity than html body .dock) */
+  html body .dock,
+  html body.brands-open .dock,
+  html body.cats-open .dock,
+  html body.sections-open .dock,
+  html body.chrome-hide .dock{
+    display:none !important;
+    opacity:0 !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+  }
+  html body:not(.has-cart-bar){ padding-bottom:0 !important; }
 }
 
 

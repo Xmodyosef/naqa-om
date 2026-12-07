@@ -31,8 +31,9 @@
   function t(key, fallback) {
     try {
       if (A.t) {
-        var v = A.t(key);
-        if (v && v !== key) return v;
+        var v = A.t(key, fallback);
+        if (v != null && v !== "" && v !== key) return v;
+        if (v != null && v !== "" && fallback == null) return v;
       }
     } catch (e) {}
     return fallback != null ? fallback : key;
@@ -136,22 +137,38 @@
   }
 
   function applyAuthLang() {
+    var en = A.lang === "en";
+    var pin = $("pin");
+    if (pin) {
+      pin.setAttribute("dir", en ? "ltr" : "rtl");
+      pin.setAttribute("lang", en ? "en" : "ar");
+    }
     var lead = $("pinLead");
-    if (lead) lead.textContent = t("fb_welcome", "مرحباً بكِ في لوحة نقاء ✨");
+    if (lead) lead.textContent = t("fb_welcome", en ? "Welcome to the Naqa panel ✨" : "مرحباً بكِ في لوحة نقاء ✨");
     var note = $("pinNote");
-    if (note) note.textContent = t("fb_note", "ادخلي بحسابك لإدارة الطلبات والمنتجات.");
+    if (note) note.textContent = t("fb_welcomeNote", en ? "A calm place to manage orders, products, and customers." : "ادخلي بحسابك لإدارة الطلبات والمنتجات.");
     var hint = $("fbPassHint");
-    if (hint) hint.textContent = t("fb_hint", "ادخلي بالإيميل وكلمة السر المحفوظة على جهازك.");
-    if ($("fbEmailLabel")) $("fbEmailLabel").textContent = t("fb_email", "البريد الإلكتروني");
-    if ($("fbPassLabel")) $("fbPassLabel").textContent = t("fb_pass", "كلمة المرور");
-    if ($("fbGoLabel")) $("fbGoLabel").textContent = t("fb_go", "تسجيل الدخول");
-    else if ($("fbGo")) $("fbGo").textContent = t("fb_go", "تسجيل الدخول");
-    if ($("fbGoogleLabel")) $("fbGoogleLabel").textContent = t("fb_google", "المتابعة مع Google");
-    if ($("fbReset")) $("fbReset").textContent = t("fb_forgot", "نسيت كلمة المرور؟");
-    if ($("fbOr")) $("fbOr").textContent = t("fb_or", "أو");
-    if ($("fbNoteSession")) $("fbNoteSession").textContent = t("fb_session", "تبقى الجلسة على هذا الجهاز حتى تسجّلي الخروج.");
-    if ($("fbNoteSave")) $("fbNoteSave").textContent = t("fb_save", "بعد دخول ناجح قد يقترح المتصفح حفظ الإيميل وكلمة السر.");
-    if ($("fbNoteGoogle")) $("fbNoteGoogle").textContent = t("fb_googleNote", "Google اختياري. النطاق: xmodyosef.github.io");
+    if (hint) hint.textContent = t("fb_hint", en ? "Sign in with the email and password saved on this device." : "ادخلي بالإيميل وكلمة السر المحفوظة على جهازك.");
+    if ($("fbEmailLabel")) $("fbEmailLabel").textContent = t("fb_email", en ? "Email" : "البريد الإلكتروني");
+    if ($("fbPassLabel")) $("fbPassLabel").textContent = t("fb_pass", en ? "Password" : "كلمة المرور");
+    if ($("fbGoLabel")) $("fbGoLabel").textContent = t("fb_go", en ? "Sign in" : "تسجيل الدخول");
+    else if ($("fbGo")) $("fbGo").textContent = t("fb_go", en ? "Sign in" : "تسجيل الدخول");
+    if ($("fbGoogleLabel")) $("fbGoogleLabel").textContent = t("fb_google", en ? "Continue with Google" : "المتابعة مع Google");
+    if ($("fbGoogle")) $("fbGoogle").setAttribute("aria-label", t("fb_google", en ? "Continue with Google" : "المتابعة مع Google"));
+    if ($("fbReset")) $("fbReset").textContent = t("fb_forgot", en ? "Forgot password?" : "نسيت كلمة المرور؟");
+    if ($("fbOr")) $("fbOr").textContent = t("fb_or", en ? "or" : "أو");
+    if ($("fbNoteSession")) $("fbNoteSession").textContent = t("fb_session", en ? "Your session stays on this device until you sign out." : "تبقى الجلسة على هذا الجهاز حتى تسجّلي الخروج.");
+    if ($("fbNoteSave")) $("fbNoteSave").textContent = t("fb_save", en ? "After a successful sign-in, the browser may offer to save email and password for this site only." : "بعد دخول ناجح قد يقترح المتصفح حفظ الإيميل وكلمة السر لهذا الموقع فقط.");
+    if ($("fbNoteGoogle")) $("fbNoteGoogle").textContent = t("fb_googleNote", en ? "Google is optional. If it fails, use email. Domain: xmodyosef.github.io" : "Google اختياري. إن لم يعمل استخدمي الإيميل. النطاق: xmodyosef.github.io");
+    var email = $("fbEmail");
+    var pass = $("fbPass");
+    if (email) { email.setAttribute("dir", "ltr"); email.style.unicodeBidi = "isolate"; }
+    if (pass) { pass.setAttribute("dir", "ltr"); pass.style.unicodeBidi = "isolate"; }
+    var tog = $("fbTogglePass");
+    if (tog) {
+      var show = pass && pass.type === "password";
+      tog.setAttribute("aria-label", t(show ? "fb_showPass" : "fb_hidePass", show ? (en ? "Show password" : "إظهار كلمة المرور") : (en ? "Hide password" : "إخفاء كلمة المرور")));
+    }
     A.fbApplyLabels = applyAuthLang;
   }
 

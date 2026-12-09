@@ -1,0 +1,42 @@
+# فحص يومي.read-only. لا يبني، لا يدفع، لا ينشر قواعد، لا يحذف طلبات.
+# الساعة 07:00 بتوقيت مسقط (03:00 UTC). الجدولة تشتغل فقط بعد دمج هذا الملف في main.
+name: Daily store audit
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 300
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Storefront assertions
+        run: node scripts/verify-fixes.js
+
+      - name: Admin assertions
+        run: node scripts/verify-admin.js
+
+      - name: Data gates
+        run: node scripts/verify-data.js
+
+      - name: Audit pack (report only)
+        run: node scripts/audit-pack.js

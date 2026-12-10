@@ -19,6 +19,29 @@
     } catch (e) { return ""; }
   }
 
+  /* Visible sync state (deep audit 2 §4.2): every status change is painted
+     in the orders tab and the settings sync card — failure is never silent. */
+  A._ordersSync = A._ordersSync || { state: "", at: "", err: "" };
+  function setOrdersSync(state, err) {
+    A._ordersCloudStatus = state;
+    A._ordersSync = {
+      state: state,
+      at: new Date().toISOString(),
+      err: err ? String(err.code || err.message || err) : ""
+    };
+    if (A.paintOrdersSyncStatus) A.paintOrdersSyncStatus();
+  }
+  A.paintOrdersSyncStatus = function () {
+    var els = [document.getElementById("ordersSyncStatus"), document.getElementById("settingsOrdersSync")];
+    var s = A._ordersSync || {};
+    var msg = "";
+    if (s.state === "synced") msg = A.t("sync_orders_ok") + (s.at ? " · " + s.at.slice(11, 16) : "");
+    else if (s.state === "waiting_pull" || s.state === "seeding") msg = A.t("sync_orders_wait");
+    else if (s.state === "empty") msg = A.t("sync_orders_empty");
+    else if (s.state) msg = A.t("sync_orders_err") + (s.err ? " (" + s.err + ")" : "");
+    els.forEach(function (el) { if (el) el.textContent = msg; });
+  };
+
   A.pullOrdersCloud = function () {
     var database = db();
     if (!database || !uid()) return Promise.resolve(false);
@@ -27,14 +50,14 @@
         /* First admin device: seed Firestore from local live orders (no demo). */
         var local = (A.liveOrders ? A.liveOrders() : (A.orders || [])).filter(function (o) { return o && o.id; });
         if (local.length && A.pushOrdersCloud) {
-          A._ordersCloudStatus = "seeding";
+          setOrdersSync("seeding");
           return A.pushOrdersCloud().then(function (ok) {
-            A._ordersCloudStatus = ok ? "synced" : "local_only";
+            setOrdersSync(ok ? "synced" : "local_only");
             A._ordersFromCloud = !!ok;
             return ok;
           });
         }
-        A._ordersCloudStatus = "empty";
+        setOrdersSync("empty");
         return false;
       }
       var d = snap.data() || {};
@@ -62,7 +85,7 @@
       A.orders.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });
       A.orders.forEach(function (o) { o.status = A.normalizeStatus(o.status); });
       A._ordersFromCloud = true;
-      A._ordersCloudStatus = "synced";
+      setOrdersSync("synced");
       A._ordersTotalCount = A.orders.length;
       if (A.settleOrderStock) A.settleOrderStock();
       if (A._snapshotOrders) A._snapshotOrders();
@@ -76,7 +99,7 @@
       return true;
     }).catch(function (err) {
       try { console.warn("[naqa] pullOrdersCloud", err && err.message ? err.message : err); } catch (e) {}
-      A._ordersCloudStatus = "error";
+      setOrdersSync("error", err);
       return false;
     });
   };
@@ -84,17 +107,17 @@
   A.pushOrdersCloud = function () {
     var database = db();
     var id = uid();
-    if (!database || !id) return Promise.resolve(false);
-    if (w.naqaIsAdminUid && !naqaIsAdminUid(id)) return Promise.resolve(false);
+    if (!database || !id) { setOrdersSync("local_only", "not-signed-in"); return Promise.resolve(false); }
+    if (w.naqaIsAdminUid && !naqaIsAdminUid(id)) { setOrdersSync("local_only", "not-admin"); return Promise.resolve(false); }
     /* Never overwrite the cloud list with a partial local one: orders are
        never deleted, so a shorter local list means pull has not merged yet. */
     if (!A._ordersFromCloud && A._ordersCloudStatus !== "seeding") {
-      A._ordersCloudStatus = "waiting_pull";
+      setOrdersSync("waiting_pull");
       return Promise.resolve(false);
     }
     var liveCount = (A.orders || []).filter(function (o) { return o && o.id && !(o.source === "demo" || o.demo === true); }).length;
     if (A._ordersTotalCount && liveCount < A._ordersTotalCount) {
-      A._ordersCloudStatus = "waiting_pull";
+      setOrdersSync("waiting_pull");
       return Promise.resolve(false);
     }
     var list = (A.orders || []).filter(function (o) {
@@ -133,12 +156,12 @@
       updatedAt: Date.now(),
       updatedBy: id
     }, { merge: true }).then(function () {
-      A._ordersCloudStatus = "synced";
+      setOrdersSync("synced");
       A._ordersTotalCount = list.length;
       return true;
     }).catch(function (err) {
       try { console.warn("[naqa] pushOrdersCloud", err && err.message ? err.message : err); } catch (e) {}
-      A._ordersCloudStatus = "error";
+      setOrdersSync("error", err);
       return false;
     });
   };

@@ -18,7 +18,7 @@ JS source files: 62 · top-level functions: 249
 | js/admin/buttons/products.js | 9 | — | — |
 | js/admin/buttons/reviews.js | 6 | — | — |
 | js/admin/buttons/settings.js | 6 | — | — |
-| js/admin/cloud-orders.js | 323 | — | — |
+| js/admin/cloud-orders.js | 346 | — | — |
 | js/admin/core.js | 752 | — | — |
 | js/admin/customers.js | 219 | — | — |
 | js/admin/dashboard.js | 142 | — | — |
@@ -31,7 +31,7 @@ JS source files: 62 · top-level functions: 249
 | js/admin/orders.js | 1054 | — | — |
 | js/admin/products.js | 1463 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 296 | — | — |
-| js/admin/settings.js | 472 | — | — |
+| js/admin/settings.js | 490 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |
 | js/app.js | 942 | adjustCardQty, boot, closeBrandsPanel, closeCatsPanel, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
 | js/brands-logos.js | 120 | naqaNormBrandKey, resolveBrandDomain, resolveBrandLogo | — |
@@ -65,7 +65,7 @@ JS source files: 62 · top-level functions: 249
 | scripts/merge-json.js | 44 | merge | — |
 | scripts/shorten-copy-apple.js | 159 | kind, patchFile, rewrite, shortName, sizeHint | NAQA_PRODUCTS |
 | scripts/stamp-version.js | 49 | — | — |
-| scripts/verify-admin.js | 163 | loadDict | NAQA_ADMIN_UIDS |
+| scripts/verify-admin.js | 175 | loadDict | NAQA_ADMIN_UIDS |
 | scripts/verify-data.js | 302 | assert, imagePresent, read | — |
 | scripts/verify-fixes.js | 250 | siteBasePath | — |
 

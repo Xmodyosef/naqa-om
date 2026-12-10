@@ -158,5 +158,17 @@ assert(read("js/admin/i18n/dict-ar.js").includes('"fb_uidNotAllowed"')
   assert(isAdmin(listed) === false, "W-23a naqaIsAdminUid fail-closed on empty list");
 }
 
+// 12) Visible sync status (deep audit 2 §4.2): orders + store settings
+const cloudOrdersJs = read("js/admin/cloud-orders.js");
+assert(cloudOrdersJs.includes("A.paintOrdersSyncStatus"), "orders sync status painter present");
+assert((cloudOrdersJs.match(/setOrdersSync\(/g) || []).length >= 8, "orders sync state set on pull/push paths");
+assert(html.includes('id="ordersSyncStatus"'), "orders tab has sync status line");
+assert(settings.includes("settingsOrdersSync"), "settings sync card shows orders sync state");
+assert(settings.includes("sync_store_local") && settings.includes("sync_store_ok"), "store save reports cloud result honestly");
+assert(!settings.includes("الرقم مربوط بالموقع والطلبات.\""), "no unconditional linked-to-site claim");
+["sync_orders_ok", "sync_orders_err", "sync_orders_wait", "sync_orders_empty", "sync_store_ok", "sync_store_local"].forEach((k) => {
+  assert(k in ar && k in en, "sync dict key both langs " + k);
+});
+
 console.log(fail ? "\nFAILED " + fail : "\nALL ADMIN CHECKS PASSED");
 process.exit(fail ? 1 : 0);

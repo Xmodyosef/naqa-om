@@ -23,8 +23,8 @@ JS source files: 62 · top-level functions: 247
 | js/admin/customers.js | 219 | — | — |
 | js/admin/dashboard.js | 142 | — | — |
 | js/admin/finance.js | 481 | — | — |
-| js/admin/firebase-gate.js | 507 | — | — |
-| js/admin/i18n.js | 252 | — | — |
+| js/admin/firebase-gate.js | 524 | — | — |
+| js/admin/i18n.js | 255 | — | — |
 | js/admin/i18n/dict-ar.js | 7 | — | — |
 | js/admin/i18n/dict-en.js | 7 | — | — |
 | js/admin/load-modules.js | 90 | — | — |

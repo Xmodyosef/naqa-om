@@ -110,7 +110,7 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   transform:translateY(-1px);
 }
 .dock-ico{
-  font-size:1.15rem; line-height:1; display:block;
+  display:grid; place-items:center; line-height:1;
   transition:transform .15s ease;
 }
 .dock-lab{

@@ -403,7 +403,7 @@ function render(){
         var bk=document.getElementById("backCatalogs");
         if(bk) bk.onclick=function(){ if(typeof backToCatalogs==="function") backToCatalogs(); };
       }
-      if(currentCatalog && !query && typeof sectionBannerHTML==="function" && typeof catalogById==="function" && catalogById(currentCatalog) && catalogById(currentCatalog).banner){
+      if(currentCatalog && !query && typeof sectionBannerHTML==="function" && typeof catalogById==="function" && catalogById(currentCatalog)){
         if(!hero){
           hero=document.createElement("div");
           hero.id="catalogHero";

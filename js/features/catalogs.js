@@ -47,7 +47,7 @@ function getNaqaCatalogs(){
     { id:"korean", cover:"media/catalogs/korean.webp", ar:"عناية كورية", en:"K-beauty", em:"🌸", tone:"care", home:true, group:"deal",
       subAr:"سيروم وماسكات كورية بنتائج واضحة", subEn:"Korean serums & masks with clear results",
       sort:"new", match:function(p){ return !!NAQA_K_BEAUTY[p.brand]; } },
-    { id:"care", cover:"media/catalogs/care.webp", ar:"عناية بالبشرة", en:"Skincare", em:"✨", tone:"care", home:true, group:"shop", banner:{ count:true },
+    { id:"care", cover:"media/catalogs/care.webp", ar:"عناية بالبشرة", en:"Skincare", em:"✨", tone:"care", home:true, group:"shop",
       subAr:"غسول · سيروم · مرطب — روتين كامل", subEn:"Cleanse · treat · moisturise — full routine",
       sort:"new", match:function(p){ return p.cat === "عناية"; } },
     { id:"face", cover:"media/catalogs/face.webp", ar:"مكياج الوجه", en:"Face makeup", em:"💄", tone:"makeup", home:true, group:"shop",
@@ -59,7 +59,7 @@ function getNaqaCatalogs(){
     { id:"eyes", cover:"media/catalogs/eyes.webp", ar:"العيون والحواجب", en:"Eyes & brows", em:"👁", tone:"makeup", home:true, group:"shop",
       subAr:"مسكرة وآيلاينر وظلال بتثبيت يومي", subEn:"Mascara, liner & shadow that holds",
       sort:"new", match:function(p){ return p.cat === "عيون" || p.cat === "حواجب"; } },
-    { id:"hair", cover:"media/catalogs/hair.webp", ar:"العناية بالشعر", en:"Hair care", em:"🧴", tone:"hair", home:true, group:"shop", banner:{ image:true, offer:true },
+    { id:"hair", cover:"media/catalogs/hair.webp", ar:"العناية بالشعر", en:"Hair care", em:"🧴", tone:"hair", home:true, group:"shop",
       subAr:"Olaplex وCantu وL'Oréal لإصلاح وترطيب", subEn:"Olaplex, Cantu & L'Oréal repair & moisture",
       sort:"new", match:function(p){ return p.cat === "شعر"; } },
     { id:"straight", cover:"media/catalogs/straight.webp", ar:"استشوارات وفرد", en:"Straighteners", em:"💇", tone:"tools", home:true, group:"shop",
@@ -118,59 +118,57 @@ function catalogList(id, limit){
   return list;
 }
 
-/* Section banner pilot (عناية + شعر): one mixed template — HTML title,
-   optional support line, optional image slot. Support text is computed from
-   real data only (product count / actual discount); when there is no real
-   offer the line is omitted — never invent a number. */
+/* Section banner — «المشهد السينمائي» for every section/campaign:
+   full-bleed scene image from the section's own products (curated hero
+   first), HTML title/support floating over a gradient shadow. Support is
+   computed from real data only (actual discount, else product count);
+   never invent a number. No image -> tinted title+count fallback. */
 function sectionBannerHTML(c, list, en, opts){
-  if(!c || !c.banner) return "";
+  if(!c) return "";
   opts = opts || {};
   list = list || [];
   var title = en ? c.en : c.ar;
+  var sub = en ? (c.subEn || "") : (c.subAr || "");
+  var full = [];
+  try{ full = catalogList(c.id) || []; }catch(e){ full = list; }
+  var bestOff = 0;
+  full.forEach(function(p){ var off = naqaOffPct(p); if(off > bestOff) bestOff = off; });
   var support = "";
-  var img = "";
-  if(c.banner.count){
-    var n = 0;
-    try{ n = catalogList(c.id).length; }catch(e){ n = list.length; }
-    if(n > 0) support = en ? (n + " products") : (n + " منتج");
-  }
-  var pick = null, bestOff = 0;
-  list.forEach(function(p){
-    var off = naqaOffPct(p);
-    if(off > bestOff){ bestOff = off; pick = p; }
-  });
-  if(c.banner.offer){
-    /* offer claim is section-wide (same on home rail and section view) */
-    try{
-      catalogList(c.id).forEach(function(p){
-        var off = naqaOffPct(p);
-        if(off > bestOff) bestOff = off;
-      });
-    }catch(e){}
-  }
-  if(c.banner.offer && bestOff > 0){
+  if(bestOff > 0){
     var pct = Math.round(bestOff * 100);
     support = en ? ("Up to " + pct + "% off selected picks") : ("خصم حتى " + pct + "٪ على مختارات القسم");
+  } else if(full.length > 0){
+    support = en ? (full.length + " products") : (full.length + " منتج");
   }
-  if(c.banner.image){
-    var src = "";
-    var cand = pick || list[0] || null;
+  /* scene image: curated section hero product first, then rail products */
+  var src = "";
+  var heroIds = (typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES[c.id]) || [];
+  var cands = [];
+  heroIds.forEach(function(id){
+    var hp = (typeof products !== "undefined" && products)
+      ? products.find(function(x){ return Number(x.id) === Number(id) && !x.hidden; }) : null;
+    if(hp) cands.push(hp);
+  });
+  list.forEach(function(p){ if(cands.indexOf(p) < 0) cands.push(p); });
+  for(var i = 0; i < cands.length && !src; i++){
     try{
-      var imgs = cand ? ((typeof pimgs === "function") ? pimgs(cand) : (cand.imgs || [])) : [];
+      var imgs = (typeof pimgs === "function") ? pimgs(cands[i]) : (cands[i].imgs || []);
       if(imgs && imgs[0]) src = imgs[0];
     }catch(e){}
-    if(src){
-      img = '<span class="section-banner-media"><img src="' + esc(src) + '" srcset="' + naqaSrcset(src)
-        + '" sizes="150px" alt="" loading="lazy" decoding="async" width="150" height="150"></span>';
-    }
   }
+  var media = src
+    ? '<span class="section-banner-media" aria-hidden="true"><img src="' + esc(src) + '" srcset="' + naqaSrcset(src)
+      + '" sizes="(max-width:768px) 100vw, 1180px" alt="" loading="lazy" decoding="async" width="800" height="800"></span>'
+    : '';
   var cta = opts.section ? "" :
     '<button type="button" class="campaign-all section-banner-all" data-open-catalog="' + esc(c.id) + '">'
     + esc(en ? "View all" : "شاهدي الكل") + '</button>';
-  return '<div class="section-banner tone-' + esc(c.tone || "all") + '" data-section-banner="' + esc(c.id) + '">'
+  return '<div class="section-banner tone-' + esc(c.tone || "all") + (src ? '' : ' no-media') + '" data-section-banner="' + esc(c.id) + '">'
+    + media
     + '<div class="section-banner-copy"><h2>' + esc(title) + '</h2>'
+    + (sub ? '<p class="section-banner-sub">' + esc(sub) + '</p>' : '')
     + (support ? '<p class="section-banner-support">' + esc(support) + '</p>' : '')
-    + '</div>' + img + cta + '</div>';
+    + '</div>' + cta + '</div>';
 }
 window.sectionBannerHTML = sectionBannerHTML;
 
@@ -288,7 +286,7 @@ function campaignProductHTML(p){
   if (typeof productCartControls === "function") {
     cartBtn = productCartControls(p.id, { short: true });
   } else {
-    cartBtn = '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">'+(en?"Add":"أضف")+'</button>';
+    cartBtn = '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">' + (typeof naqaIcoPlus === "function" ? naqaIcoPlus() : "") + (en?"Add":"أضف")+'</button>';
   }
   return '<article class="camp-product" data-id="'+p.id+'">'
     + '<a class="camp-product-media" href="'+esc(productHref(p))+'" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
@@ -398,12 +396,15 @@ function naqaHomeSurfaceSig(){
         parts.push(String(c.id) + ":" + ids);
       });
     }
-    /* section banner pilot inputs (care count, hair best discount) */
+    /* cinematic banner inputs: per-catalog count + best discount */
     try {
-      var careN = catalogList("care").length;
-      var hairBest = 0;
-      catalogList("hair").forEach(function (p) { var o = naqaOffPct(p); if (o > hairBest) hairBest = o; });
-      parts.push("sb:" + careN + ":" + Math.round(hairBest * 100));
+      getNaqaCatalogs().forEach(function (c) {
+        if (!c.home) return;
+        var lst = catalogList(c.id);
+        var best = 0;
+        lst.forEach(function (p) { var o = naqaOffPct(p); if (o > best) best = o; });
+        parts.push("sb:" + c.id + ":" + lst.length + ":" + Math.round(best * 100));
+      });
     } catch (eSb) {}
     if (typeof NAQA_BANNER_HEROES === "object" && NAQA_BANNER_HEROES) {
       ["hot","eoy","korean","u10","sheglam"].forEach(function (k) {
@@ -463,10 +464,7 @@ function renderHomeCatalogs(force){
         var sub = enKeep ? c.subEn : c.subAr;
         var cta = enKeep ? c.ctaEn : c.ctaAr;
         var openAttr = ' data-open-catalog="'+esc(c.id)+'"';
-        var headKeep = c.banner ? sectionBannerHTML(c, list, enKeep)
-          : '<div class="campaign-head"><div><h2>'+esc(title)+'</h2>'
-            + (sub ? '<p>'+esc(sub)+'</p>' : '')
-            + '</div><button type="button" class="campaign-all"'+openAttr+'>'+esc(cta)+'</button></div>';
+        var headKeep = sectionBannerHTML(c, list, enKeep);
         rails += '<section class="campaign" id="camp-'+esc(c.id)+'">'
           + headKeep
           + '<div class="campaign-rail" data-camp="'+esc(c.id)+'">'
@@ -501,10 +499,7 @@ function renderHomeCatalogs(force){
     var cta = en ? c.ctaEn : c.ctaAr;
     var openAttr = ' data-open-catalog="'+esc(c.id)+'"';
 
-    var head = c.banner ? sectionBannerHTML(c, list, en)
-      : '<div class="campaign-head"><div><h2>'+esc(title)+'</h2>'
-        + (sub ? '<p>'+esc(sub)+'</p>' : '')
-        + '</div><button type="button" class="campaign-all"'+openAttr+'>'+esc(cta)+'</button></div>';
+    var head = sectionBannerHTML(c, list, en);
     html += '<section class="campaign" id="camp-'+esc(c.id)+'">'
       + head
       + '<div class="campaign-rail" data-camp="'+esc(c.id)+'">'

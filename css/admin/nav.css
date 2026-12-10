@@ -288,7 +288,7 @@ body.naqa-open .search-wrap input {
   border: 0;
   padding: 0 14px;
   margin: 0;
-  font: 500 16px/40px "Noto Sans Arabic","IBM Plex Sans",system-ui,sans-serif;
+  font: 500 16px/40px "Noto Kufi Arabic",system-ui,sans-serif;
   outline: 0;
   color: #1f1a17;
   background: transparent;
@@ -442,7 +442,7 @@ body.naqa-open #excelMenuBtn.btn-excel {
   border-radius: 999px !important;
   background: #c46b7c !important;
   color: #fff !important;
-  font: 800 0.75rem/1 "Noto Sans Arabic", "IBM Plex Sans", system-ui, sans-serif !important;
+  font: 800 0.75rem/1 "Noto Kufi Arabic", system-ui, sans-serif !important;
   white-space: nowrap !important;
   cursor: pointer;
   box-shadow: none !important;

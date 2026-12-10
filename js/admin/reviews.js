@@ -132,12 +132,25 @@
     function mergeInbox() {
       try {
         if (!w.firebase || !firebase.apps || !firebase.apps.length || !firebase.firestore) return Promise.resolve();
-        return firebase.firestore().collection("naqa_inbox").limit(80).get().then(function (snap) {
+        var col = firebase.firestore().collection("naqa_inbox");
+        /* Newest first: a plain limit(80) reads oldest-by-id and freezes the
+           inbox at the first 80 docs forever (deep audit 2, §4.1). Rules
+           require `at` (int millis) on create, so orderBy covers every doc;
+           fall back to an unordered read if the ordered query ever fails. */
+        return col.orderBy("at", "desc").limit(80).get().catch(function () {
+          return col.limit(80).get();
+        }).then(function (snap) {
+          var mergedRefs = [];
           snap.forEach(function (doc) {
             var r = doc.data() || {};
             if (r.kind && r.kind !== "review") return;
             var id = doc.id;
-            if (!id || A.reviews.some(function (x) { return x.id === id; })) return;
+            if (!id) return;
+            if (A.reviews.some(function (x) { return x.id === id; })) {
+              /* Already merged on an earlier visit: safe to clean up. */
+              mergedRefs.push(doc.ref);
+              return;
+            }
             var en = r.lang === "en";
             A.reviews.unshift({
               id: id,
@@ -151,8 +164,16 @@
               at: r.at ? new Date(r.at).toISOString().slice(0, 10) : "",
               on: true
             });
+            mergedRefs.push(doc.ref);
           });
           saveLocal();
+          /* Delete-after-merge (rules allow admin delete): without this the
+             same 80 docs are re-read on every visit and newer reviews past
+             the cap never surface. Local save above is the merge commit
+             point; a failed delete just retries next visit (dedupe by id). */
+          mergedRefs.forEach(function (ref) {
+            try { ref.delete().catch(function () {}); } catch (e) {}
+          });
         }).catch(function () {});
       } catch (e) { return Promise.resolve(); }
     }

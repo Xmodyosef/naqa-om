@@ -403,7 +403,17 @@ function render(){
         var bk=document.getElementById("backCatalogs");
         if(bk) bk.onclick=function(){ if(typeof backToCatalogs==="function") backToCatalogs(); };
       }
-      if(currentBrand && !query && !currentCatalog){
+      if(currentCatalog && !query && typeof sectionBannerHTML==="function" && typeof catalogById==="function" && catalogById(currentCatalog) && catalogById(currentCatalog).banner){
+        if(!hero){
+          hero=document.createElement("div");
+          hero.id="catalogHero";
+          if(gridEl && gridEl.parentNode) gridEl.parentNode.insertBefore(hero, gridEl);
+        }
+        hero.className="section-banner-slot";
+        hero.hidden=false;
+        hero.innerHTML=sectionBannerHTML(catalogById(currentCatalog), list, lang==="en", {section:true});
+      }
+      else if(currentBrand && !query && !currentCatalog){
         if(!hero){
           hero=document.createElement("div");
           hero.id="catalogHero";

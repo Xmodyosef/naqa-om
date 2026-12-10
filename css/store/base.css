@@ -1198,6 +1198,36 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
   font-family:inherit; padding:0;
 }
 
+/* Section banner pilot (عناية + شعر): mixed template, fixed height, no CLS.
+   HTML title + optional support + optional image slot; mobile = CSS only. */
+.section-banner{
+  display:flex; align-items:center; gap:14px;
+  height:132px; margin-bottom:12px; padding:16px 18px;
+  border-radius:20px; overflow:hidden;
+  background:linear-gradient(120deg,#f7e3e8,#fdf3ee);
+  color:var(--fg);
+}
+.section-banner.tone-hair{ background:linear-gradient(120deg,#e3edf2,#f4f0e8); }
+.section-banner-copy{ flex:1; min-width:0; }
+.section-banner-copy h2{ margin:0; font-size:1.35rem; font-weight:800; letter-spacing:-.01em; color:var(--rose-deep); }
+.section-banner-support{ margin:6px 0 0; font-size:.85rem; font-weight:700; color:var(--muted); }
+.section-banner-media{
+  flex:0 0 auto; width:104px; height:104px; border-radius:16px;
+  background:#fff; display:grid; place-items:center; overflow:hidden;
+}
+.section-banner-media img{ width:100%; height:100%; object-fit:contain; }
+.section-banner-all{ align-self:flex-end; }
+.section-banner-slot{ margin:4px 0 14px; }
+.section-banner-slot .section-banner{ margin-bottom:0; }
+@media (min-width:768px){
+  .section-banner{ height:160px; padding:20px 26px; }
+  .section-banner-copy h2{ font-size:1.7rem; }
+  .section-banner-media{ width:124px; height:124px; }
+}
+html[data-theme="night"] .section-banner{ background:linear-gradient(120deg,#3a2430,#2c2226); }
+html[data-theme="night"] .section-banner.tone-hair{ background:linear-gradient(120deg,#22333d,#2a2622); }
+html[data-theme="night"] .section-banner-copy h2{ color:#f0c8d4; }
+
 .campaign-banner{
   position:relative; overflow:hidden; display:flex; align-items:center;
   /* B4: one banner ratio everywhere, height no longer varies with copy length */

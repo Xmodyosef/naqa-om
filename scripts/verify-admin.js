@@ -158,7 +158,13 @@ assert(read("js/admin/i18n/dict-ar.js").includes('"fb_uidNotAllowed"')
   assert(isAdmin(listed) === false, "W-23a naqaIsAdminUid fail-closed on empty list");
 }
 
-// 12) Visible sync status (deep audit 2 §4.2): orders + store settings
+// 12) Reviews inbox unfreeze (deep audit 2 §4.1): newest-first + delete-after-merge
+const reviewsJs = read("js/admin/reviews.js");
+assert(reviewsJs.includes('orderBy("at", "desc")'), "inbox query orders newest first");
+assert(!/collection\("naqa_inbox"\)\.limit\(80\)/.test(reviewsJs), "inbox query is not bare limit(80)");
+assert(/mergedRefs/.test(reviewsJs) && /ref\.delete\(\)/.test(reviewsJs), "inbox docs deleted after merge");
+
+// 13) Visible sync status (deep audit 2 §4.2): orders + store settings
 const cloudOrdersJs = read("js/admin/cloud-orders.js");
 assert(cloudOrdersJs.includes("A.paintOrdersSyncStatus"), "orders sync status painter present");
 assert((cloudOrdersJs.match(/setOrdersSync\(/g) || []).length >= 8, "orders sync state set on pull/push paths");

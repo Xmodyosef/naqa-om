@@ -237,7 +237,7 @@ function campaignProductHTML(p){
   return '<article class="camp-product" data-id="'+p.id+'">'
     + '<a class="camp-product-media" href="'+esc(productHref(p))+'" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
     + (src
-        ? '<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async" width="180" height="180">'
+        ? '<img src="'+esc(src)+'" srcset="'+naqaSrcset(src)+'" sizes="180px" alt="" loading="lazy" decoding="async" width="180" height="180">'
         : '<span class="camp-product-em">'+(p.em||"✨")+'</span>')
     + '</a>'
     + '<div class="camp-product-body">'

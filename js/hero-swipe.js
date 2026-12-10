@@ -60,7 +60,7 @@ function heroSwipeHTML() {
       var loading = firstImg ? "eager" : "lazy";
       var priority = firstImg ? ' fetchpriority="high"' : "";
       var fb = item.fallback ? (' onerror="this.onerror=null;this.src=\'' + esc(item.fallback) + '\'"') : '';
-      return '<img src="' + esc(item.image) + '" alt="' + esc(name) + '" loading="' + loading +
+      return '<img src="' + esc(item.image) + '" srcset="' + naqaSrcset(item.image) + '" sizes="(max-width:600px) 40vw, 220px" alt="' + esc(name) + '" loading="' + loading +
         '" decoding="async" width="520" height="520"' + priority + ' draggable="false"' + fb + '>';
     }).join("");
 

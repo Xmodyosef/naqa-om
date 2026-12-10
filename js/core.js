@@ -13,6 +13,20 @@ function brandAssetUrl(path){
     return path;
   }
 }
+/** 400w sibling path: media/products/p1_0.webp → media/products/p1_0_400w.webp */
+function naqaImg400(src){
+  src = String(src || "");
+  if (!src || /_400w\./i.test(src)) return src;
+  return src.replace(/\.(webp|jpe?g|png)(\?[^#]*)?(#.*)?$/i, "_400w.$1$2$3");
+}
+/** srcset: 400w candidate + full as 800w. Paths escaped. */
+function naqaSrcset(src){
+  src = String(src || "");
+  if (!src) return "";
+  var a = naqaImg400(src);
+  if (a === src) return esc(src) + " 800w";
+  return esc(a) + " 400w, " + esc(src) + " 800w";
+}
 function brandMark(brand, opts){
   opts = opts || {};
   const initials=String(brand||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase()||"•";

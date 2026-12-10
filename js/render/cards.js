@@ -20,9 +20,9 @@ function productCartControls(id, opts){
   }
   if(q>0){
     return '<div class="inline-qty'+(sheet?' sheet-inline-qty':'')+'" data-inline-qty="'+id+'" role="group" aria-label="'+(typeof T==="function"?T("qty"):"qty")+'">'
-      +'<button type="button" data-dec="'+id+'" aria-label="'+(en?"Decrease":"تقليل")+'">−</button>'
+      +'<button type="button" data-dec="'+id+'" aria-label="'+(en?"Decrease":"تقليل")+'">'+naqaIcoMinus()+'</button>'
       +'<b aria-live="polite">'+q+'</b>'
-      +'<button type="button" data-inc="'+id+'" aria-label="'+(en?"Increase":"زيادة")+'"'+((q>=20 || (p && p.stock!=null && q>=Number(p.stock)))?' disabled':'')+'>+</button>'
+      +'<button type="button" data-inc="'+id+'" aria-label="'+(en?"Increase":"زيادة")+'"'+((q>=20 || (p && p.stock!=null && q>=Number(p.stock)))?' disabled':'')+'>'+naqaIcoPlus()+'</button>'
       +'</div>';
   }
   var label;
@@ -34,9 +34,9 @@ function productCartControls(id, opts){
     if(typeof T==="function" && T("addCart")) label = T("addCart");
   }
   if(sheet){
-    return '<button class="btn-add card-add sheet-add-cta" data-add="'+id+'" type="button">'+label+'</button>';
+    return '<button class="btn-add card-add sheet-add-cta" data-add="'+id+'" type="button">'+naqaIcoPlus()+label+'</button>';
   }
-  return '<button class="btn-add card-add-cta" data-add="'+id+'" type="button">'+label+'</button>';
+  return '<button class="btn-add card-add-cta" data-add="'+id+'" type="button">'+naqaIcoPlus()+label+'</button>';
 }
 function refreshSheetCartControls(){
   try{

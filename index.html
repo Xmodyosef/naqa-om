@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "1.3.5";
+  var HERE = "1.3.6";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=1.3.5" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=1.3.5" />
+<link rel="preload" href="css/store.min.css?v=1.3.6" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=1.3.6" />
 <link rel="preload" as="image" href="media/hero-cutouts/p166.webp" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:210px;padding:0;margin:0}
@@ -315,14 +315,14 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
       </div>
     </a>
     <div class="top-actions" role="group" aria-label="أدوات">
-      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="الثيم" title="الثيم">☀</button>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="الثيم" title="الثيم"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       <button class="lang-btn" id="langBtn" type="button" aria-label="تبديل اللغة">EN</button>
       <button class="icon-btn" id="wishBtn" type="button" aria-label="المفضلة" title="المفضلة">
-        ♥
+        <svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         <span class="badge" id="wishBadge" hidden aria-live="polite">0</span>
       </button>
       <button class="icon-btn" id="cartBtn" type="button" aria-label="السلة" aria-expanded="false" aria-controls="drawer">
-        🛒
+        <svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="badge" id="cartBadge" hidden aria-live="polite">0</span>
       </button>
     </div>
@@ -330,7 +330,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   <div class="wrap search-row">
     <form class="search" id="searchForm" role="search" action="#" method="get">
       <label class="sr-only" for="search">بحث</label>
-      <span class="search-ico" aria-hidden="true">⌕</span>
+      <span class="search-ico" aria-hidden="true"><svg class="naqa-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
       <input id="search" name="q" type="search" placeholder="ابحثي عن ماركة أو منتج…" enterkeyhint="search" autocomplete="off" aria-label="بحث عن منتج" />
       <button type="button" class="search-clear" id="searchClear" hidden aria-label="مسح البحث">×</button>
       <button type="submit" class="search-go" id="searchGo" aria-label="بحث">بحث</button>
@@ -489,24 +489,24 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
 
 <nav class="dock" id="dock" aria-label="تنقل سريع">
   <button type="button" class="dock-item on" data-dock="home" id="dockHome">
-    <span class="dock-ico" aria-hidden="true">⌂</span>
+    <span class="dock-ico" aria-hidden="true"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
     <span class="dock-lab" data-ar="الرئيسية" data-en="Home">الرئيسية</span>
   </button>
   <button type="button" class="dock-item" data-dock="cats" id="dockCats">
-    <span class="dock-ico" aria-hidden="true">▤</span>
+    <span class="dock-ico" aria-hidden="true"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
     <span class="dock-lab" data-ar="الأقسام" data-en="Categories">الأقسام</span>
   </button>
   <button type="button" class="dock-item" data-dock="brands" id="dockBrands">
-    <span class="dock-ico" aria-hidden="true">◎</span>
+    <span class="dock-ico" aria-hidden="true"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.59 13.41 11 3H4v7l9.59 9.59a2 2 0 0 0 2.82 0l4.18-4.18a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span>
     <span class="dock-lab" data-ar="الماركات" data-en="Brands">الماركات</span>
   </button>
   <button type="button" class="dock-item" data-dock="cart" id="dockCart">
-    <span class="dock-ico" aria-hidden="true">🛒</span>
+    <span class="dock-ico" aria-hidden="true"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
     <span class="dock-lab" data-ar="السلة" data-en="Cart">السلة</span>
     <span class="dock-badge" id="dockCartBadge" hidden>0</span>
   </button>
   <a class="dock-item dock-wa" data-dock="wa" id="dockWa" data-naqa-wa="store" href="https://wa.me/96879088349" target="_blank" rel="noopener">
-    <span class="dock-ico" aria-hidden="true">💬</span>
+    <span class="dock-ico" aria-hidden="true"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
     <span class="dock-lab" data-ar="واتساب" data-en="WhatsApp">واتساب</span>
   </a>
 </nav>
@@ -519,7 +519,7 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
   <button class="go" id="barGo" type="button">السلة</button>
 </div>
 
-<a class="wa-float" id="waFloat" data-naqa-wa="store" href="https://wa.me/96879088349" target="_blank" rel="noopener" aria-label="تواصل واتساب">💬</a>
+<a class="wa-float" id="waFloat" data-naqa-wa="store" href="https://wa.me/96879088349" target="_blank" rel="noopener" aria-label="تواصل واتساب"><svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="cartTitle">
   <div class="drawer-head">
@@ -580,10 +580,10 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     </div>
   </div>
 </div>
-<script defer src="data/products.min.js?v=1.3.5"></script>
+<script defer src="data/products.min.js?v=1.3.6"></script>
 
-<script defer src="js/store.min.js?v=1.3.5"></script>
-<script defer src="js/hero-swipe.js?v=1.3.5"></script>
+<script defer src="js/store.min.js?v=1.3.6"></script>
+<script defer src="js/hero-swipe.js?v=1.3.6"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {
@@ -598,13 +598,13 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     });
   }
   function start() {
-    load("js/firebase-config.js?v=1.3.5")
+    load("js/firebase-config.js?v=1.3.6")
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"); })
       .then(function () { if (window.naqaInitAppCheck) window.naqaInitAppCheck(); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"); })
-      .then(function () { return load("js/cloud-overrides.js?v=1.3.5"); })
-      .then(function () { return load("js/store-cloud-boot.js?v=1.3.5"); })
+      .then(function () { return load("js/cloud-overrides.js?v=1.3.6"); })
+      .then(function () { return load("js/store-cloud-boot.js?v=1.3.6"); })
       .catch(function () {});
   }
   if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2500 });

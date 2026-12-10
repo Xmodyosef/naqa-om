@@ -27,6 +27,13 @@ function naqaSrcset(src){
   if (a === src) return esc(src) + " 800w";
   return esc(a) + " 400w, " + esc(src) + " 800w";
 }
+/** Shared outline icons (single stroke, rounded) — cart/person/plus set. */
+function naqaIco(paths, size){
+  size = size || 18;
+  return '<svg class="naqa-ico" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths + '</svg>';
+}
+function naqaIcoPlus(){ return naqaIco('<path d="M12 5v14M5 12h14"/>', 16); }
+function naqaIcoMinus(){ return naqaIco('<path d="M5 12h14"/>', 16); }
 function brandMark(brand, opts){
   opts = opts || {};
   const initials=String(brand||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase()||"•";

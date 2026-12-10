@@ -229,7 +229,7 @@
       "@page{size:A4 portrait;margin:12mm}"
       + "*,*::before,*::after{box-sizing:border-box}"
       + "html,body{margin:0;padding:0}"
-      + "body{font-family:'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI',Arial,sans-serif;"
+      + "body{font-family:'Noto Naskh Arabic','Noto Kufi Arabic',Tahoma,'Segoe UI',Arial,sans-serif;"
       + "color:#1a1412;font-size:13px;line-height:1.55;-webkit-text-size-adjust:100%;"
       + "-webkit-print-color-adjust:exact;print-color-adjust:exact}"
       + ".toolbar{position:sticky;top:0;z-index:50;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"

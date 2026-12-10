@@ -41,7 +41,7 @@
 
 .set-card-title {
   margin: 0;
-  font: 800 0.95rem/1.3 "Noto Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  font: 800 0.95rem/1.3 "Noto Kufi Arabic", system-ui, sans-serif;
   color: #1f1a17;
 }
 
@@ -131,7 +131,7 @@
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid #8d3048;
-  font: 800 0.75rem/1 "Noto Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  font: 800 0.75rem/1 "Noto Kufi Arabic", system-ui, sans-serif;
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
@@ -262,7 +262,7 @@ body.dark .set-pill-danger {
   border-radius: 12px;
   background: #faf6f4;
   color: #1f1a17;
-  font: 700 0.88rem/1 "Noto Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  font: 700 0.88rem/1 "Noto Kufi Arabic", system-ui, sans-serif;
   outline: 0;
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }

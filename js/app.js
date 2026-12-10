@@ -425,9 +425,12 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
   window.addEventListener("popstate", function(){
     /* P0: a cart/checkout layer entry closes its layer and keeps the route below. */
     if(typeof naqaLayerPopstate==="function" && naqaLayerPopstate()) return;
-    /* Leaving a product state consumes one in-session product push. */
+    /* Resync product-chain depth from the landed entry: a product entry
+       carries its exact depth; anything else means the chain is exited. */
     try{
-      if((window.__naqaProductPushes||0)>0 && !(history.state && history.state.naqa==="product")) window.__naqaProductPushes--;
+      var st=history.state;
+      if(st && st.naqa==="product" && typeof st.depth==="number") window.__naqaProductPushes=st.depth;
+      else if(!(st && st.naqa==="product")) window.__naqaProductPushes=0;
     }catch(e){}
     var now=Date.now();
     if(now < (window.__naqaAbsorbBackUntil||0) && (window.__naqaOurBackPending||0)>0){
@@ -562,7 +565,7 @@ function boot(){
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
     /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-    fetch("data/products.detail.json?v=1.3.8").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+    fetch("data/products.detail.json?v=1.3.9").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
       if (!d || typeof naqaMergeProductDetails !== "function") return;
       naqaMergeProductDetails(d);
       try {
@@ -575,7 +578,7 @@ function boot(){
     }).catch(function(){});
     /* Static overrides fallback — skip render if signature unchanged (FOUC) */
     /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-    fetch("data/overrides.json?v=1.3.8", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+    fetch("data/overrides.json?v=1.3.9", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
       if (!j || typeof j !== "object" || !Object.keys(j).length) return;
       var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
       if (sig && sig === window.__naqaLastOvSig) return;

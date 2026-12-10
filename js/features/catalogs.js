@@ -1,4 +1,4 @@
-var NAQA_BANNER_HEROES = {"straight": [329, 310, 332], "tools": [193, 328, 333], "olaplex": [171, 172, 299], "sheglam": [84, 154, 158, 88, 122], "eyes": [116, 111, 93], "lips": [157, 204, 133], "eoy": [1, 3, 4, 2, 70], "face": [72, 197, 80], "hot": [293, 166, 264, 1, 3], "serum": [105, 185, 103], "hair": [189, 188, 176], "new": [255, 275, 291], "korean": [3, 24, 17, 8, 34], "care": [76, 67, 27], "u10": [113, 88, 34, 100, 111], "all": [82, 47, 32]};
+var NAQA_BANNER_HEROES = {"straight": [329, 310, 332], "tools": [74, 328, 333], "olaplex": [171, 172, 299], "sheglam": [84, 154, 158, 88, 122], "eyes": [116, 111, 93], "lips": [125, 122, 133], "eoy": [254, 70, 122], "face": [64, 70, 80], "hot": [293, 166, 264, 1, 3], "serum": [245, 185, 283], "hair": [189, 188, 176], "new": [312, 310, 295], "korean": [65, 24, 17], "care": [76, 67, 27], "u10": [113, 88, 34, 100, 111], "all": [82, 47, 32]};
 var catalogBrowse = false;
 /* Home catalogs — clean tile grid (Nice One / Nazih style). No product dumps on home. */
 var currentCatalog = "";
@@ -136,7 +136,7 @@ function sectionBannerHTML(c, list, en, opts){
   var support = "";
   if(bestOff > 0){
     var pct = Math.round(bestOff * 100);
-    support = en ? ("Up to " + pct + "% off selected picks") : ("خصم حتى " + pct + "٪ على مختارات القسم");
+    support = en ? ("Up to " + pct + "% off") : ("خصم حتى " + pct + "٪");
   } else if(full.length > 0){
     support = en ? (full.length + " products") : (full.length + " منتج");
   }
@@ -158,7 +158,7 @@ function sectionBannerHTML(c, list, en, opts){
   }
   var media = src
     ? '<span class="section-banner-media" aria-hidden="true"><img src="' + esc(src) + '" srcset="' + naqaSrcset(src)
-      + '" sizes="(max-width:768px) 140px, 180px" alt="" loading="lazy" decoding="async" width="800" height="800"></span>'
+      + '" sizes="(max-width:768px) 124px, 152px" alt="" loading="lazy" decoding="async" width="800" height="800"></span>'
     : '';
   var cta = opts.section ? "" :
     '<button type="button" class="campaign-all section-banner-all" data-open-catalog="' + esc(c.id) + '">'

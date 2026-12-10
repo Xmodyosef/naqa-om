@@ -1207,15 +1207,19 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
    both already loaded — no new webfont downloads. */
 .section-banner{
   position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto;
-  grid-template-rows:1fr auto; column-gap:14px; align-items:center;
+  grid-template-rows:auto auto; column-gap:14px; align-items:center;
+  align-content:center;
   height:164px; margin-bottom:12px; padding:12px 16px;
   border-radius:20px; overflow:hidden; isolation:isolate;
   background:linear-gradient(120deg,#8d3048,#b0526a 62%,#d0838f);
   color:#fff;
 }
+/* Fixed panel size, decoupled from the text rows: a two-line title used
+   to stretch the panel to 159px, squeeze the copy column and push the
+   «شاهدي الكل» button past the 164px overflow:hidden edge (clipped). */
 .section-banner-media{
-  grid-column:2; grid-row:1 / span 2; justify-self:end;
-  height:88%; aspect-ratio:1/1; background:#fff;
+  grid-column:2; grid-row:1 / span 2; justify-self:end; align-self:center;
+  width:124px; height:124px; background:#fff;
   border-radius:16px; overflow:hidden;
   box-shadow:0 6px 18px rgba(40,8,20,.28);
 }
@@ -1228,7 +1232,8 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
 .section-banner-copy{ grid-column:1; grid-row:1; min-width:0; position:relative; z-index:1; }
 .section-banner-copy h2{
   margin:0; font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;
-  font-size:1.5rem; font-weight:800; letter-spacing:-.01em; line-height:1.25;
+  font-size:clamp(1.12rem,5.4vw,1.5rem); font-weight:800; letter-spacing:-.01em; line-height:1.25;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .section-banner-sub{
   margin:4px 0 0; font-family:"Noto Naskh Arabic","Noto Kufi Arabic",Tahoma,serif;
@@ -1247,8 +1252,8 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
 .section-banner.no-media .section-banner-support{ background:var(--rose-deep); color:#fff; }
 .home-rails .section-banner .section-banner-all, .section-banner-slot .section-banner .section-banner-all{
   position:relative; z-index:1; grid-column:1; grid-row:2;
-  justify-self:start; align-self:start; margin-top:8px; min-height:44px;
-  padding:10px 16px; border-radius:999px;
+  justify-self:start; align-self:start; margin-top:8px; min-height:40px;
+  padding:8px 16px; border-radius:999px;
   background:rgba(255,255,255,.94); color:var(--rose-deep) !important;
   box-shadow:0 4px 14px rgba(40,8,20,.25);
 }
@@ -1256,8 +1261,10 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
 .section-banner-slot .section-banner{ margin-bottom:0; }
 @media (min-width:768px){
   .section-banner{ height:190px; padding:22px 28px; }
+  .section-banner-media{ width:152px; height:152px; }
   .section-banner-copy h2{ font-size:2rem; }
   .section-banner-sub{ font-size:1rem; }
+  .home-rails .section-banner .section-banner-all, .section-banner-slot .section-banner .section-banner-all{ min-height:44px; padding:10px 18px; }
 }
 html[data-theme="night"] .section-banner{ background:linear-gradient(120deg,#5e2133,#7d2945 62%,#96505f); }
 html[data-theme="night"] .section-banner.no-media{ background:linear-gradient(120deg,#3a2430,#2c2226); }

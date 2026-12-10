@@ -33,7 +33,7 @@ JS source files: 62 · top-level functions: 253
 | js/admin/reviews.js | 326 | — | — |
 | js/admin/settings.js | 490 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |
-| js/app.js | 942 | adjustCardQty, boot, closeBrandsPanel, closeCatsPanel, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
+| js/app.js | 945 | adjustCardQty, boot, closeBrandsPanel, closeCatsPanel, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaProductPushes, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
 | js/brands-logos.js | 120 | naqaNormBrandKey, resolveBrandDomain, resolveBrandLogo | — |
 | js/cart.js | 635 | addToCart, bankCfgVal, bankIbanVal, bankNameVal, bankReady, cartQtyAllowed, cartQtyLimitMessage, cartSubtotal, closeCart, closeCheckout, feeBreakdown, feeCell, getPayMethod, naqaLayerPopstate, naqaLayerPush, naqaLayerRelease, normalizeCart, openCart, openCheckout, orderSlipHtml, renderCart, sendCheckout, showInvoice, syncBankOption, updatePaySum | NAQA_ORDERS_HOOK, __naqaCheckoutFromCart, __naqaLayerConsumePending, __naqaLayerEntry, __naqaLayerReleaseTimer, __naqaLayerReleasedEntry, __naqaPendingWhatsApp |
 | js/cloud-overrides.js | 433 | — | — |
@@ -52,7 +52,7 @@ JS source files: 62 · top-level functions: 253
 | js/render/main.js | 471 | applyLang, galleryList, isExactProductMatch, naqaDigits, naqaExpandQuery, naqaNorm, naqaOverridesSig, naqaRequestRender, productMatchesQuery, productSearchScore, render, syncShipMarquee | __naqaGridSig, __naqaShipResize |
 | js/scroll-lock.js | 97 | — | — |
 | js/sheet/carousel.js | 253 | bindCarousel, carouselHTML, naqaBindSheetCardClicks, slideHTML | __naqaGoImg, __naqaNavImg, __naqaSetImg |
-| js/sheet/panel.js | 321 | closeLightbox, closeSheet, lockBodyScroll, naqaHasKW, naqaPairProducts, naqaPairSectionHTML, naqaReleasePageScroll, naqaRememberShopScroll, naqaRestoreShopScroll, naqaSameBrandHTML, naqaShopIsClear, naqaTextBlob, openLightbox, unlockBodyScroll | __naqaProductPushes, __naqaReturnY, __naqaSheetLocked, __naqaShopHash, naqaRestoreShopScroll |
+| js/sheet/panel.js | 328 | closeLightbox, closeSheet, lockBodyScroll, naqaHasKW, naqaPairProducts, naqaPairSectionHTML, naqaReleasePageScroll, naqaRememberShopScroll, naqaRestoreShopScroll, naqaSameBrandHTML, naqaShopIsClear, naqaTextBlob, openLightbox, unlockBodyScroll | __naqaProductPushes, __naqaReturnY, __naqaSheetLocked, __naqaShopHash, naqaRestoreShopScroll |
 | js/store-cloud-boot.js | 82 | — | BANK_IBAN, BANK_NAME, NAQA_BANK_IBAN, NAQA_BANK_NAME, NAQA_REVIEWS, NAQA_WA, WA_NUMBER, naqaBootCloudOverridesForStore |
 | js/theme.js | 92 | — | — |
 | scripts/archive/build-product-pages.js | 155 | esc, slugOf | — |

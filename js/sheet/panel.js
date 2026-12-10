@@ -263,12 +263,16 @@ async function openSheet(id, mode, reset){
       }
       var cur=(location.pathname||"")+(location.search||"");
       if(cur.indexOf("?sku="+rkey)<0 && cur.indexOf("?sku="+encodeURIComponent(rkey))<0){
-        /* replace when already browsing a product to avoid deep back stacks */
-        var wasProduct = /[?&]sku=/.test(location.search||"");
-        if(wasProduct) naqaNavR({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
-        else { naqaNav({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl); window.__naqaProductPushes=(window.__naqaProductPushes||0)+1; }
+        /* One history entry per different product (owner 2026-12-10:
+           swipe-back after opening several products must step to the
+           previous product, not jump to the page start). Depth rides in
+           the state so popstate can resync the counter exactly. */
+        var depth=(window.__naqaProductPushes||0)+1;
+        naqaNav({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
+        window.__naqaProductPushes=depth;
       } else if(location.hash){
-        naqaNavR({naqa:"product",id:p.id,sku:p.sku||""}, "", wantUrl);
+        /* Same product already in the URL: replace only, keep depth. */
+        naqaNavR({naqa:"product",id:p.id,sku:p.sku||"",depth:(window.__naqaProductPushes||0)}, "", wantUrl);
       }
     }
   }catch(e){}
@@ -286,9 +290,12 @@ function closeSheet(fromRoute){
   if(card){ card.style.transform=""; card.style.transition=""; }
   if(!fromRoute && (typeof isProductLocation==="function" ? isProductLocation() : (typeof isProductPath==="function" && isProductPath()))){
     if((window.__naqaProductPushes||0)>0){
-      /* We pushed this product state in-session: one back step stays in-store.
-         The popstate handler consumes the push count. */
-      try{ history.back(); }catch(e){}
+      /* Explicit close exits the whole in-session product chain in one
+         step (back/swipe steps product-by-product instead). Depth is
+         exact, so go(-depth) lands on the page below the first product. */
+      var pushes=window.__naqaProductPushes;
+      window.__naqaProductPushes=0;
+      try{ history.go(-pushes); }catch(e){}
     } else {
       /* Deep entry (external link / barcode page): back() would leave the
          store, so land on the shop instead. */

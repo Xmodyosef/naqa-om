@@ -63,14 +63,18 @@ function refreshFaqLang() {
     ["هل يوجد توصيل داخل عُمان؟", "نعم. التوصيل لجميع ولايات السلطنة. فوق ٣٠ ر.ع شحن مجاني، وتحت ذلك رسوم ٢ ر.ع."],
     ["كيف أطلب؟", "أضيفي للسلة وأكملي الطلب، أو تواصلي واتساب لإتمام الطلب خلال دقائق."],
     ["هل الأسعار شاملة الضريبة؟", "نعم. الأسعار شاملة ضريبة القيمة المضافة ٥٪."],
-    ["هل يتوفر الدفع عند الاستلام؟", "نعم. الدفع عند الاستلام متاح، مع خيار التحويل البنكي عند تفعيله."]
+    ["هل يتوفر الدفع عند الاستلام؟", "نعم. الدفع عند الاستلام متاح، مع خيار التحويل البنكي عند تفعيله."],
+    ["ماذا لو وصلني منتج تالف أو مختلف عن طلبي؟", "تواصلي معنا واتساب خلال ٣ أيام من الاستلام مع صورة المنتج، وسنرتب الاستبدال أو الاسترجاع. المنتجات المفتوحة أو المستعملة لا تُسترجع لأسباب صحية."],
+    ["كم تستغرق مدة التوصيل؟", "عادةً من يومين إلى ٤ أيام عمل حسب الولاية، وتؤكَّد المدة المتوقعة عند تأكيد الطلب واتساب."]
   ];
   var enQ = [
     ["Are products authentic?", "Yes. Naqa sells authentic skincare and makeup from known brands, with clear description and usage for each product."],
     ["Do you deliver in Oman?", "Yes. Delivery covers all governorates. Free shipping over 30 OMR; 2 OMR fee under that."],
     ["How do I order?", "Add items to cart and checkout, or message us on WhatsApp to finish in minutes."],
     ["Are prices VAT-inclusive?", "Yes. Displayed prices include 5% VAT."],
-    ["Is cash on delivery available?", "Yes. Cash on delivery is available, plus bank transfer when enabled."]
+    ["Is cash on delivery available?", "Yes. Cash on delivery is available, plus bank transfer when enabled."],
+    ["What if an item arrives damaged or wrong?", "Message us on WhatsApp within 3 days of delivery with a photo and we will arrange a replacement or refund. Opened or used items cannot be returned for hygiene reasons."],
+    ["How long does delivery take?", "Usually 2–4 business days depending on the governorate; the expected time is confirmed when your order is confirmed on WhatsApp."]
   ];
   var src = en ? enQ : ar;
   items.forEach(function (el, i) {

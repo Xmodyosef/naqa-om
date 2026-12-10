@@ -239,6 +239,18 @@ assert(read("scripts/build-seo-pages.js").includes("data/overrides.json"), "W-60
   assert(redirBad.length === 0, "W-60 every p/ redirect targets its barcode page");
 }
 
+// Deep audit 2 §1.1/§1.2: bank option truly hidden until configured;
+// returns + delivery-duration FAQ present in AR/EN and FAQ JSON-LD.
+{
+  const cartCss = fs.readFileSync(path.join(root, "css/store/cart-chrome.css"), "utf8");
+  assert(/\.pay-opt\[hidden\]\{display:none!important\}/.test(cartCss), "bank pay-opt hidden rule beats flex display");
+  const idx = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert(idx.includes("ماذا لو وصلني منتج تالف") && idx.includes("كم تستغرق مدة التوصيل؟"), "FAQ returns+delivery in index (static + JSON-LD)");
+  assert((idx.match(/"@type": "Question"/g) || []).length === 7, "FAQ JSON-LD has 7 questions");
+  const bundles = fs.readFileSync(path.join(root, "js/features/bundles.js"), "utf8");
+  assert(bundles.includes("What if an item arrives damaged or wrong?") && bundles.includes("How long does delivery take?"), "FAQ returns+delivery EN copy");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL PASSED");
 if (fail) process.exit(1);
 /* chain admin suite */

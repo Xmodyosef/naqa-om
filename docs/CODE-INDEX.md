@@ -41,7 +41,7 @@ JS source files: 62 · top-level functions: 249
 | js/core.js | 729 | applyRoute, brandAssetUrl, brandMark, cartVatFromLines, cleanProductCopy, esc, findProductByRoute, isProductHash, isProductLocation, isProductPath, isReservedRoute, mergeOverrides, mergeOverridesVersioned, naqaForceCatalogStock, naqaImg400, naqaIsCatalogImg, naqaIsNewArrival, naqaIsWipeImgs, naqaKeepImgs, naqaMergeProductDetails, naqaNav, naqaNavR, naqaNormImgPath, naqaSafeDecode, naqaScrollChipIntoRow, naqaSelectCategory, naqaSkuType, naqaSrcset, naqaUnhideIfEmptyCatalog, nl2br, productHref, productKeyFromPath, productKeyFromSearch, productLink, productRouteKey, productTaxRate, routeHash, saveCart, siteBasePath | __naqaFsCache, __naqaNewIdFloor, __naqaOvTs, __naqaSectionChip, __naqaShelfFilter, naqaHydrateFsImages, naqaMergeProductDetails |
 | js/extras.js | 258 | areaChoose, buildRoutine, fillAreas, fillPlaces, ingHTML, makeOrderNo, normArea, onAreaSearch, paintAreaHits, pickRole, priceOk, renderPriceBar, rolePool, routineBlock, routineHTML, shadeBase, shadeHTML, shadeLabel, syncAreaHidden, toast, uniqProducts | — |
 | js/features/boot.js | 103 | featuresBoot | — |
-| js/features/bundles.js | 97 | addBundle, buildBundleItems, refreshFaqLang, renderBundles, renderTrust | — |
+| js/features/bundles.js | 101 | addBundle, buildBundleItems, refreshFaqLang, renderBundles, renderTrust | — |
 | js/features/catalogs.js | 478 | backToCatalogs, campaignProductHTML, catalogById, catalogLabel, catalogList, catalogMatch, getHomeCampaigns, getNaqaCatalogs, isHomeCatalogView, naqaBlob, naqaHeroImage, naqaHomeSurfaceSig, naqaIsSerum, naqaIsStraightener, naqaOffPct, naqaOpenPageTop, openCatalog, openSectionPage, renderHomeCatalogs, renderShelves | NAQA_SECTION_PAGE, __naqaSectionChip, backToCatalogs, naqaOpenPageTop, openCatalog, openSectionPage |
 | js/features/quiz.js | 129 | applyQuizFilters, closeQuiz, openQuiz, paintQuiz | — |
 | js/features/reviews.js | 255 | applyReviewsList, ensureReviewForm, loadReviews, loadReviewsFromCloud, openReviewForm, reviewHTML, reviewText, reviewsFor, reviewsSection, shrinkReviewPhoto, submitReview | — |
@@ -67,6 +67,6 @@ JS source files: 62 · top-level functions: 249
 | scripts/stamp-version.js | 49 | — | — |
 | scripts/verify-admin.js | 163 | loadDict | NAQA_ADMIN_UIDS |
 | scripts/verify-data.js | 302 | assert, imagePresent, read | — |
-| scripts/verify-fixes.js | 250 | siteBasePath | — |
+| scripts/verify-fixes.js | 262 | siteBasePath | — |
 
 Run `node scripts/audit-pack.js` for sizes, duplicates, dead code, and hotspots.

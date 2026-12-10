@@ -128,11 +128,16 @@
         updatedAt: o.updatedAt || o.at || new Date().toISOString()
       };
     }).filter(function (o) { return o.id; });
-    return database.collection(DOC.col).doc(DOC.id).set({
-      list: list,
-      updatedAt: Date.now(),
-      updatedBy: id
-    }, { merge: true }).then(function () {
+    var payload = { list: list, updatedAt: Date.now(), updatedBy: id };
+    var guard = A.bagGuard ? A.bagGuard("orders_private", payload) : { level: "ok" };
+    if (guard.level === "block") {
+      A._ordersCloudStatus = "too_large";
+      if (A.setMsg) A.setMsg("orderStatus", A.bagGuardMsg(guard));
+      try { console.warn("[naqa] orders bag blocked", guard.bytes); } catch (e) {}
+      return Promise.resolve(false);
+    }
+    if (guard.level === "warn" && A.setMsg) A.setMsg("orderStatus", A.bagGuardMsg(guard));
+    return database.collection(DOC.col).doc(DOC.id).set(payload, { merge: true }).then(function () {
       A._ordersCloudStatus = "synced";
       A._ordersTotalCount = list.length;
       return true;

@@ -158,5 +158,28 @@ assert(read("js/admin/i18n/dict-ar.js").includes('"fb_uidNotAllowed"')
   assert(isAdmin(listed) === false, "W-23a naqaIsAdminUid fail-closed on empty list");
 }
 
+// 12) Bag size guard (deep audit 2 §6.1): warn >=80%, block >=95% of 1MiB
+assert(coreJs.includes("A.bagGuard") && coreJs.includes("1048576"), "bag guard helper with 1MiB limit in core");
+assert(read("js/admin/cloud-orders.js").includes('bagGuard("orders_private"'), "orders bag guarded before write");
+assert(read("js/admin/reviews.js").includes('bagGuard("reviews"'), "reviews bag guarded before write");
+assert(read("js/admin/cloud-orders.js").includes('"too_large"'), "orders over-limit write blocked with state");
+["bag_warn", "bag_block"].forEach((k) => {
+  assert(k in ar && k in en, "bag dict key both langs " + k);
+});
+{
+  // functional check of the guard math in isolation
+  const sandbox = { window: {}, localStorage: { getItem: () => "[]" }, document: { getElementById: () => null } };
+  vm.createContext(sandbox);
+  try { vm.runInContext(coreJs, sandbox); } catch (e) { /* later core sections need DOM */ }
+  const A = sandbox.window.NaqaAdmin;
+  if (A && A.bagGuard) {
+    assert(A.bagGuard("x", { list: [] }).level === "ok", "bag guard ok for small payload");
+    assert(A.bagGuard("x", { list: ["a".repeat(900000)] }).level === "warn", "bag guard warns at >=80%");
+    assert(A.bagGuard("x", { list: ["a".repeat(1010000)] }).level === "block", "bag guard blocks at >=95%");
+  } else {
+    assert(false, "bag guard loadable in sandbox");
+  }
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL ADMIN CHECKS PASSED");
 process.exit(fail ? 1 : 0);

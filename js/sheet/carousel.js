@@ -4,7 +4,7 @@ function slideHTML(src, realIdx, p, eager, isClone){
      removed from tab order; their imgs carry empty alt. */
   return '<div class="carousel-slide" data-i="'+realIdx+'"'+(isClone?' aria-hidden="true" inert':'')+'>'
     +(src
-      ? '<img src="'+esc(src)+'" alt="'+(isClone?'':esc(pname(p)))+'" data-full="'+esc(src)+'" loading="'+(eager?'eager':'lazy')+'"'+(isClone?' tabindex="-1"':'')+'>'
+      ? '<img src="'+esc(src)+'" srcset="'+naqaSrcset(src)+'" sizes="(max-width:600px) 92vw, 480px" alt="'+(isClone?'':esc(pname(p)))+'" data-full="'+esc(src)+'" loading="'+(eager?'eager':'lazy')+'"'+(isClone?' tabindex="-1"':'')+'>'
       : (p.em||'✨'))
     +'</div>';
 }

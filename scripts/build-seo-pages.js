@@ -277,6 +277,16 @@ for (const p of products) {
     ".meta{color:#6b625c;font-size:.9rem}\n" +
     ".price{font-size:1.25rem;font-weight:800;color:#8d3048;margin:10px 0}\n" +
     ".btn{display:inline-block;margin-top:14px;background:#8d3048;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none}\n" +
+    ".btn-ghost{display:inline-block;margin-top:10px;color:#8d3048;font-weight:700;text-decoration:none}\n" +
+    ".buy-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:10px;\n" +
+    "padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);\n" +
+    "border-top:1px solid #efe4df;box-shadow:0 -8px 24px rgba(50,30,25,.1)}\n" +
+    ".buy-bar .buy-price{font-weight:800;color:#8d3048;font-size:1.05rem;min-width:5.5rem}\n" +
+    ".buy-bar .buy-qty{display:flex;align-items:center;gap:6px;border:1px solid #efe4df;border-radius:12px;padding:4px}\n" +
+    ".buy-bar .buy-qty button{width:32px;height:32px;border:0;border-radius:8px;background:#f7f0ea;font-weight:800;font-size:1.1rem}\n" +
+    ".buy-bar .buy-qty span{min-width:1.5rem;text-align:center;font-weight:700}\n" +
+    ".buy-bar .buy-add{flex:1;padding:12px 14px;border:0;border-radius:14px;background:#8d3048;color:#fff;font-weight:800}\n" +
+    "body{padding-bottom:88px}\n" +
     ".muted{color:#6b625c;font-size:.85rem;margin-top:18px}\n" +
     "</style>\n</head>\n<body>\n" +
     "<div class=\"wrap\">\n" +
@@ -290,7 +300,32 @@ for (const p of products) {
     "    <a class=\"btn\" href=\"" + esc(storeUrl) + "\">افتحي في المتجر</a>\n" +
     "  </div>\n" +
     "  <p class=\"muted\">نقاء · عناية ومكياج · توصيل داخل عُمان · طلب واتساب</p>\n" +
-    "</div>\n</body>\n</html>\n";
+    "</div>\n" +
+    "<div class=\"buy-bar\" id=\"buyBar\" role=\"region\" aria-label=\"شراء\">\n" +
+    "  <div class=\"buy-price\">" + price.toFixed(3) + " ر.ع</div>\n" +
+    "  <div class=\"buy-qty\" aria-label=\"الكمية\">\n" +
+    "    <button type=\"button\" id=\"qtyMinus\" aria-label=\"تقليل\">−</button>\n" +
+    "    <span id=\"qtyVal\">1</span>\n" +
+    "    <button type=\"button\" id=\"qtyPlus\" aria-label=\"زيادة\">+</button>\n" +
+    "  </div>\n" +
+    "  <button type=\"button\" class=\"buy-add\" id=\"buyAdd\">أضيفي للسلة</button>\n" +
+    "</div>\n" +
+    "<script>(function(){\n" +
+    "var id=" + JSON.stringify(Number(p.id) || 0) + ",sku=" + JSON.stringify(String(slug)) + ",\n" +
+    "price=" + JSON.stringify(Number(price) || 0) + ",qty=1,base=" + JSON.stringify(base) + ";\n" +
+    "function setQ(n){qty=Math.max(1,Math.min(20,n|0));var e=document.getElementById('qtyVal');if(e)e.textContent=String(qty)}\n" +
+    "document.getElementById('qtyMinus').onclick=function(){setQ(qty-1)};\n" +
+    "document.getElementById('qtyPlus').onclick=function(){setQ(qty+1)};\n" +
+    "document.getElementById('buyAdd').onclick=function(){\n" +
+    "  if(!id){location.href=base+'/?sku='+encodeURIComponent(sku);return}\n" +
+    "  var cart=[];try{cart=JSON.parse(localStorage.getItem('naqa_cart')||'[]');if(!Array.isArray(cart))cart=[]}catch(e){cart=[]}\n" +
+    "  var found=false;for(var i=0;i<cart.length;i++){if(Number(cart[i].id)===Number(id)){cart[i].qty=(Number(cart[i].qty)||0)+qty;found=true;break}}\n" +
+    "  if(!found)cart.push({id:Number(id),qty:qty,sku:sku,price:price});\n" +
+    "  try{localStorage.setItem('naqa_cart',JSON.stringify(cart))}catch(e){}\n" +
+    "  location.href=base+'/?sku='+encodeURIComponent(sku);\n" +
+    "};\n" +
+    "})();<\/script>\n" +
+    "</body>\n</html>\n";
   fs.writeFileSync(path.join(dir, "index.html"), html);
   fullCount++;
   urls.push(url);

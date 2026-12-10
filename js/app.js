@@ -96,7 +96,12 @@ $("#wishBtn").onclick=()=>{
 $("#cartBtn").onclick=openCart;
 $("#closeCart").onclick=closeCart;
 $("#overlay").onclick=closeCart;
-$("#barGo").onclick=()=>{ openCart(); };
+$("#barGo").onclick=()=>{
+  if(typeof cart!=="undefined" && cart && cart.length){
+    try{ if(typeof openCheckout==="function"){ openCheckout(); return; } }catch(e){}
+  }
+  openCart();
+};
 function runSearch(fromSubmit){
   const el=$("#search");
   query = el ? el.value.trim() : "";
@@ -565,7 +570,7 @@ function boot(){
       if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
     }catch(e){}
     /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-    fetch("data/products.detail.json?v=1.3.9").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+    fetch("data/products.detail.json?v=1.3.10").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
       if (!d || typeof naqaMergeProductDetails !== "function") return;
       naqaMergeProductDetails(d);
       try {
@@ -578,7 +583,7 @@ function boot(){
     }).catch(function(){});
     /* Static overrides fallback — skip render if signature unchanged (FOUC) */
     /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-    fetch("data/overrides.json?v=1.3.9", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+    fetch("data/overrides.json?v=1.3.10", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
       if (!j || typeof j !== "object" || !Object.keys(j).length) return;
       var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
       if (sig && sig === window.__naqaLastOvSig) return;

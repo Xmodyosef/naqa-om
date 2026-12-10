@@ -33,7 +33,7 @@ JS source files: 62 · top-level functions: 253
 | js/admin/reviews.js | 326 | — | — |
 | js/admin/settings.js | 490 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |
-| js/app.js | 945 | adjustCardQty, boot, closeBrandsPanel, closeCatsPanel, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaProductPushes, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
+| js/app.js | 950 | adjustCardQty, boot, closeBrandsPanel, closeCatsPanel, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaProductPushes, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
 | js/brands-logos.js | 120 | naqaNormBrandKey, resolveBrandDomain, resolveBrandLogo | — |
 | js/cart.js | 635 | addToCart, bankCfgVal, bankIbanVal, bankNameVal, bankReady, cartQtyAllowed, cartQtyLimitMessage, cartSubtotal, closeCart, closeCheckout, feeBreakdown, feeCell, getPayMethod, naqaLayerPopstate, naqaLayerPush, naqaLayerRelease, normalizeCart, openCart, openCheckout, orderSlipHtml, renderCart, sendCheckout, showInvoice, syncBankOption, updatePaySum | NAQA_ORDERS_HOOK, __naqaCheckoutFromCart, __naqaLayerConsumePending, __naqaLayerEntry, __naqaLayerReleaseTimer, __naqaLayerReleasedEntry, __naqaPendingWhatsApp |
 | js/cloud-overrides.js | 433 | — | — |
@@ -59,7 +59,7 @@ JS source files: 62 · top-level functions: 253
 | scripts/audit-pack.js | 170 | collectDead, collectDefinitions, collectDuplicates, dirStats, hotspots, largestSources, read, referenceCorpus, report | — |
 | scripts/build-code-index.js | 53 | build, indexFile, jsFiles | — |
 | scripts/build-products-bundle.js | 80 | card, detail | — |
-| scripts/build-seo-pages.js | 371 | esc, existingRedirects, isProductPageDir, jsonLd, normImgPath, plannedRedirects, slugOf, thinRedirect | — |
+| scripts/build-seo-pages.js | 406 | esc, existingRedirects, isProductPageDir, jsonLd, normImgPath, plannedRedirects, slugOf, thinRedirect | — |
 | scripts/compress-images.js | 86 | walk | — |
 | scripts/enrich-product-copy.js | 608 | buildCopy, buildDesc, cap, ingsOf, kindOf, main, mulberry32, pick, short, sizeAr, sizeEn, stripDash, usePair, validateBanks | NAQA_PRODUCTS |
 | scripts/merge-json.js | 44 | merge | — |

@@ -25,6 +25,16 @@ h1{font-size:1.35rem;margin:12px 0 6px}
 .meta{color:#6b625c;font-size:.9rem}
 .price{font-size:1.25rem;font-weight:800;color:#8d3048;margin:10px 0}
 .btn{display:inline-block;margin-top:14px;background:#8d3048;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none}
+.btn-ghost{display:inline-block;margin-top:10px;color:#8d3048;font-weight:700;text-decoration:none}
+.buy-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;gap:10px;
+padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);
+border-top:1px solid #efe4df;box-shadow:0 -8px 24px rgba(50,30,25,.1)}
+.buy-bar .buy-price{font-weight:800;color:#8d3048;font-size:1.05rem;min-width:5.5rem}
+.buy-bar .buy-qty{display:flex;align-items:center;gap:6px;border:1px solid #efe4df;border-radius:12px;padding:4px}
+.buy-bar .buy-qty button{width:32px;height:32px;border:0;border-radius:8px;background:#f7f0ea;font-weight:800;font-size:1.1rem}
+.buy-bar .buy-qty span{min-width:1.5rem;text-align:center;font-weight:700}
+.buy-bar .buy-add{flex:1;padding:12px 14px;border:0;border-radius:14px;background:#8d3048;color:#fff;font-weight:800}
+body{padding-bottom:88px}
 .muted{color:#6b625c;font-size:.85rem;margin-top:18px}
 </style>
 </head>
@@ -41,5 +51,29 @@ h1{font-size:1.35rem;margin:12px 0 6px}
   </div>
   <p class="muted">نقاء · عناية ومكياج · توصيل داخل عُمان · طلب واتساب</p>
 </div>
+<div class="buy-bar" id="buyBar" role="region" aria-label="شراء">
+  <div class="buy-price">4.900 ر.ع</div>
+  <div class="buy-qty" aria-label="الكمية">
+    <button type="button" id="qtyMinus" aria-label="تقليل">−</button>
+    <span id="qtyVal">1</span>
+    <button type="button" id="qtyPlus" aria-label="زيادة">+</button>
+  </div>
+  <button type="button" class="buy-add" id="buyAdd">أضيفي للسلة</button>
+</div>
+<script>(function(){
+var id=126,sku="8800289470455",
+price=4.9,qty=1,base="https://xmodyosef.github.io/naqa-om";
+function setQ(n){qty=Math.max(1,Math.min(20,n|0));var e=document.getElementById('qtyVal');if(e)e.textContent=String(qty)}
+document.getElementById('qtyMinus').onclick=function(){setQ(qty-1)};
+document.getElementById('qtyPlus').onclick=function(){setQ(qty+1)};
+document.getElementById('buyAdd').onclick=function(){
+  if(!id){location.href=base+'/?sku='+encodeURIComponent(sku);return}
+  var cart=[];try{cart=JSON.parse(localStorage.getItem('naqa_cart')||'[]');if(!Array.isArray(cart))cart=[]}catch(e){cart=[]}
+  var found=false;for(var i=0;i<cart.length;i++){if(Number(cart[i].id)===Number(id)){cart[i].qty=(Number(cart[i].qty)||0)+qty;found=true;break}}
+  if(!found)cart.push({id:Number(id),qty:qty,sku:sku,price:price});
+  try{localStorage.setItem('naqa_cart',JSON.stringify(cart))}catch(e){}
+  location.href=base+'/?sku='+encodeURIComponent(sku);
+};
+})();</script>
 </body>
 </html>

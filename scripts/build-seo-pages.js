@@ -29,6 +29,19 @@ function normImgPath(u) {
   return String(u || "").trim().replace(/^\//, "");
 }
 
+/* EAN-13 check digit: only emit gtin13 when the barcode is structurally valid.
+   Prevents garbage SKUs from poisoning rich results. */
+function ean13Check(code) {
+  const s = String(code || "").replace(/\D/g, "");
+  if (s.length !== 13) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    sum += Number(s[i]) * (i % 2 === 0 ? 1 : 3);
+  }
+  const check = (10 - (sum % 10)) % 10;
+  return check === Number(s[12]);
+}
+
 let ovApplied = 0;
 let ovPriceChanged = 0;
 const mergedProducts = bundleProducts.map((p) => Object.assign({}, p));
@@ -217,6 +230,7 @@ fs.mkdirSync(outP, { recursive: true });
 const urls = [base + "/"];
 let fullCount = 0;
 let redirCount = 0;
+let gtinCount = 0;
 
 for (const p of products) {
   const name = p.nameAr || p.nameEn || "منتج";
@@ -245,9 +259,54 @@ for (const p of products) {
       priceCurrency: "OMR",
       price: price.toFixed(3),
       availability: Number(p.stock) === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition"
+      itemCondition: "https://schema.org/NewCondition",
+      /* Matches store FAQ: COD 2 OMR Oman-wide; free ship threshold 30 OMR;
+         delivery 2–4 business days after confirm. */
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: "2.000",
+          currency: "OMR"
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "OM"
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 0,
+            maxValue: 1,
+            unitCode: "DAY"
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 2,
+            maxValue: 4,
+            unitCode: "DAY"
+          }
+        }
+      },
+      /* Matches FAQ return window: report damage within 3 days. */
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "OM",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 3,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/FreeReturn"
+      }
     }
   };
+
+  /* gtin13 only when SKU is a valid EAN-13 (check digit passes). */
+  const gtinCand = String(p.sku || "").replace(/\D/g, "");
+  if (ean13Check(gtinCand)) {
+    ld.gtin13 = gtinCand;
+    gtinCount++;
+  }
 
   const dir = path.join(outBarcode, slug);
   fs.mkdirSync(dir, { recursive: true });
@@ -366,5 +425,7 @@ console.log(
   "| overrides applied =",
   ovApplied,
   "| prices changed by overrides =",
-  ovPriceChanged
+  ovPriceChanged,
+  "| gtin13 valid =",
+  gtinCount
 );

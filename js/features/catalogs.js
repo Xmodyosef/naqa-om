@@ -158,7 +158,7 @@ function sectionBannerHTML(c, list, en, opts){
   }
   var media = src
     ? '<span class="section-banner-media" aria-hidden="true"><img src="' + esc(src) + '" srcset="' + naqaSrcset(src)
-      + '" sizes="(max-width:768px) 100vw, 1180px" alt="" loading="lazy" decoding="async" width="800" height="800"></span>'
+      + '" sizes="(max-width:768px) 140px, 180px" alt="" loading="lazy" decoding="async" width="800" height="800"></span>'
     : '';
   var cta = opts.section ? "" :
     '<button type="button" class="campaign-all section-banner-all" data-open-catalog="' + esc(c.id) + '">'

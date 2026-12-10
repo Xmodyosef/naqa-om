@@ -164,5 +164,17 @@ assert(reviewsJs.includes('orderBy("at", "desc")'), "inbox query orders newest f
 assert(!/collection\("naqa_inbox"\)\.limit\(80\)/.test(reviewsJs), "inbox query is not bare limit(80)");
 assert(/mergedRefs/.test(reviewsJs) && /ref\.delete\(\)/.test(reviewsJs), "inbox docs deleted after merge");
 
+// 13) Visible sync status (deep audit 2 §4.2): orders + store settings
+const cloudOrdersJs = read("js/admin/cloud-orders.js");
+assert(cloudOrdersJs.includes("A.paintOrdersSyncStatus"), "orders sync status painter present");
+assert((cloudOrdersJs.match(/setOrdersSync\(/g) || []).length >= 8, "orders sync state set on pull/push paths");
+assert(html.includes('id="ordersSyncStatus"'), "orders tab has sync status line");
+assert(settings.includes("settingsOrdersSync"), "settings sync card shows orders sync state");
+assert(settings.includes("sync_store_local") && settings.includes("sync_store_ok"), "store save reports cloud result honestly");
+assert(!settings.includes("الرقم مربوط بالموقع والطلبات.\""), "no unconditional linked-to-site claim");
+["sync_orders_ok", "sync_orders_err", "sync_orders_wait", "sync_orders_empty", "sync_store_ok", "sync_store_local"].forEach((k) => {
+  assert(k in ar && k in en, "sync dict key both langs " + k);
+});
+
 console.log(fail ? "\nFAILED " + fail : "\nALL ADMIN CHECKS PASSED");
 process.exit(fail ? 1 : 0);

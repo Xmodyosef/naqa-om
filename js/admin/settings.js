@@ -70,12 +70,21 @@
     };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(clean)); } catch (e) {}
     applyStoreCfg(clean);
-    /* optional cloud public doc for store (if signed in) */
+    /* Cloud public doc for the store. Result is captured and surfaced
+       (deep audit 2 §4.2): never claim "linked to the site" on failure. */
+    var done = function (ok, err) {
+      A._storeSync = {
+        state: ok ? "synced" : "local_only",
+        at: new Date().toISOString(),
+        err: err ? String(err.code || err.message || err) : ""
+      };
+      return { clean: clean, ok: ok };
+    };
     try {
       if (w.firebase && firebase.apps && firebase.apps.length && firebase.firestore) {
         var u = firebase.auth && firebase.auth().currentUser;
         if (u) {
-          firebase.firestore().collection("naqa").doc("store").set({
+          return firebase.firestore().collection("naqa").doc("store").set({
             wa: clean.wa,
             bankName: clean.bankName,
             bankIban: clean.bankIban,
@@ -83,11 +92,11 @@
               ? firebase.firestore.FieldValue.serverTimestamp()
               : new Date().toISOString(),
             updatedBy: u.uid || ""
-          }, { merge: true }).catch(function () {});
+          }, { merge: true }).then(function () { return done(true); }, function (err) { return done(false, err); });
         }
       }
-    } catch (eC) {}
-    return clean;
+    } catch (eC) { return Promise.resolve(done(false, eC)); }
+    return Promise.resolve(done(false, "not-signed-in"));
   }
 
   /* apply saved cfg as soon as module loads */
@@ -226,6 +235,7 @@
       +     '<button type="button" class="set-pill set-pill-solid" id="btnPullOrders">' + (ar ? "سحب الطلبات" : "Pull orders") + '</button>'
       +     '<button type="button" class="set-pill set-pill-solid" id="btnPushOrders">' + (ar ? "رفع الطلبات" : "Push orders") + '</button>'
       +   '</div>'
+      +   '<p class="set-status" id="settingsOrdersSync" role="status" aria-live="polite"></p>'
       +   '<p class="set-status" id="settingsStatus" role="status" aria-live="polite"></p>'
       + '</section>'
 
@@ -260,6 +270,12 @@
     try {
       if (A.activity && A.activity.render) A.activity.render(document.getElementById("activityBox"));
     } catch (eAct) {}
+    try { if (A.paintOrdersSyncStatus) A.paintOrdersSyncStatus(); } catch (eSync) {}
+    try {
+      if (A._storeSync && A._storeSync.state) {
+        A.setMsg("storeStatus", A._storeSync.state === "synced" ? A.t("sync_store_ok") : A.t("sync_store_local"));
+      }
+    } catch (eStore) {}
 
     var actPanel = document.getElementById("activityPanel");
     var actClosed = document.getElementById("activityClosedBar");
@@ -307,21 +323,23 @@
           A.setMsg("storeStatus", ar ? "أدخل رقم واتساب كاملاً مع مفتاح الدولة." : "Enter the full WhatsApp number with country code.");
           return;
         }
-        var saved = saveStoreCfg({
+        saveStoreCfg({
           wa: wa,
           bankName: bnEl ? bnEl.value : "",
           bankIban: biEl ? biEl.value : ""
+        }).then(function (res) {
+          var saved = res.clean;
+          storeOpen = false;
+          A.paintSettings();
+          A.setMsg("storeStatus", res.ok ? A.t("sync_store_ok") : A.t("sync_store_local"));
+          try {
+            if (A.activity && A.activity.log) A.activity.log(ar ? "حفظ بيانات المتجر" : "Store details saved", (saved.wa || "") + (res.ok ? "" : " (local only)"));
+          } catch (eL) {}
+          try {
+            var waOrders = document.getElementById("waOrders");
+            if (waOrders && saved.wa) waOrders.href = "https://wa.me/" + saved.wa;
+          } catch (eW) {}
         });
-        storeOpen = false;
-        A.paintSettings();
-        A.setMsg("storeStatus", ar ? "تم الحفظ. الرقم مربوط بالموقع والطلبات." : "Saved. The number is linked to the site and orders.");
-        try {
-          if (A.activity && A.activity.log) A.activity.log(ar ? "حفظ بيانات المتجر" : "Store details saved", saved.wa || "");
-        } catch (eL) {}
-        try {
-          var waOrders = document.getElementById("waOrders");
-          if (waOrders && saved.wa) waOrders.href = "https://wa.me/" + saved.wa;
-        } catch (eW) {}
       };
     }
 

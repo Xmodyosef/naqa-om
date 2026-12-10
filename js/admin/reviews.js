@@ -61,11 +61,18 @@
     var user = null;
     try { user = firebase.auth && firebase.auth().currentUser; } catch (e) {}
     if (!user) return Promise.reject(new Error("not-signed-in"));
-    return doc.set({
+    var payload = {
       list: list,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       updatedBy: user.uid || ""
-    }, { merge: false }).then(function () { return true; });
+    };
+    var guard = A.bagGuard ? A.bagGuard("reviews", { list: list }) : { level: "ok" };
+    if (guard.level === "block") {
+      if (A.setMsg) A.setMsg("reviewStatus", A.bagGuardMsg(guard));
+      return Promise.reject(new Error("too-large:" + guard.bytes));
+    }
+    if (guard.level === "warn" && A.setMsg) A.setMsg("reviewStatus", A.bagGuardMsg(guard));
+    return doc.set(payload, { merge: false }).then(function () { return true; });
   };
   A.publishReviews = function () {
     return A.syncReviewsCloud().then(function () {
@@ -75,7 +82,9 @@
     }).catch(function (err) {
       var code = (err && (err.code || err.message)) || "";
       var msg = A.t("r_publishFail") || (A.lang === "en" ? "Could not publish reviews." : "ما قدرنا ننشر التقييمات.");
-      if (String(code).indexOf("not-signed-in") >= 0) {
+      if (String(code).indexOf("too-large") >= 0) {
+        msg = A.t("bag_block").replace("{bag}", "reviews").replace("{kb}", String(Math.round((Number(String(code).split(":")[1]) || 0) / 1024)));
+      } else if (String(code).indexOf("not-signed-in") >= 0) {
         msg = A.lang === "en" ? "Sign in first." : "سجّلي الدخول أولاً.";
       } else if (String(code).indexOf("permission") >= 0 || String(code).indexOf("Permission") >= 0) {
         msg = A.lang === "en"

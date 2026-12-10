@@ -567,6 +567,29 @@
     var el = document.getElementById(id);
     if (el) el.textContent = text || "";
   };
+  /* Bag size guard (deep audit 2 §6.1): orders_private/reviews are single
+     Firestore docs capped at 1 MiB; failure at the cap is total. Estimate
+     serialized bytes before write: warn at >=80%, block at >=95% so the
+     write never dies silently at the hard limit. No data is deleted. */
+  A.BAG_LIMIT_BYTES = 1048576;
+  A.bagGuard = function (bag, payload) {
+    var bytes = 0;
+    try {
+      var json = JSON.stringify(payload);
+      bytes = (typeof TextEncoder !== "undefined")
+        ? new TextEncoder().encode(json).length
+        : json.length;
+    } catch (e) { bytes = 0; }
+    var level = bytes >= A.BAG_LIMIT_BYTES * 0.95 ? "block"
+      : bytes >= A.BAG_LIMIT_BYTES * 0.8 ? "warn" : "ok";
+    return { bag: bag, bytes: bytes, kb: Math.round(bytes / 1024), level: level };
+  };
+  A.bagGuardMsg = function (g) {
+    var key = g.level === "block" ? "bag_block" : "bag_warn";
+    return String(A.t(key) || key)
+      .replace("{bag}", g.bag)
+      .replace("{kb}", String(g.kb));
+  };
   A.toast = function (text, kind) {
     var el = document.getElementById("naqaToast");
     if (!el) {

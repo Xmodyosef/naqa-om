@@ -244,7 +244,7 @@ function applyRoute(){
         var basePath=siteBasePath();
         /* always pin the address bar to the store + ?sku= so assets resolve */
         if(cur.replace(/\/+$/,"")!==(basePath+"?sku="+want).replace(/\/+$/,"") || location.hash){
-          naqaNavR({naqa:"product",id:prod.id,sku:prod.sku||""}, "", need);
+          naqaNavR({naqa:"product",id:prod.id,sku:prod.sku||"",depth:(history.state && history.state.naqa==="product" && typeof history.state.depth==="number") ? history.state.depth : (window.__naqaProductPushes||0)}, "", need);
         }
       }catch(e){}
       return;

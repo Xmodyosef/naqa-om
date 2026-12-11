@@ -139,6 +139,18 @@ const catalogsSrc = read("js/features/catalogs.js");
 assert(Object.entries(bannerHeroes).every(([k, v]) => catalogsSrc.includes('"' + k + '": [' + v.join(", ") + "]")),
   "banner heroes mirrored in catalogs.js");
 assert(/hero-slide-copy/.test(heroSource) && /hero-slide-art/.test(heroSource), "hero includes campaign copy and product artwork");
+/* Editorial main hero: 3 slides x 3 BIG products, 9 unique, zero overlap
+   with the 48 banner heroes; LCP preload = first slide center product */
+const heroSlidesMatch = catalogsSrc.match(/NAQA_HERO_SLIDES = (\{[^}]*\})/);
+const heroSlides = heroSlidesMatch ? JSON.parse(heroSlidesMatch[1]) : {};
+const heroIds = Object.values(heroSlides).flat();
+assert(Object.keys(heroSlides).length === 3 && Object.values(heroSlides).every((v) => v.length === 3)
+  && new Set(heroIds).size === 9, "editorial hero: 3 slides x 3 products, 9 unique");
+assert(heroIds.every((id) => !bannerIds.includes(id)), "editorial hero: zero overlap with banner heroes");
+assert(heroIndex.includes('rel="preload" as="image" href="media/products/p' + heroIds[0] + '_0_400w.webp"'),
+  "hero LCP preload matches first slide center product");
+assert(/mix-blend-mode:multiply/.test(heroIndex) && /section-banner-disc/.test(heroSource),
+  "editorial hero: multiply stage + gold discount disc");
 assert(read("index.html").includes('id="naqa-hero-v2"'), "hero v2 responsive styling is loaded");
 const storeVer = read("version.txt").trim();
 assert(read("index.html").includes("hero-swipe.js?v=" + storeVer), "hero v2 cache key is current");

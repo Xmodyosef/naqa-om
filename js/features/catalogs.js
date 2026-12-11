@@ -5,9 +5,13 @@
    brand) with clean packshots only — infographics/shade charts excluded
    after visual check. Mirror: data/banner-heroes.json. */
 var NAQA_BANNER_HEROES = {"hot": [303, 330, 203], "eoy": [259, 254, 253], "u10": [260, 262, 124], "korean": [1, 66, 22], "care": [18, 2, 108], "face": [325, 64, 242], "lips": [125, 145, 202], "eyes": [274, 100, 327], "hair": [251, 166, 296], "straight": [328, 334, 332], "serum": [24, 56, 23], "new": [301, 306, 280], "tools": [331, 74, 333], "sheglam": [84, 159, 83], "olaplex": [299, 302, 171], "all": [206, 210, 97]};
-/* Hero slides keep their own curated cutout picks (unchanged from live);
-   banner scenes above are a separate, no-repeat set. */
-var NAQA_HERO_SLIDES = {"hot": [293, 166, 264], "eoy": [254, 70, 122], "korean": [65, 24, 17], "u10": [113, 88, 34], "sheglam": [84, 154, 158]};
+/* Editorial main hero (owner pick 2026-12-11): 3 slides, exactly 3 BIG
+   products each [center, inline-start, inline-end], 9 unique with ZERO
+   overlap against the 48 banner heroes above. Clean packshots only
+   (visual check; infographics/shade charts/wrong-image p180 excluded).
+   Packshots melt into the cream arch stage via mix-blend-mode:multiply,
+   so no cutout files are needed. */
+var NAQA_HERO_SLIDES = {"hot": [279, 329, 240], "korean": [196, 151, 58], "hair": [300, 323, 250]};
 var catalogBrowse = false;
 /* Home catalogs — clean tile grid (Nice One / Nazih style). No product dumps on home. */
 var currentCatalog = "";
@@ -386,14 +390,6 @@ function getHomeCampaigns(){
   return out;
 }
 
-var NAQA_HERO_CUTS = {1:1, 2:1, 3:1, 4:1, 8:1, 17:1, 24:1, 34:1, 70:1, 84:1, 88:1, 100:1, 111:1, 113:1, 122:1, 154:1, 158:1, 166:1, 264:1, 293:1};
-function naqaHeroImage(id, fallback) {
-  /* Professional rembg cutouts first; original product photo as fallback only. */
-  if (NAQA_HERO_CUTS[id] || NAQA_HERO_CUTS[Number(id)]) {
-    return { image: "media/hero-cutouts/p" + id + ".webp", fallback: fallback || "" };
-  }
-  return { image: fallback || "", fallback: "" };
-}
 
 /* R-hero + W-64: heroSwipeHTML and bindHeroSwipe live only in js/hero-swipe.js
    (loaded after the store bundle). Catalogs calls them via typeof guards so a
@@ -428,7 +424,7 @@ function naqaHomeSurfaceSig(){
       });
     } catch (eSb) {}
     if (typeof NAQA_HERO_SLIDES === "object" && NAQA_HERO_SLIDES) {
-      ["hot","eoy","korean","u10","sheglam"].forEach(function (k) {
+      ["hot","korean","hair"].forEach(function (k) {
         var segs = (NAQA_HERO_SLIDES[k] || []).map(function (id) {
           var p = (typeof products !== "undefined" && products)
             ? products.find(function (x) { return Number(x.id) === Number(id); })

@@ -1,16 +1,22 @@
-/* Naqa hero: original product photos only.
-   Premium autoplay: 2.5s dwell AFTER smooth slide (not a hard jump).
-   - one timer; wait for transitionend before next dwell
-   - pause: drag / hover / focus / off-screen / hidden tab / reduced-motion
-   - GPU-friendly transform only; no layout thrash per tick
-*/
+/* Naqa hero — «المشهد التحريري الفاخر» (owner pick 2026-12-11):
+   editorial luxury matching the section banners — rich tone gradient
+   on brand #8d3048, gold arc, cream arch stage, tilted gold discount
+   disc, THREE real products composed BIG per slide (owner asked for
+   bigger product images). Packshots are pure-white;
+   mix-blend-mode:multiply melts the white into the light stage, no
+   cutout files. Mechanics unchanged: premium autoplay (2.5s dwell
+   AFTER smooth slide), pause on drag/hover/focus/off-screen/hidden
+   tab/reduced-motion, GPU transform only, no dots/thumbnails.
+   Picks: NAQA_HERO_SLIDES in js/features/catalogs.js (9 unique, zero
+   overlap with the 48 banner heroes). */
 function heroSwipeHTML() {
   var en = typeof lang !== "undefined" && lang === "en";
-  var catalogs = ["hot", "eoy", "korean", "u10", "sheglam"];
+  var catalogs = ["hot", "korean", "hair"];
   var allProducts = typeof products !== "undefined" && Array.isArray(products) ? products : [];
   var byId = {};
   allProducts.forEach(function (p) { if (p && p.id != null) byId[String(p.id)] = p; });
   var slides = [];
+  var posCls = ["pos-center", "pos-start", "pos-end"];
 
   catalogs.forEach(function (id) {
     var c = typeof catalogById === "function" ? catalogById(id) : null;
@@ -27,10 +33,7 @@ function heroSwipeHTML() {
       if (p && !p.hidden && typeof pimgs === "function") {
         var images = pimgs(p) || [];
         if (images[0] && candidates.length < 3) {
-          var pic = (typeof naqaHeroImage === "function")
-            ? naqaHeroImage(productId, images[0])
-            : { image: images[0], fallback: "" };
-          candidates.push({ product: p, image: pic.image, fallback: pic.fallback || "" });
+          candidates.push({ product: p, image: images[0] });
         }
       }
     });
@@ -40,18 +43,33 @@ function heroSwipeHTML() {
       more.forEach(function (p) {
         if (candidates.length >= 3 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
         var images = typeof pimgs === "function" ? (pimgs(p) || []) : [];
-        if (images[0]) {
-          var pic2 = (typeof naqaHeroImage === "function")
-            ? naqaHeroImage(p.id, images[0])
-            : { image: images[0], fallback: "" };
-          candidates.push({ product: p, image: pic2.image, fallback: pic2.fallback || "" });
-        }
+        if (images[0]) candidates.push({ product: p, image: images[0] });
       });
     }
     if (!candidates.length) return;
 
     var title = en ? (c.en || c.ar || id) : (c.ar || c.en || id);
     var subtitle = en ? (c.subEn || "") : (c.subAr || "");
+    /* support/disc from real data only: best actual discount in the
+       catalog, else product count; never invent a number */
+    var bestOff = 0, fullCount = 0;
+    try {
+      var full = catalogList(id) || [];
+      fullCount = full.length;
+      if (typeof naqaOffPct === "function") {
+        full.forEach(function (p) { var o = naqaOffPct(p); if (o > bestOff) bestOff = o; });
+      }
+    } catch (e2) {}
+    var disc = "", support = "";
+    if (bestOff > 0) {
+      var pct = Math.round(bestOff * 100);
+      disc = '<span class="section-banner-disc" aria-hidden="true"><b>' + pct + (en ? '%' : '٪') + '</b><small>'
+        + esc(en ? "up to off" : "خصم حتى") + '</small></span>';
+      support = en ? ("Up to " + pct + "% off") : ("خصم حتى " + pct + "٪");
+    } else if (fullCount > 0) {
+      support = en ? (fullCount + " products") : (fullCount + " منتج");
+    }
+
     var art = candidates.map(function (item, index) {
       var name = typeof pname === "function" ? pname(item.product) : (item.product.nameAr || item.product.nameEn || title);
       /* W-29: only the first hero image is eager/high-priority (LCP);
@@ -59,18 +77,18 @@ function heroSwipeHTML() {
       var firstImg = slides.length === 0 && index === 0;
       var loading = firstImg ? "eager" : "lazy";
       var priority = firstImg ? ' fetchpriority="high"' : "";
-      var fb = item.fallback ? (' onerror="this.onerror=null;this.src=\'' + esc(item.fallback) + '\'"') : '';
-      return '<img src="' + esc(item.image) + '" srcset="' + naqaSrcset(item.image) + '" sizes="(max-width:600px) 40vw, 220px" alt="' + esc(name) + '" loading="' + loading +
-        '" decoding="async" width="520" height="520"' + priority + ' draggable="false"' + fb + '>';
+      return '<img class="' + posCls[index] + '" src="' + esc(item.image) + '" srcset="' + naqaSrcset(item.image) + '" sizes="(max-width:700px) 150px, 300px" alt="' + esc(name) + '" loading="' + loading +
+        '" decoding="async" width="800" height="800"' + priority + ' draggable="false">';
     }).join("");
 
     slides.push(
-      '<div class="hero-slide" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
+      '<div class="hero-slide' + (disc ? ' has-disc' : '') + '" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
         '" data-open-catalog="' + esc(c.id) + '" aria-label="' + esc(title) + '">' +
-        '<span class="hero-slide-art" aria-hidden="true">' + art + '</span>' +
         '<span class="hero-slide-copy"><span class="hero-kicker">' + (en ? "Naqa" : "نقاء") + '</span><strong>' + esc(title) + '</strong>' +
         (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') +
+        (support ? '<span class="hero-support">' + esc(support) + '</span>' : '') +
         '<em>' + (en ? "Explore collection" : "اكتشفي المجموعة") + '</em></span>' +
+        '<span class="hero-slide-art" aria-hidden="true">' + art + disc + '</span>' +
       '</div>'
     );
   });

@@ -104,7 +104,10 @@ window.NAQA_PRODUCTS.push(
   "price": 6.7,
   "em": "✨",
   "imgs": [
-    "media/products/p57_0.webp"
+    "media/products/p57_0.webp",
+    "media/products/p57_1.webp",
+    "media/products/p57_2.webp",
+    "media/products/p57_3.webp"
   ],
   "nameAr": "بخاخ سيروم انوا بي دي آر إن بالكولاجين ميني - 30مل",
   "nameEn": "PDRN Collagen Glow Facial Serum Spray Mini - 30ml",
@@ -355,7 +358,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.9,
   "em": "✨",
   "imgs": [
-    "media/products/p151_0.webp"
+    "media/products/p151_0.webp",
+    "media/products/p151_1.webp",
+    "media/products/p151_2.webp",
+    "media/products/p151_3.webp"
   ],
   "nameAr": "تونر انوا اللطيف بحمض البي إتش إيه 2% للتقشير - 150مل",
   "nameEn": "Annua BHA 2% Gentle Exfoliating Toner - 150ml",
@@ -375,7 +381,10 @@ window.NAQA_PRODUCTS.push(
   "price": 8.6,
   "em": "✨",
   "imgs": [
-    "media/products/p152_0.webp"
+    "media/products/p152_0.webp",
+    "media/products/p152_1.webp",
+    "media/products/p152_2.webp",
+    "media/products/p152_3.webp"
   ],
   "nameAr": "سيروم انوا نانو ريتينول 0.3٪ مع النياسيناميد لتجديد البشرة - 30مل",
   "nameEn": "Anua Nano Retinol 0.3% + Niacin Renewing Serum - 30ml",

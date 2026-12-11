@@ -9,7 +9,10 @@ window.NAQA_PRODUCTS.push(
   "price": 3.6,
   "em": "✨",
   "imgs": [
-    "media/products/p181_0.webp"
+    "media/products/p181_0.webp",
+    "media/products/p181_1.webp",
+    "media/products/p181_2.webp",
+    "media/products/p181_3.webp"
   ],
   "nameAr": "جل جوت تو بي لتثبيت الحواجب والبيبي هير 2 في 1 - 16مل",
   "nameEn": "Got2B Glued for Brows & Edges 2 in 1 Wand Eyebrow Gel - 16ml",
@@ -29,7 +32,10 @@ window.NAQA_PRODUCTS.push(
   "price": 1.7,
   "em": "✨",
   "imgs": [
-    "media/products/p187_0.webp"
+    "media/products/p187_0.webp",
+    "media/products/p187_1.webp",
+    "media/products/p187_2.webp",
+    "media/products/p187_3.webp"
   ],
   "nameAr": "جل تثبيت الشعر جوت تو بي المقاوم للماء - 35ج",
   "nameEn": "Schwarzkopf Got2b Glued Hair Styling Spiking Gel - 35g",
@@ -49,7 +55,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.8,
   "em": "✨",
   "imgs": [
-    "media/products/p307_0.webp"
+    "media/products/p307_0.webp",
+    "media/products/p307_1.webp",
+    "media/products/p307_2.webp",
+    "media/products/p307_3.webp"
   ],
   "nameAr": "شوارزكوف بخاخ جوت تو بي فريز 300مل",
   "nameEn": "Schwarzkopf got2b Glued Freeze Spray 300ml",
@@ -70,7 +79,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.9,
   "em": "✨",
   "imgs": [
-    "media/products/p308_0.webp"
+    "media/products/p308_0.webp",
+    "media/products/p308_1.webp",
+    "media/products/p308_2.webp",
+    "media/products/p308_3.webp"
   ],
   "nameAr": "شوارزكوف بخاخ بلاستينج فريز",
   "nameEn": "Schwarzkopf got2b Glued Blasting Freeze Spray",
@@ -91,7 +103,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.6,
   "em": "✨",
   "imgs": [
-    "media/products/p309_0.webp"
+    "media/products/p309_0.webp",
+    "media/products/p309_1.webp",
+    "media/products/p309_2.webp",
+    "media/products/p309_3.webp"
   ],
   "nameAr": "شوارزكوف معجون فينومينال 100مل",
   "nameEn": "Schwarzkopf got2b Phenomenal Styling Paste 100ml",
@@ -112,7 +127,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.7,
   "em": "✨",
   "imgs": [
-    "media/products/p310_0.webp"
+    "media/products/p310_0.webp",
+    "media/products/p310_1.webp",
+    "media/products/p310_2.webp",
+    "media/products/p310_3.webp"
   ],
   "nameAr": "شوارزكوف بخاخ فرد فلاتجليجت",
   "nameEn": "Schwarzkopf got2b Flachgelegt Straightening Spray",
@@ -132,7 +150,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.8,
   "em": "✨",
   "imgs": [
-    "media/products/p311_0.webp"
+    "media/products/p311_0.webp",
+    "media/products/p311_1.webp",
+    "media/products/p311_2.webp",
+    "media/products/p311_3.webp"
   ],
   "nameAr": "شوارزكوف بخاخ حماية حرارية",
   "nameEn": "Schwarzkopf got2b Hitzewelle Heat Protection Spray",
@@ -153,7 +174,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.5,
   "em": "✨",
   "imgs": [
-    "media/products/p312_0.webp"
+    "media/products/p312_0.webp",
+    "media/products/p312_1.webp",
+    "media/products/p312_2.webp",
+    "media/products/p312_3.webp"
   ],
   "nameAr": "شوارزكوف فايبر جم كايوتك",
   "nameEn": "Schwarzkopf got2b Chaotic Fiber Gum",
@@ -193,7 +217,9 @@ window.NAQA_PRODUCTS.push(
   "price": 2.6,
   "em": "✨",
   "imgs": [
-    "media/products/p314_0.webp"
+    "media/products/p314_0.webp",
+    "media/products/p314_1.webp",
+    "media/products/p314_2.webp"
   ],
   "nameAr": "شوارزكوف سيروم لمعان",
   "nameEn": "Schwarzkopf got2b Anti-Frizz Shine Serum",
@@ -214,7 +240,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.8,
   "em": "✨",
   "imgs": [
-    "media/products/p315_0.webp"
+    "media/products/p315_0.webp",
+    "media/products/p315_1.webp",
+    "media/products/p315_2.webp",
+    "media/products/p315_3.webp"
   ],
   "nameAr": "شوارزكوف بخاخ بيتش تريبن",
   "nameEn": "Schwarzkopf got2b Beach Trippin Salt Spray",
@@ -234,7 +263,10 @@ window.NAQA_PRODUCTS.push(
   "price": 2.9,
   "em": "✨",
   "imgs": [
-    "media/products/p316_0.webp"
+    "media/products/p316_0.webp",
+    "media/products/p316_1.webp",
+    "media/products/p316_2.webp",
+    "media/products/p316_3.webp"
   ],
   "nameAr": "شوارزكوف بخاخ تثبيت فريز",
   "nameEn": "Schwarzkopf got2b Freeze Hairspray",

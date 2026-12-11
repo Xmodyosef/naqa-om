@@ -73,7 +73,10 @@ window.NAQA_PRODUCTS.push(
   "hot": true,
   "em": "✨",
   "imgs": [
-    "media/products/p74_0.webp"
+    "media/products/p74_0.webp",
+    "media/products/p74_1.webp",
+    "media/products/p74_2.webp",
+    "media/products/p74_3.webp"
   ],
   "nameAr": "فرشاة الخدود والهايلايتر ميشا آرتيستول 206",
   "nameEn": "Missha Artistool Cheek Highlighter Brush 206",
@@ -93,7 +96,10 @@ window.NAQA_PRODUCTS.push(
   "price": 1.7,
   "em": "✨",
   "imgs": [
-    "media/products/p182_0.webp"
+    "media/products/p182_0.webp",
+    "media/products/p182_1.webp",
+    "media/products/p182_2.webp",
+    "media/products/p182_3.webp"
   ],
   "nameAr": "فرشاة الظلال ميشا آرتيستول 306",
   "nameEn": "Missha Artistool Shadow Brush 306",

@@ -53,7 +53,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.9,
   "em": "✨",
   "imgs": [
-    "media/products/p179_0.webp"
+    "media/products/p179_0.webp",
+    "media/products/p179_1.webp",
+    "media/products/p179_2.webp",
+    "media/products/p179_3.webp"
   ],
   "nameAr": "سيروم كوسركس ببتيد 132 لاصلاح وتغذية الشعر التالف - 28مل",
   "nameEn": "Cosrx Peptide-132 Ultra Perfect Hair Bonding Oil Serum - 28ml",

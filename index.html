@@ -5,7 +5,7 @@
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "1.4.2";
+  var HERE = "1.4.4";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +89,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=1.4.2" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=1.4.2" />
+<link rel="preload" href="css/store.min.css?v=1.4.4" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=1.4.4" />
 <link rel="preload" as="image" href="media/products/p279_0_400w.webp" imagesrcset="media/products/p279_0_400w.webp 400w, media/products/p279_0.webp 800w" imagesizes="(max-width:700px) 150px, 300px" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:248px;padding:0;margin:0}
@@ -614,10 +614,10 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     </div>
   </div>
 </div>
-<script defer src="data/products.min.js?v=1.4.2"></script>
+<script defer src="data/products.min.js?v=1.4.4"></script>
 
-<script defer src="js/store.min.js?v=1.4.2"></script>
-<script defer src="js/hero-swipe.js?v=1.4.2"></script>
+<script defer src="js/store.min.js?v=1.4.4"></script>
+<script defer src="js/hero-swipe.js?v=1.4.4"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {
@@ -632,13 +632,13 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     });
   }
   function start() {
-    load("js/firebase-config.js?v=1.4.2")
+    load("js/firebase-config.js?v=1.4.4")
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"); })
       .then(function () { if (window.naqaInitAppCheck) window.naqaInitAppCheck(); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"); })
-      .then(function () { return load("js/cloud-overrides.js?v=1.4.2"); })
-      .then(function () { return load("js/store-cloud-boot.js?v=1.4.2"); })
+      .then(function () { return load("js/cloud-overrides.js?v=1.4.4"); })
+      .then(function () { return load("js/store-cloud-boot.js?v=1.4.4"); })
       .catch(function () {});
   }
   if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2500 });

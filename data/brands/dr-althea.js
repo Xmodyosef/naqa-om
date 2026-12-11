@@ -30,7 +30,10 @@ window.NAQA_PRODUCTS.push(
   "price": 13.2,
   "em": "✨",
   "imgs": [
-    "media/products/p18_0.webp"
+    "media/products/p18_0.webp",
+    "media/products/p18_1.webp",
+    "media/products/p18_2.webp",
+    "media/products/p18_3.webp"
   ],
   "nameAr": "مجموعة دكتور ألثيا للعناية بعد الحبوب والترطيب المكثف - 2قطع",
   "nameEn": "Dr.Althea 147 Barrier Cream - 50ml",
@@ -143,7 +146,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.3,
   "em": "✨",
   "imgs": [
-    "media/products/p165_0.webp"
+    "media/products/p165_0.webp",
+    "media/products/p165_1.webp",
+    "media/products/p165_2.webp",
+    "media/products/p165_3.webp"
   ],
   "nameAr": "سيرم فيتامين سي المعزز من دكتور ألثيا - 30مل",
   "nameEn": "Dr. Althea Vitamin C Boosting Serum - 30ml",

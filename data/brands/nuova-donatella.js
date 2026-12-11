@@ -9,7 +9,10 @@ window.NAQA_PRODUCTS.push(
   "price": 25.305,
   "em": "✨",
   "imgs": [
-    "media/products/p332_0.webp"
+    "media/products/p332_0.webp",
+    "media/products/p332_1.webp",
+    "media/products/p332_2.webp",
+    "media/products/p332_3.webp"
   ],
   "nameAr": "مملس الشعر نوفا دوناتيلا | MK-101 | أسود مطفي",
   "nameEn": "Nuova Donatella Hair Straightener | MK-101 | Matte Black",
@@ -30,7 +33,9 @@ window.NAQA_PRODUCTS.push(
   "price": 23.835,
   "em": "✨",
   "imgs": [
-    "media/products/p333_0.webp"
+    "media/products/p333_0.webp",
+    "media/products/p333_1.webp",
+    "media/products/p333_2.webp"
   ],
   "nameAr": "مكواة فرد الشعر نوفا دوناتيلا ذات اللوحة العريضة | MK-136 | أسود مطفي",
   "nameEn": "Nuova Donatella Wide Plate Hair Straightener | MK-136 | Matte Black",

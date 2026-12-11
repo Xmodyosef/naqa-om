@@ -76,7 +76,10 @@ window.NAQA_PRODUCTS.push(
   "price": 6.3,
   "em": "✨",
   "imgs": [
-    "media/products/p30_0.webp"
+    "media/products/p30_0.webp",
+    "media/products/p30_1.webp",
+    "media/products/p30_2.webp",
+    "media/products/p30_3.webp"
   ],
   "nameAr": "سيروم ميديكيوب تريبل كولاجين لشد البشرة - 55مل",
   "nameEn": "Medicube Triple Collagen Serum - 55ml",
@@ -96,7 +99,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.3,
   "em": "✨",
   "imgs": [
-    "media/products/p33_0.webp"
+    "media/products/p33_0.webp",
+    "media/products/p33_1.webp",
+    "media/products/p33_2.webp",
+    "media/products/p33_3.webp"
   ],
   "nameAr": "تونر ميديكيوب بي دي آر إن الوردي بالببتيد لتوهج البشرة - 250مل",
   "nameEn": "Medicube PDRN Pink Peptide Toner - 250ml",
@@ -339,7 +345,10 @@ window.NAQA_PRODUCTS.push(
   "price": 8.7,
   "em": "✨",
   "imgs": [
-    "media/products/p167_0.webp"
+    "media/products/p167_0.webp",
+    "media/products/p167_1.webp",
+    "media/products/p167_2.webp",
+    "media/products/p167_3.webp"
   ],
   "nameAr": "شامبو ميديكيوب بالروزماري بي دي أر إن المنعش لتكثيف الشعر - 400مل",
   "nameEn": "Medicube Rosemary PDRN Cooling Thickening Shampoo - 400ml",
@@ -381,7 +390,10 @@ window.NAQA_PRODUCTS.push(
   "hot": true,
   "em": "✨",
   "imgs": [
-    "media/products/p193_0.webp"
+    "media/products/p193_0.webp",
+    "media/products/p193_1.webp",
+    "media/products/p193_2.webp",
+    "media/products/p193_3.webp"
   ],
   "nameAr": "فرشاة ميديكيوب متعددة الاستخدام لإزالة الرؤوس السوداء وتنظيف المسام",
   "nameEn": "Medicube Multi Blackhead Pore Brush",
@@ -423,7 +435,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.6,
   "em": "✨",
   "imgs": [
-    "media/products/p199_0.webp"
+    "media/products/p199_0.webp",
+    "media/products/p199_1.webp",
+    "media/products/p199_2.webp",
+    "media/products/p199_3.webp"
   ],
   "nameAr": "وسادات ميديكيوب زيرو لتضييق المسام وتنظيف البشرة - 70 قطعة",
   "nameEn": "Medicube Zero Pore Pad - 70 pads",

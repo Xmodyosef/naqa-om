@@ -117,7 +117,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "✏️",
   "imgs": [
-    "media/products/p201_0.webp"
+    "media/products/p201_0.webp",
+    "media/products/p201_1.webp",
+    "media/products/p201_2.webp",
+    "media/products/p201_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -182,7 +185,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🍬",
   "imgs": [
-    "media/products/p204_0.webp"
+    "media/products/p204_0.webp",
+    "media/products/p204_1.webp",
+    "media/products/p204_2.webp",
+    "media/products/p204_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -202,7 +208,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "💧",
   "imgs": [
-    "media/products/p205_0.webp"
+    "media/products/p205_0.webp",
+    "media/products/p205_1.webp",
+    "media/products/p205_2.webp",
+    "media/products/p205_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -222,7 +231,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "👑",
   "imgs": [
-    "media/products/p206_0.webp"
+    "media/products/p206_0.webp",
+    "media/products/p206_1.webp",
+    "media/products/p206_2.webp",
+    "media/products/p206_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -243,7 +255,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🎀",
   "imgs": [
-    "media/products/p207_0.webp"
+    "media/products/p207_0.webp",
+    "media/products/p207_1.webp",
+    "media/products/p207_2.webp",
+    "media/products/p207_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -263,7 +278,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🌸",
   "imgs": [
-    "media/products/p208_0.webp"
+    "media/products/p208_0.webp",
+    "media/products/p208_1.webp",
+    "media/products/p208_2.webp",
+    "media/products/p208_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -283,7 +301,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🎨",
   "imgs": [
-    "media/products/p209_0.webp"
+    "media/products/p209_0.webp",
+    "media/products/p209_1.webp",
+    "media/products/p209_2.webp",
+    "media/products/p209_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -304,7 +325,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🌫️",
   "imgs": [
-    "media/products/p210_0.webp"
+    "media/products/p210_0.webp",
+    "media/products/p210_1.webp",
+    "media/products/p210_2.webp",
+    "media/products/p210_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -325,7 +349,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "〰️",
   "imgs": [
-    "media/products/p211_0.webp"
+    "media/products/p211_0.webp",
+    "media/products/p211_1.webp",
+    "media/products/p211_2.webp",
+    "media/products/p211_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -345,7 +372,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "✏️",
   "imgs": [
-    "media/products/p212_0.webp"
+    "media/products/p212_0.webp",
+    "media/products/p212_1.webp",
+    "media/products/p212_2.webp",
+    "media/products/p212_3.webp"
   ],
   "stock": 3,
   "brand": "essence",
@@ -370,7 +400,10 @@ window.NAQA_PRODUCTS.push(
   "price": 1.8,
   "em": "✨",
   "imgs": [
-    "media/products/p261_0.webp"
+    "media/products/p261_0.webp",
+    "media/products/p261_1.webp",
+    "media/products/p261_2.webp",
+    "media/products/p261_3.webp"
   ],
   "nameAr": "بودرة تثبيت أول أباوت مات",
   "nameEn": "essence All About Matt Fixing Compact Powder",
@@ -390,7 +423,10 @@ window.NAQA_PRODUCTS.push(
   "price": 1.9,
   "em": "✨",
   "imgs": [
-    "media/products/p262_0.webp"
+    "media/products/p262_0.webp",
+    "media/products/p262_1.webp",
+    "media/products/p262_2.webp",
+    "media/products/p262_3.webp"
   ],
   "nameAr": "بلاش بيبي جوت 10",
   "nameEn": "essence Baby Got Blush 10 Tickle Me Pink",
@@ -411,7 +447,10 @@ window.NAQA_PRODUCTS.push(
   "price": 1.9,
   "em": "✨",
   "imgs": [
-    "media/products/p263_0.webp"
+    "media/products/p263_0.webp",
+    "media/products/p263_1.webp",
+    "media/products/p263_2.webp",
+    "media/products/p263_3.webp"
   ],
   "nameAr": "بلاش بيبي جوت 20",
   "nameEn": "essence Baby Got Blush 20 Peaches & Cream",

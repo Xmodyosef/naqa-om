@@ -9,7 +9,10 @@ window.NAQA_PRODUCTS.push(
   "price": 56.07,
   "em": "✨",
   "imgs": [
-    "media/products/p334_0.webp"
+    "media/products/p334_0.webp",
+    "media/products/p334_1.webp",
+    "media/products/p334_2.webp",
+    "media/products/p334_3.webp"
   ],
   "nameAr": "بيبي ليس برو مملس الشعر 28مم | EP Technology 5.0 | أيوني",
   "nameEn": "BaByliss PRO 28mm Straightener | EP Technology 5.0 | Ionic",

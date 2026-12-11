@@ -4,7 +4,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "👁️",
   "imgs": [
-    "media/products/p240_0.webp"
+    "media/products/p240_0.webp",
+    "media/products/p240_1.webp",
+    "media/products/p240_2.webp",
+    "media/products/p240_3.webp"
   ],
   "stock": 3,
   "brand": "Bourjois",
@@ -25,7 +28,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "💧",
   "imgs": [
-    "media/products/p241_0.webp"
+    "media/products/p241_0.webp",
+    "media/products/p241_1.webp",
+    "media/products/p241_2.webp",
+    "media/products/p241_3.webp"
   ],
   "stock": 3,
   "brand": "Bourjois",
@@ -67,7 +73,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🫐",
   "imgs": [
-    "media/products/p243_0.webp"
+    "media/products/p243_0.webp",
+    "media/products/p243_1.webp",
+    "media/products/p243_2.webp",
+    "media/products/p243_3.webp"
   ],
   "stock": 3,
   "brand": "Bourjois",
@@ -87,7 +96,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🪄",
   "imgs": [
-    "media/products/p244_0.webp"
+    "media/products/p244_0.webp",
+    "media/products/p244_1.webp",
+    "media/products/p244_2.webp",
+    "media/products/p244_3.webp"
   ],
   "stock": 3,
   "brand": "Bourjois",
@@ -108,7 +120,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "💧",
   "imgs": [
-    "media/products/p245_0.webp"
+    "media/products/p245_0.webp",
+    "media/products/p245_1.webp",
+    "media/products/p245_2.webp",
+    "media/products/p245_3.webp"
   ],
   "stock": 3,
   "brand": "Bourjois",
@@ -133,7 +148,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.5,
   "em": "✨",
   "imgs": [
-    "media/products/p279_0.webp"
+    "media/products/p279_0.webp",
+    "media/products/p279_1.webp",
+    "media/products/p279_2.webp",
+    "media/products/p279_3.webp"
   ],
   "nameAr": "برجواز فاونديشن هيلثي ميكس 52W",
   "nameEn": "Bourjois Healthy Mix Foundation 52W Vanilla 30ml",
@@ -154,7 +172,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.5,
   "em": "✨",
   "imgs": [
-    "media/products/p280_0.webp"
+    "media/products/p280_0.webp",
+    "media/products/p280_1.webp",
+    "media/products/p280_2.webp",
+    "media/products/p280_3.webp"
   ],
   "nameAr": "برجواز فاونديشن هيلثي ميكس 053",
   "nameEn": "Bourjois Healthy Mix Foundation 053 Light Beige 30ml",
@@ -195,7 +216,10 @@ window.NAQA_PRODUCTS.push(
   "price": 6.2,
   "em": "✨",
   "imgs": [
-    "media/products/p282_0.webp"
+    "media/products/p282_0.webp",
+    "media/products/p282_1.webp",
+    "media/products/p282_2.webp",
+    "media/products/p282_3.webp"
   ],
   "nameAr": "برجواز سيروم فاونديشن هيلثي ميكس 52",
   "nameEn": "Bourjois Healthy Mix Serum Foundation 52",
@@ -215,7 +239,10 @@ window.NAQA_PRODUCTS.push(
   "price": 6.2,
   "em": "✨",
   "imgs": [
-    "media/products/p283_0.webp"
+    "media/products/p283_0.webp",
+    "media/products/p283_1.webp",
+    "media/products/p283_2.webp",
+    "media/products/p283_3.webp"
   ],
   "nameAr": "برجواز سيروم فاونديشن هيلثي ميكس 54",
   "nameEn": "Bourjois Healthy Mix Serum Foundation 54",
@@ -235,7 +262,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.5,
   "em": "✨",
   "imgs": [
-    "media/products/p284_0.webp"
+    "media/products/p284_0.webp",
+    "media/products/p284_1.webp",
+    "media/products/p284_2.webp",
+    "media/products/p284_3.webp"
   ],
   "nameAr": "برجواز فاونديشن هيلثي ميكس 54",
   "nameEn": "Bourjois Healthy Mix Foundation 54 Beige",
@@ -255,7 +285,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.5,
   "em": "✨",
   "imgs": [
-    "media/products/p285_0.webp"
+    "media/products/p285_0.webp",
+    "media/products/p285_1.webp",
+    "media/products/p285_2.webp",
+    "media/products/p285_3.webp"
   ],
   "nameAr": "برجواز فاونديشن هيلثي ميكس 55",
   "nameEn": "Bourjois Healthy Mix Foundation 55 Dark Beige",
@@ -275,7 +308,10 @@ window.NAQA_PRODUCTS.push(
   "price": 3.9,
   "em": "✨",
   "imgs": [
-    "media/products/p286_0.webp"
+    "media/products/p286_0.webp",
+    "media/products/p286_1.webp",
+    "media/products/p286_2.webp",
+    "media/products/p286_3.webp"
   ],
   "nameAr": "برجواز كحل كونتور كلوبنق 001",
   "nameEn": "Bourjois Contour Clubbing Waterproof Liner 001 Ultra Black",
@@ -296,7 +332,10 @@ window.NAQA_PRODUCTS.push(
   "price": 3.9,
   "em": "✨",
   "imgs": [
-    "media/products/p287_0.webp"
+    "media/products/p287_0.webp",
+    "media/products/p287_1.webp",
+    "media/products/p287_2.webp",
+    "media/products/p287_3.webp"
   ],
   "nameAr": "برجواز كحل كونتور كلوبنق 041",
   "nameEn": "Bourjois Contour Clubbing Waterproof Liner 041",
@@ -316,7 +355,10 @@ window.NAQA_PRODUCTS.push(
   "price": 3.4,
   "em": "✨",
   "imgs": [
-    "media/products/p288_0.webp"
+    "media/products/p288_0.webp",
+    "media/products/p288_1.webp",
+    "media/products/p288_2.webp",
+    "media/products/p288_3.webp"
   ],
   "nameAr": "برجواز روج فلفت 01",
   "nameEn": "Bourjois Rouge Velvet The Lipstick 01",
@@ -336,7 +378,10 @@ window.NAQA_PRODUCTS.push(
   "price": 3.4,
   "em": "✨",
   "imgs": [
-    "media/products/p289_0.webp"
+    "media/products/p289_0.webp",
+    "media/products/p289_1.webp",
+    "media/products/p289_2.webp",
+    "media/products/p289_3.webp"
   ],
   "nameAr": "برجواز روج فلفت 07",
   "nameEn": "Bourjois Rouge Velvet The Lipstick 07",
@@ -356,7 +401,10 @@ window.NAQA_PRODUCTS.push(
   "price": 3.4,
   "em": "✨",
   "imgs": [
-    "media/products/p290_0.webp"
+    "media/products/p290_0.webp",
+    "media/products/p290_1.webp",
+    "media/products/p290_2.webp",
+    "media/products/p290_3.webp"
   ],
   "nameAr": "برجواز روج فلفت 12",
   "nameEn": "Bourjois Rouge Velvet The Lipstick 12",
@@ -376,7 +424,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.1,
   "em": "✨",
   "imgs": [
-    "media/products/p291_0.webp"
+    "media/products/p291_0.webp",
+    "media/products/p291_1.webp",
+    "media/products/p291_2.webp",
+    "media/products/p291_3.webp"
   ],
   "nameAr": "بودرة Healthy Mix — 03 Rose Beige",
   "nameEn": "Bourjois Healthy Mix Powder 03 Rose Beige",
@@ -397,7 +448,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.1,
   "em": "✨",
   "imgs": [
-    "media/products/p292_0.webp"
+    "media/products/p292_0.webp",
+    "media/products/p292_1.webp",
+    "media/products/p292_2.webp",
+    "media/products/p292_3.webp"
   ],
   "nameAr": "برجواز بلاش ليتل راوند بوت 34",
   "nameEn": "Bourjois Little Round Pot Blush 34 Rose d'Or",

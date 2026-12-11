@@ -268,7 +268,16 @@ async function openSheet(id, mode, reset){
            previous product, not jump to the page start). Depth rides in
            the state so popstate can resync the counter exactly. */
         var depth=(window.__naqaProductPushes||0)+1;
-        naqaNav({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
+        if(window.__naqaLayerReleasedEntry){
+          /* A layer (quiz) just closed and its entry is pending consume:
+             reuse it for this product instead of letting the consume
+             pop the product we are about to push. */
+          clearTimeout(window.__naqaLayerReleaseTimer);
+          window.__naqaLayerReleasedEntry="";
+          naqaNavR({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
+        } else {
+          naqaNav({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
+        }
         window.__naqaProductPushes=depth;
       } else if(location.hash){
         /* Same product already in the URL: replace only, keep depth. */
@@ -279,6 +288,17 @@ async function openSheet(id, mode, reset){
 }
 
 function closeSheet(fromRoute){
+  /* Lightbox above the sheet owns the top history entry; hiding it here
+     must count that entry so the chain exit below lands on the page. */
+  var lbExtra=0;
+  var lbEl=$("#lightbox");
+  if(lbEl && lbEl.classList.contains("show")){
+    lbEl.classList.remove("show");
+    $("#lbImg").removeAttribute("src");
+    document.body.classList.remove("lightbox-open");
+    if(window.naqaScrollLock) naqaScrollLock.unlock();
+    if(window.__naqaLayerEntry==="lightbox"){ window.__naqaLayerEntry=""; lbExtra=1; }
+  }
   $("#sheet").classList.remove("show");
   const shx=$("#sheet"); if(shx) shx.setAttribute("aria-modal","false");
   $("#sheet").classList.remove("qv");
@@ -293,7 +313,7 @@ function closeSheet(fromRoute){
       /* Explicit close exits the whole in-session product chain in one
          step (back/swipe steps product-by-product instead). Depth is
          exact, so go(-depth) lands on the page below the first product. */
-      var pushes=window.__naqaProductPushes;
+      var pushes=window.__naqaProductPushes+lbExtra;
       window.__naqaProductPushes=0;
       try{ history.go(-pushes); }catch(e){}
     } else {
@@ -318,10 +338,14 @@ function openLightbox(src){
   $("#lightbox").classList.add("show");
   document.body.classList.add("lightbox-open");
   if(window.naqaScrollLock) naqaScrollLock.lock();
+  /* Own history entry: Back/swipe closes the lightbox only and stays on
+     the product instead of consuming the product step. */
+  if(typeof naqaLayerPush==="function") naqaLayerPush("lightbox");
 }
 function closeLightbox(){
   $("#lightbox").classList.remove("show");
   $("#lbImg").removeAttribute("src");
   document.body.classList.remove("lightbox-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
+  if(typeof naqaLayerRelease==="function") naqaLayerRelease("lightbox");
 }

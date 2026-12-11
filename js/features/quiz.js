@@ -41,12 +41,15 @@ function openQuiz() {
   m.classList.add("show");
   document.body.classList.add("modal-open");
   if (window.naqaScrollLock) naqaScrollLock.lock();
+  /* Own history entry: Back/swipe closes the quiz only. */
+  if (typeof naqaLayerPush === "function") naqaLayerPush("quiz");
   paintQuiz();
 }
 function closeQuiz() {
   var m = $("#quizModal"); if (m) m.classList.remove("show");
   document.body.classList.remove("modal-open");
   if (window.naqaScrollLock) naqaScrollLock.unlock();
+  if (typeof naqaLayerRelease === "function") naqaLayerRelease("quiz");
 }
 
 function applyQuizFilters(best) {

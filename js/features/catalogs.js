@@ -1,4 +1,13 @@
-var NAQA_BANNER_HEROES = {"straight": [329, 310, 332], "tools": [74, 328, 333], "olaplex": [171, 172, 299], "sheglam": [84, 154, 158, 88, 122], "eyes": [116, 111, 93], "lips": [125, 122, 133], "eoy": [254, 70, 122], "face": [64, 70, 80], "hot": [293, 166, 264, 1, 3], "serum": [245, 185, 283], "hair": [189, 188, 176], "new": [312, 310, 295], "korean": [65, 24, 17], "care": [76, 67, 27], "u10": [113, 88, 34, 100, 111], "all": [82, 47, 32]};
+/* Editorial banner scenes (owner pick 2026-12-11): exactly 3 products per
+   banner, ZERO repeats across all 16 banners (48 unique). Order =
+   [center hero, inline-start side, inline-end side]. Picks are the
+   strongest per section (real discount depth, hot flag, recognizable
+   brand) with clean packshots only — infographics/shade charts excluded
+   after visual check. Mirror: data/banner-heroes.json. */
+var NAQA_BANNER_HEROES = {"hot": [303, 330, 203], "eoy": [259, 254, 253], "u10": [260, 262, 124], "korean": [1, 66, 22], "care": [18, 2, 108], "face": [325, 64, 242], "lips": [125, 145, 202], "eyes": [274, 100, 327], "hair": [251, 166, 296], "straight": [328, 334, 332], "serum": [24, 56, 23], "new": [301, 306, 280], "tools": [331, 74, 333], "sheglam": [84, 159, 83], "olaplex": [299, 302, 171], "all": [206, 210, 97]};
+/* Hero slides keep their own curated cutout picks (unchanged from live);
+   banner scenes above are a separate, no-repeat set. */
+var NAQA_HERO_SLIDES = {"hot": [293, 166, 264], "eoy": [254, 70, 122], "korean": [65, 24, 17], "u10": [113, 88, 34], "sheglam": [84, 154, 158]};
 var catalogBrowse = false;
 /* Home catalogs — clean tile grid (Nice One / Nazih style). No product dumps on home. */
 var currentCatalog = "";
@@ -118,11 +127,14 @@ function catalogList(id, limit){
   return list;
 }
 
-/* Section banner — «المشهد السينمائي» for every section/campaign:
-   full-bleed scene image from the section's own products (curated hero
-   first), HTML title/support floating over a gradient shadow. Support is
-   computed from real data only (actual discount, else product count);
-   never invent a number. No image -> tinted title+count fallback. */
+/* Section banner — «المشهد التحريري الفاخر» (owner pick 2026-12-11):
+   rich section-tinted gradient on brand #8d3048, gold arc, three real
+   products composed as one scene on a cream arch stage (packshots are
+   pure-white, so CSS mix-blend-mode:multiply melts the white into the
+   light stage — no cutout files needed), discount as a tilted gold
+   disc, HTML title/support/button beside the scene. Support is computed
+   from real data only (actual discount, else product count); never
+   invent a number. No image -> tinted title+count fallback. */
 function sectionBannerHTML(c, list, en, opts){
   if(!c) return "";
   opts = opts || {};
@@ -134,14 +146,17 @@ function sectionBannerHTML(c, list, en, opts){
   var bestOff = 0;
   full.forEach(function(p){ var off = naqaOffPct(p); if(off > bestOff) bestOff = off; });
   var support = "";
+  var disc = "";
   if(bestOff > 0){
     var pct = Math.round(bestOff * 100);
+    disc = '<span class="section-banner-disc" aria-hidden="true"><b>' + pct + (en ? '%' : '٪') + '</b><small>'
+      + esc(en ? "up to off" : "خصم حتى") + '</small></span>';
     support = en ? ("Up to " + pct + "% off") : ("خصم حتى " + pct + "٪");
   } else if(full.length > 0){
     support = en ? (full.length + " products") : (full.length + " منتج");
   }
-  /* scene image: curated section hero product first, then rail products */
-  var src = "";
+  /* scene: 3 curated heroes [center, side, side]; rail fills only if a
+     curated product is hidden/missing (uniqueness is in the curated data) */
   var heroIds = (typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES[c.id]) || [];
   var cands = [];
   heroIds.forEach(function(id){
@@ -150,20 +165,26 @@ function sectionBannerHTML(c, list, en, opts){
     if(hp) cands.push(hp);
   });
   list.forEach(function(p){ if(cands.indexOf(p) < 0) cands.push(p); });
-  for(var i = 0; i < cands.length && !src; i++){
+  var sceneImgs = [];
+  for(var i = 0; i < cands.length && sceneImgs.length < 3; i++){
     try{
       var imgs = (typeof pimgs === "function") ? pimgs(cands[i]) : (cands[i].imgs || []);
-      if(imgs && imgs[0]) src = imgs[0];
+      if(imgs && imgs[0]) sceneImgs.push(imgs[0]);
     }catch(e){}
   }
-  var media = src
-    ? '<span class="section-banner-media" aria-hidden="true"><img src="' + esc(src) + '" srcset="' + naqaSrcset(src)
-      + '" sizes="(max-width:768px) 124px, 152px" alt="" loading="lazy" decoding="async" width="800" height="800"></span>'
+  var posCls = ["pos-center", "pos-start", "pos-end"];
+  var media = sceneImgs.length
+    ? '<span class="section-banner-scene" aria-hidden="true">'
+      + sceneImgs.map(function(src, ix){
+          return '<img class="' + posCls[ix] + '" src="' + esc(src) + '" srcset="' + naqaSrcset(src)
+            + '" sizes="(max-width:768px) 120px, 170px" alt="" loading="lazy" decoding="async" width="800" height="800">';
+        }).join("")
+      + disc + '</span>'
     : '';
   var cta = opts.section ? "" :
     '<button type="button" class="campaign-all section-banner-all" data-open-catalog="' + esc(c.id) + '">'
     + esc(en ? "View all" : "شاهدي الكل") + '</button>';
-  return '<div class="section-banner tone-' + esc(c.tone || "all") + (src ? '' : ' no-media') + '" data-section-banner="' + esc(c.id) + '">'
+  return '<div class="section-banner tone-' + esc(c.tone || "all") + (sceneImgs.length ? '' : ' no-media') + (disc ? ' has-disc' : '') + '" data-section-banner="' + esc(c.id) + '">'
     + media
     + '<div class="section-banner-copy"><h2>' + esc(title) + '</h2>'
     + (sub ? '<p class="section-banner-sub">' + esc(sub) + '</p>' : '')
@@ -406,9 +427,9 @@ function naqaHomeSurfaceSig(){
         parts.push("sb:" + c.id + ":" + lst.length + ":" + Math.round(best * 100));
       });
     } catch (eSb) {}
-    if (typeof NAQA_BANNER_HEROES === "object" && NAQA_BANNER_HEROES) {
+    if (typeof NAQA_HERO_SLIDES === "object" && NAQA_HERO_SLIDES) {
       ["hot","eoy","korean","u10","sheglam"].forEach(function (k) {
-        var segs = (NAQA_BANNER_HEROES[k] || []).map(function (id) {
+        var segs = (NAQA_HERO_SLIDES[k] || []).map(function (id) {
           var p = (typeof products !== "undefined" && products)
             ? products.find(function (x) { return Number(x.id) === Number(id); })
             : null;
@@ -416,6 +437,9 @@ function naqaHomeSurfaceSig(){
         }).join(",");
         parts.push(k + ":" + segs);
       });
+    }
+    if (typeof NAQA_BANNER_HEROES === "object" && NAQA_BANNER_HEROES) {
+      parts.push("bh:" + JSON.stringify(NAQA_BANNER_HEROES));
     }
     /* include hide flags of visible shelf products so real hide still updates */
     if (typeof products !== "undefined" && products) {

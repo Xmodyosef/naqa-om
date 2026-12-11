@@ -20,8 +20,8 @@ function heroSwipeHTML() {
     if (!available.length) return;
 
     var candidates = [];
-    var curated = (typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES)
-      ? (NAQA_BANNER_HEROES[id] || []) : [];
+    var curated = (typeof NAQA_HERO_SLIDES !== "undefined" && NAQA_HERO_SLIDES)
+      ? (NAQA_HERO_SLIDES[id] || []) : [];
     curated.forEach(function (productId) {
       var p = byId[String(productId)];
       if (p && !p.hidden && typeof pimgs === "function") {

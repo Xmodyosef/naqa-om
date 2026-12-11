@@ -42,7 +42,7 @@ JS source files: 62 · top-level functions: 253
 | js/extras.js | 258 | areaChoose, buildRoutine, fillAreas, fillPlaces, ingHTML, makeOrderNo, normArea, onAreaSearch, paintAreaHits, pickRole, priceOk, renderPriceBar, rolePool, routineBlock, routineHTML, shadeBase, shadeHTML, shadeLabel, syncAreaHidden, toast, uniqProducts | — |
 | js/features/boot.js | 103 | featuresBoot | — |
 | js/features/bundles.js | 101 | addBundle, buildBundleItems, refreshFaqLang, renderBundles, renderTrust | — |
-| js/features/catalogs.js | 535 | backToCatalogs, campaignProductHTML, catalogById, catalogLabel, catalogList, catalogMatch, getHomeCampaigns, getNaqaCatalogs, isHomeCatalogView, naqaBlob, naqaHeroImage, naqaHomeSurfaceSig, naqaIsSerum, naqaIsStraightener, naqaOffPct, naqaOpenPageTop, openCatalog, openSectionPage, renderHomeCatalogs, renderShelves, sectionBannerHTML | NAQA_SECTION_PAGE, __naqaSectionChip, backToCatalogs, naqaOpenPageTop, openCatalog, openSectionPage, sectionBannerHTML |
+| js/features/catalogs.js | 559 | backToCatalogs, campaignProductHTML, catalogById, catalogLabel, catalogList, catalogMatch, getHomeCampaigns, getNaqaCatalogs, isHomeCatalogView, naqaBlob, naqaHeroImage, naqaHomeSurfaceSig, naqaIsSerum, naqaIsStraightener, naqaOffPct, naqaOpenPageTop, openCatalog, openSectionPage, renderHomeCatalogs, renderShelves, sectionBannerHTML | NAQA_SECTION_PAGE, __naqaSectionChip, backToCatalogs, naqaOpenPageTop, openCatalog, openSectionPage, sectionBannerHTML |
 | js/features/quiz.js | 132 | applyQuizFilters, closeQuiz, openQuiz, paintQuiz | — |
 | js/features/reviews.js | 255 | applyReviewsList, ensureReviewForm, loadReviews, loadReviewsFromCloud, openReviewForm, reviewHTML, reviewText, reviewsFor, reviewsSection, shrinkReviewPhoto, submitReview | — |
 | js/features/wish-concerns.js | 126 | concernCount, concernLabel, isWish, renderBrandsGrid, renderConcernBar, saveWish, tagConcerns, toggleWish | — |
@@ -67,6 +67,6 @@ JS source files: 62 · top-level functions: 253
 | scripts/stamp-version.js | 49 | — | — |
 | scripts/verify-admin.js | 205 | loadDict | NAQA_ADMIN_UIDS |
 | scripts/verify-data.js | 302 | assert, imagePresent, read | — |
-| scripts/verify-fixes.js | 262 | siteBasePath | — |
+| scripts/verify-fixes.js | 270 | siteBasePath | — |
 
 Run `node scripts/audit-pack.js` for sizes, duplicates, dead code, and hotspots.

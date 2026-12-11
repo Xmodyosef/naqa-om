@@ -290,8 +290,9 @@ function renderCart(){
   try{ if(typeof refreshSheetCartControls==="function") refreshSheetCartControls(); }catch(e){}
 }
 
-/* P0 cart/checkout back: one history entry per open layer so browser Back
-   closes the layer in-store (panels already push #brands/#sections).
+/* P0 layer back (cart/checkout, lightbox, quiz): one history entry per
+   open layer so browser Back closes the layer in-store (panels already
+   push #brands/#sections).
    Explicit closes consume the entry via history.back() so a later Back
    takes the normal previous step instead of reopening the layer. The
    cart -> checkout transition replaces the entry instead of stacking. */
@@ -337,7 +338,9 @@ function naqaLayerPopstate(){
     if(history.state && history.state.naqaLayer && !window.__naqaLayerEntry) return true;
     if(!window.__naqaLayerEntry) return false;
     window.__naqaLayerEntry="";
-    var co=$("#checkoutModal"), dr=$("#drawer");
+    var lb=$("#lightbox"), qz=$("#quizModal"), co=$("#checkoutModal"), dr=$("#drawer");
+    if(lb && lb.classList.contains("show")){ closeLightbox(); return true; }
+    if(qz && qz.classList.contains("show")){ closeQuiz(); return true; }
     if(co && co.classList.contains("show")){
       /* Back from checkout returns to the cart layer it came from: reopen
          the drawer and bind a fresh cart entry (push, not replace — the

@@ -9,7 +9,10 @@ window.NAQA_PRODUCTS.push(
   "price": 182,
   "em": "✨",
   "imgs": [
-    "media/products/p328_0.webp"
+    "media/products/p328_0.webp",
+    "media/products/p328_1.webp",
+    "media/products/p328_2.webp",
+    "media/products/p328_3.webp"
   ],
   "nameAr": "جي إتش دي مكواة فرد الشعر بلاتينيوم+ | أسود | 26مم",
   "nameEn": "ghd Platinum+ Professional Hair Straightener | 26mm Plate | Black",
@@ -30,7 +33,10 @@ window.NAQA_PRODUCTS.push(
   "price": 132.09,
   "em": "✨",
   "imgs": [
-    "media/products/p329_0.webp"
+    "media/products/p329_0.webp",
+    "media/products/p329_1.webp",
+    "media/products/p329_2.webp",
+    "media/products/p329_3.webp"
   ],
   "nameAr": "جي إتش دي ميني سليم مكواة فرد الشعر | 15مم | أسود",
   "nameEn": "ghd Mini Slim Hair Straightener | 15mm Plate | Black",
@@ -51,7 +57,10 @@ window.NAQA_PRODUCTS.push(
   "price": 199.185,
   "em": "✨",
   "imgs": [
-    "media/products/p330_0.webp"
+    "media/products/p330_0.webp",
+    "media/products/p330_1.webp",
+    "media/products/p330_2.webp",
+    "media/products/p330_3.webp"
   ],
   "nameAr": "جي إتش دي كرونوس مكواة فرد الشعر | أسود | 26مم",
   "nameEn": "ghd Chronos Professional Hair Straightener | 26mm Plate | Black",
@@ -72,7 +81,10 @@ window.NAQA_PRODUCTS.push(
   "price": 143.3,
   "em": "✨",
   "imgs": [
-    "media/products/p331_0.webp"
+    "media/products/p331_0.webp",
+    "media/products/p331_1.webp",
+    "media/products/p331_2.webp",
+    "media/products/p331_3.webp"
   ],
   "nameAr": "جي إتش دي ماكس مكواة فرد الشعر بألواح عريضة | 42مم | أسود",
   "nameEn": "ghd Max Wide Plate Hair Straightener | 42mm Plate | Black",

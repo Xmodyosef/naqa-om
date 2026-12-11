@@ -52,7 +52,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.6,
   "em": "✨",
   "imgs": [
-    "media/products/p190_0.webp"
+    "media/products/p190_0.webp",
+    "media/products/p190_1.webp",
+    "media/products/p190_2.webp",
+    "media/products/p190_3.webp"
   ],
   "nameAr": "لوشن إي سي إم نوفوفان رياكشنال لعلاج تساقط الشعر – 100مل",
   "nameEn": "ACM Novophane Reactional anti-hair loss lotion - 100ml",

@@ -31,7 +31,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.8,
   "em": "✨",
   "imgs": [
-    "media/products/p317_0.webp"
+    "media/products/p317_0.webp",
+    "media/products/p317_1.webp",
+    "media/products/p317_2.webp",
+    "media/products/p317_3.webp"
   ],
   "nameAr": "لوريال شامبو إلسيف هيالورونيك",
   "nameEn": "L'Oréal Elvive Hyaluron Plump Shampoo",
@@ -52,7 +55,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.8,
   "em": "✨",
   "imgs": [
-    "media/products/p318_0.webp"
+    "media/products/p318_0.webp",
+    "media/products/p318_1.webp",
+    "media/products/p318_2.webp",
+    "media/products/p318_3.webp"
   ],
   "nameAr": "لوريال بلسم إلسيف هيالورونيك",
   "nameEn": "L'Oréal Elvive Hyaluron Plump Conditioner",
@@ -73,7 +79,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.2,
   "em": "✨",
   "imgs": [
-    "media/products/p319_0.webp"
+    "media/products/p319_0.webp",
+    "media/products/p319_1.webp",
+    "media/products/p319_2.webp",
+    "media/products/p319_3.webp"
   ],
   "nameAr": "لوريال ماسك إلسيف هيالورونيك",
   "nameEn": "L'Oréal Elvive Hyaluron Plump Mask",
@@ -93,7 +102,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.5,
   "em": "✨",
   "imgs": [
-    "media/products/p320_0.webp"
+    "media/products/p320_0.webp",
+    "media/products/p320_1.webp",
+    "media/products/p320_2.webp",
+    "media/products/p320_3.webp"
   ],
   "nameAr": "لوريال شامبو دريم لونج",
   "nameEn": "L'Oréal Elvive Dream Lengths Shampoo",
@@ -113,7 +125,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.5,
   "em": "✨",
   "imgs": [
-    "media/products/p321_0.webp"
+    "media/products/p321_0.webp",
+    "media/products/p321_1.webp",
+    "media/products/p321_2.webp",
+    "media/products/p321_3.webp"
   ],
   "nameAr": "لوريال بلسم دريم لونج",
   "nameEn": "L'Oréal Elvive Dream Lengths Conditioner",
@@ -133,7 +148,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.9,
   "em": "✨",
   "imgs": [
-    "media/products/p322_0.webp"
+    "media/products/p322_0.webp",
+    "media/products/p322_1.webp",
+    "media/products/p322_2.webp",
+    "media/products/p322_3.webp"
   ],
   "nameAr": "لوريال ليف إن دريم لونج",
   "nameEn": "L'Oréal Elvive Dream Lengths Leave-In",
@@ -154,7 +172,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.5,
   "em": "✨",
   "imgs": [
-    "media/products/p323_0.webp"
+    "media/products/p323_0.webp",
+    "media/products/p323_1.webp",
+    "media/products/p323_2.webp",
+    "media/products/p323_3.webp"
   ],
   "nameAr": "لوريال زيت إلسيف إكسترا أورديناري",
   "nameEn": "L'Oréal Elvive Extraordinary Oil",
@@ -175,7 +196,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.2,
   "em": "✨",
   "imgs": [
-    "media/products/p324_0.webp"
+    "media/products/p324_0.webp",
+    "media/products/p324_1.webp",
+    "media/products/p324_2.webp",
+    "media/products/p324_3.webp"
   ],
   "nameAr": "لوريال بخاخ حماية حرارية",
   "nameEn": "L'Oréal Elvive Heat Protect Spray",
@@ -195,7 +219,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.9,
   "em": "✨",
   "imgs": [
-    "media/products/p325_0.webp"
+    "media/products/p325_0.webp",
+    "media/products/p325_1.webp",
+    "media/products/p325_2.webp",
+    "media/products/p325_3.webp"
   ],
   "nameAr": "لوريال فاونديشن ترو ماتش",
   "nameEn": "L'Oréal True Match Foundation",
@@ -216,7 +243,9 @@ window.NAQA_PRODUCTS.push(
   "price": 4.8,
   "em": "✨",
   "imgs": [
-    "media/products/p326_0.webp"
+    "media/products/p326_0.webp",
+    "media/products/p326_1.webp",
+    "media/products/p326_2.webp"
   ],
   "nameAr": "لوريال كونسيلر ترو ماتش",
   "nameEn": "L'Oréal True Match Concealer",
@@ -236,7 +265,10 @@ window.NAQA_PRODUCTS.push(
   "price": 4.6,
   "em": "✨",
   "imgs": [
-    "media/products/p327_0.webp"
+    "media/products/p327_0.webp",
+    "media/products/p327_1.webp",
+    "media/products/p327_2.webp",
+    "media/products/p327_3.webp"
   ],
   "nameAr": "لوريال ماسكارا لاش باراديس",
   "nameEn": "L'Oréal Voluminous Lash Paradise Mascara",

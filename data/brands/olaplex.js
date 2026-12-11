@@ -9,7 +9,10 @@ window.NAQA_PRODUCTS.push(
   "price": 12.7,
   "em": "✨",
   "imgs": [
-    "media/products/p171_0.webp"
+    "media/products/p171_0.webp",
+    "media/products/p171_1.webp",
+    "media/products/p171_2.webp",
+    "media/products/p171_3.webp"
   ],
   "nameAr": "زيت اولابلكس رقم 7 لتغذية وحماية الشعر - 30مل",
   "nameEn": "Olaplex No.7 Bonding Oil - 30ml",
@@ -29,7 +32,10 @@ window.NAQA_PRODUCTS.push(
   "price": 12.7,
   "em": "✨",
   "imgs": [
-    "media/products/p172_0.webp"
+    "media/products/p172_0.webp",
+    "media/products/p172_1.webp",
+    "media/products/p172_2.webp",
+    "media/products/p172_3.webp"
   ],
   "nameAr": "بلسم اولابلكس رقم 5 للصيانة والترطيب وتعزيز قوة الشعر - 250مل",
   "nameEn": "Olaplex No.5 Bond Maintenance Conditioner - 250ml",
@@ -50,7 +56,10 @@ window.NAQA_PRODUCTS.push(
   "was": 14.9,
   "em": "✨",
   "imgs": [
-    "media/products/p299_0.webp"
+    "media/products/p299_0.webp",
+    "media/products/p299_1.webp",
+    "media/products/p299_2.webp",
+    "media/products/p299_3.webp"
   ],
   "nameAr": "أولابلكس رقم 3 هير بيرفكتور 100مل",
   "nameEn": "Olaplex No.3 Hair Perfector 100ml",
@@ -71,7 +80,10 @@ window.NAQA_PRODUCTS.push(
   "price": 22.5,
   "em": "✨",
   "imgs": [
-    "media/products/p300_0.webp"
+    "media/products/p300_0.webp",
+    "media/products/p300_1.webp",
+    "media/products/p300_2.webp",
+    "media/products/p300_3.webp"
   ],
   "nameAr": "أولابلكس رقم 3 هير بيرفكتور 250مل",
   "nameEn": "Olaplex No.3 Hair Perfector 250ml",
@@ -91,7 +103,10 @@ window.NAQA_PRODUCTS.push(
   "price": 13.5,
   "em": "✨",
   "imgs": [
-    "media/products/p301_0.webp"
+    "media/products/p301_0.webp",
+    "media/products/p301_1.webp",
+    "media/products/p301_2.webp",
+    "media/products/p301_3.webp"
   ],
   "nameAr": "أولابلكس رقم 4 شامبو بوند مينتننس 250مل",
   "nameEn": "Olaplex No.4 Bond Maintenance Shampoo 250ml",
@@ -112,7 +127,10 @@ window.NAQA_PRODUCTS.push(
   "price": 12.9,
   "em": "✨",
   "imgs": [
-    "media/products/p302_0.webp"
+    "media/products/p302_0.webp",
+    "media/products/p302_1.webp",
+    "media/products/p302_2.webp",
+    "media/products/p302_3.webp"
   ],
   "nameAr": "أولابلكس رقم 6 بوند سموذر 100مل",
   "nameEn": "Olaplex No.6 Bond Smoother 100ml",
@@ -133,7 +151,10 @@ window.NAQA_PRODUCTS.push(
   "price": 12.5,
   "em": "✨",
   "imgs": [
-    "media/products/p303_0.webp"
+    "media/products/p303_0.webp",
+    "media/products/p303_1.webp",
+    "media/products/p303_2.webp",
+    "media/products/p303_3.webp"
   ],
   "nameAr": "أولابلكس رقم 8 ماسك مرطب مكثف",
   "nameEn": "Olaplex No.8 Bond Intense Moisture Mask",
@@ -154,7 +175,10 @@ window.NAQA_PRODUCTS.push(
   "price": 11.9,
   "em": "✨",
   "imgs": [
-    "media/products/p304_0.webp"
+    "media/products/p304_0.webp",
+    "media/products/p304_1.webp",
+    "media/products/p304_2.webp",
+    "media/products/p304_3.webp"
   ],
   "nameAr": "أولابلكس رقم 9 سيروم حماية",
   "nameEn": "Olaplex No.9 Bond Protector Nourishing Serum",
@@ -174,7 +198,10 @@ window.NAQA_PRODUCTS.push(
   "price": 14,
   "em": "✨",
   "imgs": [
-    "media/products/p305_0.webp"
+    "media/products/p305_0.webp",
+    "media/products/p305_1.webp",
+    "media/products/p305_2.webp",
+    "media/products/p305_3.webp"
   ],
   "nameAr": "أولابلكس رقم 0 علاج الروابط",
   "nameEn": "Olaplex No.0 Intensive Bond Building Treatment",
@@ -194,7 +221,10 @@ window.NAQA_PRODUCTS.push(
   "price": 13.5,
   "em": "✨",
   "imgs": [
-    "media/products/p306_0.webp"
+    "media/products/p306_0.webp",
+    "media/products/p306_1.webp",
+    "media/products/p306_2.webp",
+    "media/products/p306_3.webp"
   ],
   "nameAr": "أولابلكس رقم 4P شامبو تونينج",
   "nameEn": "Olaplex No.4P Blonde Enhancer Toning Shampoo",

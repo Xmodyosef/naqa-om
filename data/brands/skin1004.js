@@ -144,7 +144,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.7,
   "em": "✨",
   "imgs": [
-    "media/products/p200_0.webp"
+    "media/products/p200_0.webp",
+    "media/products/p200_1.webp",
+    "media/products/p200_2.webp",
+    "media/products/p200_3.webp"
   ],
   "nameAr": "سيرم الحماية من الشمس المائي هيالو-سنتيلا من سكين1004 - 50مل",
   "nameEn": "Hyalu-Cica Water-Fit Sun Serum - 50ml",

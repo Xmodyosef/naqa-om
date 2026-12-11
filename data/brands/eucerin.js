@@ -30,7 +30,10 @@ window.NAQA_PRODUCTS.push(
   "price": 7.9,
   "em": "✨",
   "imgs": [
-    "media/products/p161_0.webp"
+    "media/products/p161_0.webp",
+    "media/products/p161_1.webp",
+    "media/products/p161_2.webp",
+    "media/products/p161_3.webp"
   ],
   "nameAr": "لوشن تخفيف الخشونة من يوسيرين - 500مل",
   "nameEn": "Eucerin‏ Roughness Relief Lotion - 500ml",

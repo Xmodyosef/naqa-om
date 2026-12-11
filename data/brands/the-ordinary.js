@@ -54,7 +54,10 @@ window.NAQA_PRODUCTS.push(
   "price": 6.3,
   "em": "✨",
   "imgs": [
-    "media/products/p55_0.webp"
+    "media/products/p55_0.webp",
+    "media/products/p55_1.webp",
+    "media/products/p55_2.webp",
+    "media/products/p55_3.webp"
   ],
   "nameAr": "ذا اورديناري سيروم الريتينول 1% في سكوالين - 30مل",
   "nameEn": "The Ordinary Retinol 1% in Squalane - 30ml",
@@ -99,7 +102,10 @@ window.NAQA_PRODUCTS.push(
   "hot": true,
   "em": "✨",
   "imgs": [
-    "media/products/p166_0.webp"
+    "media/products/p166_0.webp",
+    "media/products/p166_1.webp",
+    "media/products/p166_2.webp",
+    "media/products/p166_3.webp"
   ],
   "nameAr": "سيرم تكثيف الشعر من ذا اورديناري - 60مل",
   "nameEn": "The Ordinary Multi-Peptide Serum for Hair Density - 60ml",
@@ -119,7 +125,10 @@ window.NAQA_PRODUCTS.push(
   "price": 5.9,
   "em": "✨",
   "imgs": [
-    "media/products/p194_0.webp"
+    "media/products/p194_0.webp",
+    "media/products/p194_1.webp",
+    "media/products/p194_2.webp",
+    "media/products/p194_3.webp"
   ],
   "nameAr": "ذا اورديناري سيروم حمض الساليسيليك 2٪ لتنقية المسام - 30مل",
   "nameEn": "The Ordinary Salicylic Acid 2% Solution - 30ml",

@@ -10,7 +10,9 @@ window.NAQA_PRODUCTS.push(
   "hot": true,
   "em": "✨",
   "imgs": [
-    "media/products/p112_0.webp"
+    "media/products/p112_0.webp",
+    "media/products/p112_1.webp",
+    "media/products/p112_2.webp"
   ],
   "nameAr": "قلم حواجب من لوليس - 303 رمادي",
   "nameEn": "LOLLIS Brow Pencil #303 Grey",
@@ -71,7 +73,9 @@ window.NAQA_PRODUCTS.push(
   "price": 1.2,
   "em": "✨",
   "imgs": [
-    "media/products/p115_0.webp"
+    "media/products/p115_0.webp",
+    "media/products/p115_1.webp",
+    "media/products/p115_2.webp"
   ],
   "nameAr": "قلم حواجب من لوليس - 301 بيج",
   "nameEn": "LOLLIS Brow Pencil #301 Beige",
@@ -91,7 +95,10 @@ window.NAQA_PRODUCTS.push(
   "price": 1.9,
   "em": "✨",
   "imgs": [
-    "media/products/p116_0.webp"
+    "media/products/p116_0.webp",
+    "media/products/p116_1.webp",
+    "media/products/p116_2.webp",
+    "media/products/p116_3.webp"
   ],
   "nameAr": "ايلاينر أﺳﻮد داﻛﻦ من لوليس - 4مل",
   "nameEn": "LOLLIS Dark Black Eyeliner - 4ml",
@@ -132,7 +139,9 @@ window.NAQA_PRODUCTS.push(
   "price": 1.2,
   "em": "✨",
   "imgs": [
-    "media/products/p118_0.webp"
+    "media/products/p118_0.webp",
+    "media/products/p118_1.webp",
+    "media/products/p118_2.webp"
   ],
   "nameAr": "قلم حواجب من لوليس - 302 بني",
   "nameEn": "LOLLIS Brow Pencil #302 Brown",
@@ -194,7 +203,9 @@ window.NAQA_PRODUCTS.push(
   "price": 1.05,
   "em": "✨",
   "imgs": [
-    "media/products/p130_0.webp"
+    "media/products/p130_0.webp",
+    "media/products/p130_1.webp",
+    "media/products/p130_2.webp"
   ],
   "nameAr": "مرطب شفاه بالرمان من لوليس - 4ج",
   "nameEn": "Lollis Lip Care Pomegranate - 4g",
@@ -235,7 +246,9 @@ window.NAQA_PRODUCTS.push(
   "price": 1.05,
   "em": "✨",
   "imgs": [
-    "media/products/p132_0.webp"
+    "media/products/p132_0.webp",
+    "media/products/p132_1.webp",
+    "media/products/p132_2.webp"
   ],
   "nameAr": "مرطب شفاه بالفراولة من لوليس - 4ج",
   "nameEn": "Lollis Lip Care Strawberry - 4g",
@@ -381,7 +394,9 @@ window.NAQA_PRODUCTS.push(
   "price": 2.3,
   "em": "✨",
   "imgs": [
-    "media/products/p140_0.webp"
+    "media/products/p140_0.webp",
+    "media/products/p140_1.webp",
+    "media/products/p140_2.webp"
   ],
   "nameAr": "أحمر شفاه سائل مطفي باللون الكامل من لوليس 112",
   "nameEn": "Matte Full Color Liquid Lipstick 112",

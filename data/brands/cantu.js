@@ -9,7 +9,9 @@ window.NAQA_PRODUCTS.push(
   "price": 2.7,
   "em": "✨",
   "imgs": [
-    "media/products/p189_0.webp"
+    "media/products/p189_0.webp",
+    "media/products/p189_1.webp",
+    "media/products/p189_2.webp"
   ],
   "nameAr": "مرطب شعر الاطفال من كانتو - 283ج",
   "nameEn": "Cantu Kids Leave-In Conditioner - 283g",
@@ -24,7 +26,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🧴",
   "imgs": [
-    "media/products/p250_0.webp"
+    "media/products/p250_0.webp",
+    "media/products/p250_1.webp",
+    "media/products/p250_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -45,7 +49,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🥥",
   "imgs": [
-    "media/products/p251_0.webp"
+    "media/products/p251_0.webp",
+    "media/products/p251_1.webp",
+    "media/products/p251_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -66,7 +72,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🌀",
   "imgs": [
-    "media/products/p252_0.webp"
+    "media/products/p252_0.webp",
+    "media/products/p252_1.webp",
+    "media/products/p252_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -86,7 +94,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "💆",
   "imgs": [
-    "media/products/p253_0.webp"
+    "media/products/p253_0.webp",
+    "media/products/p253_1.webp",
+    "media/products/p253_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -107,7 +117,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "✨",
   "imgs": [
-    "media/products/p254_0.webp"
+    "media/products/p254_0.webp",
+    "media/products/p254_1.webp",
+    "media/products/p254_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -128,7 +140,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "💨",
   "imgs": [
-    "media/products/p255_0.webp"
+    "media/products/p255_0.webp",
+    "media/products/p255_1.webp",
+    "media/products/p255_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -148,7 +162,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🧴",
   "imgs": [
-    "media/products/p256_0.webp"
+    "media/products/p256_0.webp",
+    "media/products/p256_1.webp",
+    "media/products/p256_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -168,7 +184,10 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "📌",
   "imgs": [
-    "media/products/p257_0.webp"
+    "media/products/p257_0.webp",
+    "media/products/p257_1.webp",
+    "media/products/p257_2.webp",
+    "media/products/p257_3.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -188,7 +207,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🧼",
   "imgs": [
-    "media/products/p258_0.webp"
+    "media/products/p258_0.webp",
+    "media/products/p258_1.webp",
+    "media/products/p258_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -208,7 +229,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "🌿",
   "imgs": [
-    "media/products/p259_0.webp"
+    "media/products/p259_0.webp",
+    "media/products/p259_1.webp",
+    "media/products/p259_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -229,7 +252,9 @@ window.NAQA_PRODUCTS.push(
 {
   "em": "👶",
   "imgs": [
-    "media/products/p260_0.webp"
+    "media/products/p260_0.webp",
+    "media/products/p260_1.webp",
+    "media/products/p260_2.webp"
   ],
   "stock": 3,
   "brand": "Cantu",
@@ -255,7 +280,9 @@ window.NAQA_PRODUCTS.push(
   "price": 3.2,
   "em": "✨",
   "imgs": [
-    "media/products/p293_0.webp"
+    "media/products/p293_0.webp",
+    "media/products/p293_1.webp",
+    "media/products/p293_2.webp"
   ],
   "nameAr": "كانتو ليف إن بزبدة الشيا 12أونصة",
   "nameEn": "Cantu Shea Butter Leave-In Conditioning Cream 12oz",
@@ -276,7 +303,9 @@ window.NAQA_PRODUCTS.push(
   "price": 3,
   "em": "✨",
   "imgs": [
-    "media/products/p294_0.webp"
+    "media/products/p294_0.webp",
+    "media/products/p294_1.webp",
+    "media/products/p294_2.webp"
   ],
   "nameAr": "كانتو منشط تجعيد بزبدة الشيا",
   "nameEn": "Cantu Shea Butter Curl Activator Cream",
@@ -297,7 +326,9 @@ window.NAQA_PRODUCTS.push(
   "price": 2.9,
   "em": "✨",
   "imgs": [
-    "media/products/p295_0.webp"
+    "media/products/p295_0.webp",
+    "media/products/p295_1.webp",
+    "media/products/p295_2.webp"
   ],
   "nameAr": "جل تويست، لوك آند كيرل المرطّب من كانتو",
   "nameEn": "Cantu Moisturizing Twist, Loc & Curl Gel",
@@ -339,7 +370,9 @@ window.NAQA_PRODUCTS.push(
   "price": 3.5,
   "em": "✨",
   "imgs": [
-    "media/products/p297_0.webp"
+    "media/products/p297_0.webp",
+    "media/products/p297_1.webp",
+    "media/products/p297_2.webp"
   ],
   "nameAr": "كانتو زيت فروة وشعر",
   "nameEn": "Cantu Shea Butter Hair & Scalp Oil",
@@ -359,7 +392,9 @@ window.NAQA_PRODUCTS.push(
   "price": 2.9,
   "em": "✨",
   "imgs": [
-    "media/products/p298_0.webp"
+    "media/products/p298_0.webp",
+    "media/products/p298_1.webp",
+    "media/products/p298_2.webp"
   ],
   "nameAr": "كانتو بخاخ فك التشابك",
   "nameEn": "Cantu Natural Hair Detangler Spray",

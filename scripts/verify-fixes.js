@@ -129,7 +129,15 @@ assert(/catalogList\(id, 1\)/.test(heroSource), "hero hides campaigns with no av
 assert(/translate3d/.test(heroSource) && /__naqaHeroAuto/.test(heroSource) && /DWELL_MS/.test(heroSource) && /readPct/.test(heroSource), "hero premium autoplay + tactile drag");
 assert(/fetchpriority="high"/.test(heroSource), "first available hero image gets high fetch priority");
 assert(/aria-roledescription/.test(heroSource) && /ArrowRight/.test(heroSource), "hero is accessible by keyboard");
-assert(/NAQA_BANNER_HEROES/.test(heroSource) && /pimgs\(p\)/.test(heroSource), "hero uses real curated product images");
+assert(/NAQA_HERO_SLIDES/.test(heroSource) && /pimgs\(p\)/.test(heroSource), "hero uses real curated product images");
+/* Editorial banners: 3 products per banner, zero repeats across banners */
+const bannerHeroes = JSON.parse(read("data/banner-heroes.json"));
+const bannerIds = Object.values(bannerHeroes).flat();
+assert(Object.values(bannerHeroes).every((v) => v.length === 3) && new Set(bannerIds).size === bannerIds.length,
+  "banner scenes: 3 products each, no repeats across banners");
+const catalogsSrc = read("js/features/catalogs.js");
+assert(Object.entries(bannerHeroes).every(([k, v]) => catalogsSrc.includes('"' + k + '": [' + v.join(", ") + "]")),
+  "banner heroes mirrored in catalogs.js");
 assert(/hero-slide-copy/.test(heroSource) && /hero-slide-art/.test(heroSource), "hero includes campaign copy and product artwork");
 assert(read("index.html").includes('id="naqa-hero-v2"'), "hero v2 responsive styling is loaded");
 const storeVer = read("version.txt").trim();

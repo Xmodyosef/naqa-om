@@ -1197,76 +1197,140 @@ html[data-theme="night"] .home-ban{ box-shadow: none; }
   font-family:inherit; padding:0;
 }
 
-/* Section banner — «المشهد السينمائي» every section: product image from
-   the section's own products, smaller and fully contained in a white
-   panel at the inline-end side (owner request 2026-12-10: «صور المنتجات
-   جوى البنر تكون اصغر» — square packshots were cropped full-bleed and
-   only ~42% of their height showed on mobile). HTML title/support beside
-   it over the brand gradient. Fixed height, no CLS; mobile = CSS only.
-   Two fonts only: Noto Kufi Arabic (headings) + Noto Naskh Arabic (body),
-   both already loaded — no new webfont downloads. */
+/* Section banner — «المشهد التحريري الفاخر» (owner pick 2026-12-11):
+   rich section-tinted gradient anchored on brand #8d3048, gold arc,
+   three real products composed as one scene on a cream arch stage.
+   Packshots are pure-white; mix-blend-mode:multiply melts the white
+   into the light stage so products read as cutouts with no new image
+   files. Discount = tilted gold disc; HTML title/sub/button beside
+   the scene, decoupled from it (PR #101 lesson: text rows must never
+   stretch the media or push the button out). Fixed height, no CLS.
+   Two fonts only: Noto Kufi Arabic (headings) + Noto Naskh Arabic
+   (body), both already loaded. Static design — nothing to pause for
+   prefers-reduced-motion. */
 .section-banner{
   position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto;
-  grid-template-rows:auto auto; column-gap:14px; align-items:center;
+  grid-template-rows:auto auto; column-gap:12px; align-items:center;
   align-content:center;
-  height:164px; margin-bottom:12px; padding:12px 16px;
-  border-radius:20px; overflow:hidden; isolation:isolate;
+  height:200px; margin-bottom:12px; padding:14px 16px;
+  border-radius:22px; overflow:hidden; isolation:isolate;
   background:linear-gradient(120deg,#8d3048,#b0526a 62%,#d0838f);
   color:#fff;
 }
-/* Fixed panel size, decoupled from the text rows: a two-line title used
-   to stretch the panel to 159px, squeeze the copy column and push the
-   «شاهدي الكل» button past the 164px overflow:hidden edge (clipped). */
-.section-banner-media{
+.section-banner.tone-hot{ background:linear-gradient(120deg,#7d2438,#a83a52 58%,#c96a5e); }
+.section-banner.tone-deal{ background:linear-gradient(120deg,#8d3048,#b0526a 62%,#d0838f); }
+.section-banner.tone-price{ background:linear-gradient(120deg,#6e2a44,#96506b 60%,#c08a7a); }
+.section-banner.tone-care{ background:linear-gradient(120deg,#7a3049,#a85d72 60%,#d9a08f); }
+.section-banner.tone-makeup{ background:linear-gradient(120deg,#83294a,#b04a72 60%,#d98ca6); }
+.section-banner.tone-hair{ background:linear-gradient(120deg,#6b2438,#94405a 60%,#c47a63); }
+.section-banner.tone-tools{ background:linear-gradient(120deg,#5e2a3d,#85455e 60%,#b07a72); }
+.section-banner.tone-new{ background:linear-gradient(120deg,#7d2f4e,#a8527c 60%,#cf93a8); }
+.section-banner.tone-all{ background:linear-gradient(120deg,#4a1c2c,#8d3048 58%,#b0526a); }
+/* gold arc sweeping behind the scene */
+.section-banner::before{
+  content:""; position:absolute; z-index:0; pointer-events:none;
+  width:360px; height:360px; border-radius:50%;
+  border:1.5px solid rgba(222,184,92,.55);
+  inset-inline-end:-84px; top:-196px;
+}
+.section-banner::after{
+  content:""; position:absolute; z-index:0; pointer-events:none;
+  width:280px; height:280px; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,214,150,.28),rgba(255,214,150,0) 68%);
+  inset-inline-end:-40px; bottom:-150px;
+}
+/* cream arch stage + 3-product composition, fixed size decoupled
+   from the text rows */
+.section-banner-scene{
   grid-column:2; grid-row:1 / span 2; justify-self:end; align-self:center;
-  width:124px; height:124px; background:#fff;
-  border-radius:16px; overflow:hidden;
-  box-shadow:0 6px 18px rgba(40,8,20,.28);
+  position:relative; z-index:1; width:164px; height:174px; flex:0 0 auto;
 }
-.section-banner-media img{
-  width:100%; height:100%; object-fit:contain; display:block;
-  padding:6px; box-sizing:border-box;
+.section-banner-scene::before{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,#fffaf1,#f6e3d0);
+  border-radius:84px 84px 16px 16px;
+  box-shadow:inset 0 0 0 1.5px rgba(196,154,62,.5), 0 10px 24px rgba(40,8,20,.3);
 }
+.section-banner-scene img{
+  position:absolute; bottom:7px; object-fit:contain;
+  mix-blend-mode:multiply; display:block;
+}
+.section-banner-scene .pos-center{
+  height:93%; max-width:64%; left:50%; transform:translateX(-50%); z-index:3;
+}
+.section-banner-scene .pos-start{
+  height:71%; max-width:52%; inset-inline-start:1%; z-index:2;
+}
+.section-banner-scene .pos-end{
+  height:65%; max-width:52%; inset-inline-end:1%; z-index:1;
+}
+/* tilted gold discount disc overlapping the arch edge */
+.section-banner-disc{
+  position:absolute; z-index:4; top:-4px; inset-inline-end:-10px;
+  width:56px; height:56px; border-radius:50%; transform:rotate(-8deg);
+  background:radial-gradient(circle at 32% 28%,#f6dd9a,#deb85c 55%,#c49a3e);
+  color:#5e2133; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; line-height:1.05;
+  box-shadow:0 6px 16px rgba(40,8,20,.35), inset 0 0 0 1.5px rgba(255,248,225,.65);
+  font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;
+}
+.section-banner-disc b{ font-size:1.02rem; font-weight:800; }
+.section-banner-disc small{ font-size:.56rem; font-weight:700; }
 .section-banner.no-media{ color:var(--fg); background:linear-gradient(120deg,#f7e3e8,#fdf3ee); }
+.section-banner.no-media::before,.section-banner.no-media::after{ display:none; }
 .section-banner.no-media .section-banner-copy{ grid-column:1 / -1; }
 .section-banner-copy{ grid-column:1; grid-row:1; min-width:0; position:relative; z-index:1; }
 .section-banner-copy h2{
   margin:0; font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;
-  font-size:clamp(1.12rem,5.4vw,1.5rem); font-weight:800; letter-spacing:-.01em; line-height:1.25;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:clamp(1.18rem,5.4vw,1.55rem); font-weight:800; letter-spacing:-.01em; line-height:1.3;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  text-shadow:0 1px 10px rgba(60,10,28,.35);
 }
 .section-banner-sub{
-  margin:4px 0 0; font-family:"Noto Naskh Arabic","Noto Kufi Arabic",Tahoma,serif;
-  font-size:.92rem; font-weight:700; opacity:.94;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  margin:5px 0 0; font-family:"Noto Naskh Arabic","Noto Kufi Arabic",Tahoma,serif;
+  font-size:.9rem; font-weight:700; opacity:.95; line-height:1.45;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
 .section-banner-support{
-  display:inline-block; margin:6px 0 0; padding:3px 10px; border-radius:999px;
+  display:inline-block; margin:7px 0 0; padding:3px 10px; border-radius:999px;
   white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
   background:rgba(255,255,255,.92); color:var(--rose-deep);
   font-family:"Noto Naskh Arabic","Noto Kufi Arabic",Tahoma,serif;
   font-size:.82rem; font-weight:700;
+}
+/* disc already shows the discount; keep the pill for screen readers */
+.section-banner.has-disc .section-banner-support{
+  position:absolute; width:1px; height:1px; margin:0; padding:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
 }
 .section-banner.no-media .section-banner-copy h2{ color:var(--rose-deep); text-shadow:none; }
 .section-banner.no-media .section-banner-sub{ color:var(--muted); text-shadow:none; }
 .section-banner.no-media .section-banner-support{ background:var(--rose-deep); color:#fff; }
 .home-rails .section-banner .section-banner-all, .section-banner-slot .section-banner .section-banner-all{
   position:relative; z-index:1; grid-column:1; grid-row:2;
-  justify-self:start; align-self:start; margin-top:8px; min-height:40px;
+  justify-self:start; align-self:start; margin-top:9px; min-height:40px;
   padding:8px 16px; border-radius:999px;
   background:rgba(255,255,255,.94); color:var(--rose-deep) !important;
   box-shadow:0 4px 14px rgba(40,8,20,.25);
 }
 .section-banner-slot{ margin:4px 0 14px; }
 .section-banner-slot .section-banner{ margin-bottom:0; }
+@media (max-width:360px){
+  .section-banner-scene{ width:148px; height:146px; }
+  .section-banner-disc{ width:50px; height:50px; inset-inline-end:-6px; }
+}
 @media (min-width:768px){
-  .section-banner{ height:190px; padding:22px 28px; }
-  .section-banner-media{ width:152px; height:152px; }
-  .section-banner-copy h2{ font-size:2rem; }
-  .section-banner-sub{ font-size:1rem; }
+  .section-banner{ height:216px; padding:22px 30px; column-gap:20px; }
+  .section-banner-scene{ width:252px; height:190px; }
+  .section-banner-scene::before{ border-radius:126px 126px 18px 18px; }
+  .section-banner-disc{ width:66px; height:66px; inset-inline-end:-16px; }
+  .section-banner-disc b{ font-size:1.2rem; }
+  .section-banner-disc small{ font-size:.64rem; }
+  .section-banner-copy h2{ font-size:2.15rem; }
+  .section-banner-sub{ font-size:1.02rem; }
   .home-rails .section-banner .section-banner-all, .section-banner-slot .section-banner .section-banner-all{ min-height:44px; padding:10px 18px; }
 }
-html[data-theme="night"] .section-banner{ background:linear-gradient(120deg,#5e2133,#7d2945 62%,#96505f); }
+html[data-theme="night"] .section-banner{ background:linear-gradient(120deg,#431826,#64263c 60%,#7d3c4e); }
 html[data-theme="night"] .section-banner.no-media{ background:linear-gradient(120deg,#3a2430,#2c2226); }
 html[data-theme="night"] .section-banner.no-media .section-banner-copy h2{ color:#f0c8d4; }
 

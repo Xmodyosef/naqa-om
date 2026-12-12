@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
+<meta name="google-site-verification" content="YGCh_eWwpLIMkg82k_Ycm1KSQ2ocGSEDUR8uoccuUWI" />
 <script>
 /* If this copy is older than version.txt, reload once. GitHub caches HTML for 10 min; the text file is fetched with a new address each time. */
 (function () {
-  var HERE = "1.4.4";
+  var HERE = "1.4.5";
   var live;
   try { live = fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); }
   catch (e) { return; }
@@ -89,8 +90,8 @@
 <meta name="application-name" content="نقاء | Naqa" />
 
 <title>نقاء · عناية ومكياج | Naqa Oman</title>
-<link rel="preload" href="css/store.min.css?v=1.4.4" as="style" />
-<link rel="stylesheet" href="css/store.min.css?v=1.4.4" />
+<link rel="preload" href="css/store.min.css?v=1.4.5" as="style" />
+<link rel="stylesheet" href="css/store.min.css?v=1.4.5" />
 <link rel="preload" as="image" href="media/products/p279_0_400w.webp" imagesrcset="media/products/p279_0_400w.webp 400w, media/products/p279_0.webp 800w" imagesizes="(max-width:700px) 150px, 300px" fetchpriority="high" />
 <style id="naqa-hero-v2">
 #heroSlot{min-height:248px;padding:0;margin:0}
@@ -318,6 +319,40 @@ html:not(.naqa-hydrated) #dock{opacity:1}
 }
 </script>
 
+<script>
+/* Sentry: errors only, no PII, no replay/tracing. Lazy + guarded so failure never breaks the store. */
+(function () {
+  function strip(u) { try { var x = new URL(u, location.href); return x.origin + x.pathname; } catch (e) { return String(u || "").split("?")[0]; } }
+  function init() {
+    try {
+      if (!window.Sentry) return;
+      Sentry.init({
+        dsn: "https://4fa503e35a12aaa45c1f131ee083325c@o4512584261173248.ingest.us.sentry.io/4512584264908800",
+        sendDefaultPii: false,
+        tracesSampleRate: 0,
+        beforeSend: function (event) {
+          try {
+            if (event.request && event.request.url) event.request.url = strip(event.request.url);
+            (event.breadcrumbs || []).forEach(function (b) { if (b.data && b.data.url) b.data.url = strip(b.data.url); });
+          } catch (e) {}
+          return event;
+        }
+      });
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var s = document.createElement("script");
+      s.src = "https://browser.sentry-cdn.com/11.19.0/bundle.min.js";
+      s.crossOrigin = "anonymous";
+      s.onload = init;
+      document.head.appendChild(s);
+    } catch (e) {}
+  }
+  if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 4000 });
+  else window.addEventListener("load", function () { setTimeout(load, 1500); });
+})();
+</script>
 </head>
 <body>
 <style id="skuBoot">
@@ -614,10 +649,10 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     </div>
   </div>
 </div>
-<script defer src="data/products.min.js?v=1.4.4"></script>
+<script defer src="data/products.min.js?v=1.4.5"></script>
 
-<script defer src="js/store.min.js?v=1.4.4"></script>
-<script defer src="js/hero-swipe.js?v=1.4.4"></script>
+<script defer src="js/store.min.js?v=1.4.5"></script>
+<script defer src="js/hero-swipe.js?v=1.4.5"></script>
 <script>
 /* Firebase after first paint so it does not compete with the hero image. */
 (function () {
@@ -632,13 +667,13 @@ html.sku-boot #sheetCard{min-height:100vh;background:#fff}
     });
   }
   function start() {
-    load("js/firebase-config.js?v=1.4.4")
+    load("js/firebase-config.js?v=1.4.5")
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"); })
       .then(function () { if (window.naqaInitAppCheck) window.naqaInitAppCheck(); })
       .then(function () { return load("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"); })
-      .then(function () { return load("js/cloud-overrides.js?v=1.4.4"); })
-      .then(function () { return load("js/store-cloud-boot.js?v=1.4.4"); })
+      .then(function () { return load("js/cloud-overrides.js?v=1.4.5"); })
+      .then(function () { return load("js/store-cloud-boot.js?v=1.4.5"); })
       .catch(function () {});
   }
   if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2500 });

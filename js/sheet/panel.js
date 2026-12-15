@@ -152,36 +152,31 @@ function naqaSameBrandHTML(p){
     +'</section>';
 }
 
-async function openSheet(id, mode, reset){
-  const p=products.find(x=>x.id===id); if(!p) return;
+function sheetKeepScroll(id){
   /* W-31: re-rendering the same open product (reviews/overrides refresh)
      must not throw the reader back to the top of the sheet. */
   var _sameOpen = openProductId === id && document.getElementById("sheet") && document.getElementById("sheet").classList.contains("show");
-  var _keepScroll = _sameOpen ? (document.getElementById("sheetCard") || {}).scrollTop || 0 : 0;
-  naqaRememberShopScroll();
-  openProductId=id; sheetMode=mode||"full";
-  if(typeof pickQty==="undefined"){ try{ pickQty=1; }catch(e){} }
-  if(reset!==false){ galleryIndex=0; pickQty=1; }
-  const qv=sheetMode==="qv";
-  $("#sheet").classList.toggle("qv", qv);
+  return _sameOpen ? (document.getElementById("sheetCard") || {}).scrollTop || 0 : 0;
+}
+function sheetBrandBtn(p){
+  const brandName = esc(p.brand||"");
+  if(!brandName) return "";
+  return `<button type="button" class="sheet-brand-link" data-brand="${esc(p.brand)}" aria-label="${lang==="en"?("All from "+p.brand):("كل منتجات "+p.brand)}">${brandName}</button>`;
+}
+function sheetActionsHtml(p, qv){
   const wishOn=typeof isWish==="function"&&isWish(p.id)?"on":"";
   const cartCtrl=typeof productCartControls==="function"?productCartControls(p.id,{sheet:true}):
     (`<button class="btn-add card-add sheet-add-cta" data-add="${p.id}" type="button">${T("add")}</button>`);
-  const brandName = esc(p.brand||"");
-  const brandBtn = brandName
-    ? `<button type="button" class="sheet-brand-link" data-brand="${esc(p.brand)}" aria-label="${lang==="en"?("All from "+p.brand):("كل منتجات "+p.brand)}">${brandName}</button>`
-    : "";
-  const hiddenProduct = !!p.hidden;
-  const actions=hiddenProduct ? "" : `
+  if(!!p.hidden) return "";
+  return `
     <div class="sheet-actions" id="sheetActions">
       <button class="btn-wish-sheet ${wishOn}" data-wish="${p.id}" type="button" aria-label="${lang==="en"?"Save":"حفظ"}">♥</button>
       ${cartCtrl}
       ${qv? `<button class="btn-open" data-open="${p.id}" type="button">${T("open")}</button>`:""}
     </div>`;
-  if(hiddenProduct){
-    /* Hidden products stay reachable by link (barcode SEO snapshots) but
-       present as unavailable: no price, no actions, no purchase path. */
-    $("#sheetCard").innerHTML=`
+}
+function sheetHiddenCard(p, brandBtn){
+  return `
     <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
     ${carouselHTML(p, galleryIndex)}
     <div class="sheet-head">
@@ -193,9 +188,41 @@ async function openSheet(id, mode, reset){
       <p>${lang==="en"?"This product is not available for purchase right now.":"هذا المنتج غير متاح للشراء حالياً."}</p>
       <button class="btn-add sheet-add-cta" data-unavail-browse type="button">${lang==="en"?"Browse the store":"تصفحي المتجر"}</button>
     </div>`;
-  } else {
+}
+function sheetCatLabel(p){
+  if(typeof catLabel!=="undefined" && catLabel[p.cat]){
+    return typeof T==="function" ? T(catLabel[p.cat]) : p.cat;
+  }
+  return p.cat||"—";
+}
+function sheetSkinLabel(p){
+  return typeof pskin==="function" ? pskin(p) : (p.skinAr||p.skinEn||"—");
+}
+function sheetDetailGrid(p){
+  return `
+      <div class="sheet-detail-grid" aria-label="${lang==="en"?"Product details":"تفاصيل المنتج"}">
+        <div class="sheet-detail"><b>${lang==="en"?"Brand":"الماركة"}</b><span>${esc(p.brand||"—")}</span></div>
+        <div class="sheet-detail"><b>${lang==="en"?"Category":"التصنيف"}</b><span>${esc(sheetCatLabel(p))}</span></div>
+        <div class="sheet-detail"><b>${typeof T==="function"?T("sku"):(lang==="en"?"SKU":"رمز المنتج")}</b><span>${esc(p.sku||"—")}</span></div>
+        <div class="sheet-detail"><b>${lang==="en"?"Best for":"الأنسب لـ"}</b><span>${esc(sheetSkinLabel(p))}</span></div>
+      </div>`;
+}
+function sheetAboutBlock(p, qv){
+  if(qv) return `<p class="long" style="margin-top:12px">${esc(pdesc(p))}</p>`;
+  return `
+      <h4 class="block-h">${T("about")}</h4>
+      <p class="long">${esc(pdesc(p))}</p>${sheetDetailGrid(p)}
+      <h4 class="block-h">${T("how")}</h4>
+      <p class="long steps">${typeof nl2br==="function"?nl2br(puse(p)):esc(puse(p))}</p>
+      <div class="tip-box">${lang==="en"?"Tip: patch-test new actives and always pair brightening/acids with daytime SPF. Store in a cool place and close the cap well.":"نصيحة: اختبري المكوّنات الجديدة على منطقة صغيرة، وواقي الشمس ضروري مع التفتيح/التقشير. خزّني المنتج بمكان معتدل وأغلقي الغطاء جيداً."}</div>
+      <div data-defer-sec="reviews"></div>
+      <div data-defer-sec="pairs"></div>
+      <div data-defer-sec="same"></div>
+    `;
+}
+function sheetAvailableCard(p, qv, brandBtn){
   /* ترتيب: صورة أولاً → اسم+ماركة+تقييم → سعر → زر ثابت → تفاصيل */
-  $("#sheetCard").innerHTML=`
+  return `
     <button class="text-back" id="closeSheet" type="button" aria-label="${T("back")}"><span class="back-ico" aria-hidden="true"></span>${T("back")}</button>
     ${carouselHTML(p, galleryIndex)}
     <div class="sheet-head">
@@ -207,85 +234,111 @@ async function openSheet(id, mode, reset){
     <span class="skin-pill">${T("skinT")}: ${esc(pskin(p))}</span>
     ${typeof shadeHTML==="function"?shadeHTML(p):""}
     ${typeof ingHTML==="function"?ingHTML(p):""}
-    ${qv? `<p class="long" style="margin-top:12px">${esc(pdesc(p))}</p>` : `
-      <h4 class="block-h">${T("about")}</h4>
-      <p class="long">${esc(pdesc(p))}</p>
-      <div class="sheet-detail-grid" aria-label="${lang==="en"?"Product details":"تفاصيل المنتج"}">
-        <div class="sheet-detail"><b>${lang==="en"?"Brand":"الماركة"}</b><span>${esc(p.brand||"—")}</span></div>
-        <div class="sheet-detail"><b>${lang==="en"?"Category":"التصنيف"}</b><span>${esc((typeof catLabel!=="undefined"&&catLabel[p.cat])? (typeof T==="function"?T(catLabel[p.cat]):p.cat) : (p.cat||"—"))}</span></div>
-        <div class="sheet-detail"><b>${typeof T==="function"?T("sku"):(lang==="en"?"SKU":"رمز المنتج")}</b><span>${esc(p.sku||"—")}</span></div>
-        <div class="sheet-detail"><b>${lang==="en"?"Best for":"الأنسب لـ"}</b><span>${esc(typeof pskin==="function"?pskin(p):(p.skinAr||p.skinEn||"—"))}</span></div>
-      </div>
-      <h4 class="block-h">${T("how")}</h4>
-      <p class="long steps">${typeof nl2br==="function"?nl2br(puse(p)):esc(puse(p))}</p>
-      <div class="tip-box">${lang==="en"?"Tip: patch-test new actives and always pair brightening/acids with daytime SPF. Store in a cool place and close the cap well.":"نصيحة: اختبري المكوّنات الجديدة على منطقة صغيرة، وواقي الشمس ضروري مع التفتيح/التقشير. خزّني المنتج بمكان معتدل وأغلقي الغطاء جيداً."}</div>
-      <div data-defer-sec="reviews"></div>
-      <div data-defer-sec="pairs"></div>
-      <div data-defer-sec="same"></div>
-    `}
+    ${sheetAboutBlock(p, qv)}
 `;
-  }
+}
+function mountSheetActions(actions){
   var sheetEl = document.getElementById("sheet");
   var stale = document.getElementById("sheetActions");
   if (stale) stale.remove();
   if (sheetEl) sheetEl.insertAdjacentHTML("beforeend", actions);
+}
+function deferSheetSections(p){
+  /* W-33: heavy detail sections render after first paint */
+  var fill = function(){
+    if(openProductId !== p.id) return;
+    var map = {
+      reviews: typeof reviewsSection === "function" ? reviewsSection(p) : "",
+      pairs: typeof naqaPairSectionHTML === "function" ? naqaPairSectionHTML(p) : "",
+      same: typeof naqaSameBrandHTML === "function" ? naqaSameBrandHTML(p) : ""
+    };
+    document.querySelectorAll("[data-defer-sec]").forEach(function(el){
+      var html = map[el.getAttribute("data-defer-sec")] || "";
+      if(html) el.innerHTML = html; else el.remove();
+    });
+  };
+  if(window.requestIdleCallback) requestIdleCallback(fill, { timeout: 800 });
+  else setTimeout(fill, 60);
+}
+function sheetRoute(p, id){
+  var rkey=(typeof productRouteKey==="function")?productRouteKey(p):String(p.sku||id);
+  var wantUrl=(typeof siteBasePath==="function"?siteBasePath():"/")+"?sku="+rkey;
+  return { rkey:rkey, wantUrl:wantUrl };
+}
+function sheetUrlHasSku(rkey){
+  var cur=(location.pathname||"")+(location.search||"");
+  return cur.indexOf("?sku="+rkey)>=0 || cur.indexOf("?sku="+encodeURIComponent(rkey))>=0;
+}
+function sheetRememberShopHash(rkey){
+  var onProduct=(typeof productKeyFromSearch==="function" && productKeyFromSearch()===naqaSafeDecode(rkey));
+  if(!onProduct){
+    window.__naqaShopHash = (location.hash && location.hash!=="#") ? location.hash : "#shop";
+  }
+}
+function sheetPushProduct(p, wantUrl, depth){
+  if(window.__naqaLayerReleasedEntry){
+    /* A layer (quiz) just closed and its entry is pending consume:
+       reuse it for this product instead of letting the consume
+       pop the product we are about to push. */
+    clearTimeout(window.__naqaLayerReleaseTimer);
+    window.__naqaLayerReleasedEntry="";
+    naqaNavR({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
+    return;
+  }
+  /* One history entry per different product (owner 2026-12-10:
+     swipe-back after opening several products must step to the
+     previous product, not jump to the page start). Depth rides in
+     the state so popstate can resync the counter exactly. */
+  naqaNav({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
+}
+function syncSheetHistory(p, id, qv){
+  if(qv) return;
+  var route=sheetRoute(p, id);
+  sheetRememberShopHash(route.rkey);
+  if(!sheetUrlHasSku(route.rkey)){
+    var depth=(window.__naqaProductPushes||0)+1;
+    sheetPushProduct(p, route.wantUrl, depth);
+    window.__naqaProductPushes=depth;
+    return;
+  }
+  if(location.hash){
+    /* Same product already in the URL: replace only, keep depth. */
+    naqaNavR({naqa:"product",id:p.id,sku:p.sku||"",depth:(window.__naqaProductPushes||0)}, "", route.wantUrl);
+  }
+}
+async function openSheet(id, mode, reset){
+  const p=products.find(x=>x.id===id); if(!p) return;
+  var _keepScroll = sheetKeepScroll(id);
+  naqaRememberShopScroll();
+  openProductId=id; sheetMode=mode||"full";
+  if(typeof pickQty==="undefined"){ try{ pickQty=1; }catch(e){} }
+  if(reset!==false){ galleryIndex=0; pickQty=1; }
+  const qv=sheetMode==="qv";
+  $("#sheet").classList.toggle("qv", qv);
+  const brandBtn = sheetBrandBtn(p);
+  const actions = sheetActionsHtml(p, qv);
+  const hiddenProduct = !!p.hidden;
+  if(hiddenProduct){
+    /* Hidden products stay reachable by link (barcode SEO snapshots) but
+       present as unavailable: no price, no actions, no purchase path. */
+    $("#sheetCard").innerHTML=sheetHiddenCard(p, brandBtn);
+  } else {
+    $("#sheetCard").innerHTML=sheetAvailableCard(p, qv, brandBtn);
+  }
+  mountSheetActions(actions);
   $("#sheet").classList.add("show");
   try{ document.documentElement.classList.remove("sku-boot"); }catch(err){}
   const sh=$("#sheet"); if(sh){ sh.setAttribute("aria-modal","true"); sh.setAttribute("aria-labelledby","sheetTitle"); }
   lockBodyScroll();
   $("#sheetCard").scrollTop=_keepScroll;
   bindCarousel(p);
-  /* W-33: heavy detail sections render after first paint */
-  (function deferSections(){
-    var fill = function(){
-      if(openProductId !== p.id) return;
-      var map = {
-        reviews: typeof reviewsSection === "function" ? reviewsSection(p) : "",
-        pairs: typeof naqaPairSectionHTML === "function" ? naqaPairSectionHTML(p) : "",
-        same: typeof naqaSameBrandHTML === "function" ? naqaSameBrandHTML(p) : ""
-      };
-      document.querySelectorAll("[data-defer-sec]").forEach(function(el){
-        var html = map[el.getAttribute("data-defer-sec")] || "";
-        if(html) el.innerHTML = html; else el.remove();
-      });
-    };
-    if(window.requestIdleCallback) requestIdleCallback(fill, { timeout: 800 });
-    else setTimeout(fill, 60);
-  })();
+  deferSheetSections(p);
   document.title=pname(p)+" · Naqa";
   try{
-    if(!qv){
-      var rkey=(typeof productRouteKey==="function")?productRouteKey(p):String(p.sku||id);
-      var wantUrl=(typeof siteBasePath==="function"?siteBasePath():"/")+"?sku="+rkey;
-      var onProduct=(typeof productKeyFromSearch==="function" && productKeyFromSearch()===naqaSafeDecode(rkey));
-      if(!onProduct){
-        window.__naqaShopHash = (location.hash && location.hash!=="#") ? location.hash : "#shop";
-      }
-      var cur=(location.pathname||"")+(location.search||"");
-      if(cur.indexOf("?sku="+rkey)<0 && cur.indexOf("?sku="+encodeURIComponent(rkey))<0){
-        /* One history entry per different product (owner 2026-12-10:
-           swipe-back after opening several products must step to the
-           previous product, not jump to the page start). Depth rides in
-           the state so popstate can resync the counter exactly. */
-        var depth=(window.__naqaProductPushes||0)+1;
-        if(window.__naqaLayerReleasedEntry){
-          /* A layer (quiz) just closed and its entry is pending consume:
-             reuse it for this product instead of letting the consume
-             pop the product we are about to push. */
-          clearTimeout(window.__naqaLayerReleaseTimer);
-          window.__naqaLayerReleasedEntry="";
-          naqaNavR({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
-        } else {
-          naqaNav({naqa:"product",id:p.id,sku:p.sku||"",depth:depth}, "", wantUrl);
-        }
-        window.__naqaProductPushes=depth;
-      } else if(location.hash){
-        /* Same product already in the URL: replace only, keep depth. */
-        naqaNavR({naqa:"product",id:p.id,sku:p.sku||"",depth:(window.__naqaProductPushes||0)}, "", wantUrl);
-      }
-    }
+    syncSheetHistory(p, id, qv);
   }catch(e){}
 }
+
 
 function closeSheet(fromRoute){
   /* Lightbox above the sheet owns the top history entry; hiding it here

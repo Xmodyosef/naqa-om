@@ -662,7 +662,7 @@ html[dir="ltr"] .card-price-float{ /* same absolute end */ }
 .catalog-hero[hidden]{ display:none!important; }
 .catalog-hero-inner{
   display:flex; align-items:center; gap:14px;
-  padding:16px 16px;
+  padding:16px;
 }
 .catalog-hero-mark{
   width:56px; height:56px; border-radius:16px;
@@ -1379,7 +1379,7 @@ html[data-theme="night"] .section-banner.no-media .section-banner-copy h2{ color
 
 .campaign-copy{ position:relative; z-index:1; max-width:46%; font-family:"Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif; }
 .campaign-copy small{ font-size:.68rem; opacity:.88; font-weight:700; }
-.campaign-copy h3{ font-size:clamp(1.45rem, 3.8vw, 2rem); margin:8px 0 8px; line-height:1.25; font-weight:800; letter-spacing:-.02em; text-shadow:0 2px 18px rgba(0,0,0,.22); }
+.campaign-copy h3{ font-size:clamp(1.45rem, 3.8vw, 2rem); margin:8px 0; line-height:1.25; font-weight:800; letter-spacing:-.02em; text-shadow:0 2px 18px rgba(0,0,0,.22); }
 .campaign-copy p{ font-size:.85rem; line-height:1.65; margin:0 0 16px; opacity:.94; font-weight:600; max-width:32ch; }
 .chips{ display:flex; flex-wrap:wrap; gap:7px; }
 .chip{

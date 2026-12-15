@@ -4,7 +4,7 @@
 function brandAssetUrl(path){
   path = String(path||"").trim();
   if(!path) return "";
-  if(/^https?:\/\//i.test(path) || path.indexOf("//")===0 || path.charAt(0)==="data:") return path;
+  if(/^https?:\/\//i.test(path) || path.indexOf("//")===0 || path.indexOf("data:")===0) return path;
   try{
     var base = (typeof siteBasePath==="function") ? siteBasePath() : "/";
     path = path.replace(/^\.\//,"").replace(/^\/+/, "");
@@ -265,7 +265,7 @@ function applyRoute(){
   }
   if(h==="products" || h==="all"){
     catalogBrowse=true; window.__naqaShelfFilter=""; currentCat="all"; currentBrand=""; query="";
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", true && x.dataset.cat==="all"));
+    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
     render();
     return;
   }

@@ -18,6 +18,8 @@ def log(m):
     print(m, flush=True)
 
 def get(url, timeout=28):
+    if not url.startswith('https://'):
+        raise ValueError(f'Only HTTPS URLs are accepted: {url!r}')
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
@@ -256,8 +258,8 @@ def main():
                     log(f'  SKIP current better/equal {cur["score"]:.1f}')
                     del im
                     continue
-            except Exception:
-                pass
+            except Exception as e:
+                log(f'  SKIP check failed: {e}')
 
         save_canvas(im, dest)
         prog['ok'].append(pid)

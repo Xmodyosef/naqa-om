@@ -10,6 +10,7 @@ NAQA_SKIP_SEO_BUILD=1 bash scripts/build-store.sh   # rebuild bundles + stamp ve
 node scripts/verify-fixes.js                        # storefront assertions
 node scripts/verify-admin.js                        # admin assertions
 node scripts/verify-data.js                         # data + duplicate/dead gates
+node scripts/verify-quality.js                      # quality ratchet: no new complexity/CSS debt vs baseline
 node scripts/audit-pack.js                          # sizes, duplicates, dead code, hotspots (report only)
 ```
 

@@ -38,5 +38,8 @@ jobs:
       - name: Data gates
         run: node scripts/verify-data.js
 
+      - name: Code-quality ratchet
+        run: node scripts/verify-quality.js
+
       - name: Audit pack (report only)
         run: node scripts/audit-pack.js

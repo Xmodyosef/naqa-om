@@ -31,7 +31,7 @@ JS source files: 62 · top-level functions: 289
 | js/admin/orders.js | 1054 | — | — |
 | js/admin/products.js | 1463 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 326 | — | — |
-| js/admin/settings.js | 490 | — | — |
+| js/admin/settings.js | 561 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |
 | js/app.js | 945 | adjustCardQty, boot, closeBrandsPanel, closeCatsPanel, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaProductPushes, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
 | js/brands-logos.js | 120 | naqaNormBrandKey, resolveBrandDomain, resolveBrandLogo | — |

@@ -36,20 +36,24 @@ function syncShipMarquee(){
   mq.style.setProperty("--ship-shift", (-shift)+"px");
   mq.style.setProperty("--ship-dur", Math.max(16, shift/48)+"s");
 }
-function applyLang(){
-  document.documentElement.lang=lang==="en"?"en":"ar";
-  document.documentElement.dir=lang==="en"?"ltr":"rtl";
-  const sEl=$("#search"); if(sEl) sEl.placeholder=T("searchHint")||T("search");
-  const sg=$("#searchGo"); if(sg) sg.textContent=T("searchBtn")||(lang==="en"?"Search":"بحث");
+function applyLangCats(){
   document.querySelectorAll("#cats [data-cat]").forEach(a=>{
     const base=T(catLabel[a.dataset.cat]||"all");
     const n=a.dataset.cat==="all"?products.length:products.filter(x=>x.cat===a.dataset.cat).length;
     a.textContent=n?base:(base+" · "+(lang==="en"?"Soon":"قريباً"));
   });
+}
+function applyLangSearch(){
+  const sEl=$("#search"); if(sEl) sEl.placeholder=T("searchHint")||T("search");
+  const sg=$("#searchGo"); if(sg) sg.textContent=T("searchBtn")||(lang==="en"?"Search":"بحث");
+}
+function applyLangHeroButtons(){
   $("#heroTitle").innerHTML=T("heroTitle")+"<em>"+T("heroEm")+"</em>";
   $("#heroText").textContent=T("hero");
   $("#btnShop").textContent=T("shop");
   $("#waHero").textContent=T("wa");
+}
+function applyLangProductsHeader(){
   const prodH=$("#products");
   if(prodH){
     let base;
@@ -61,6 +65,8 @@ function applyLang(){
     prodH.innerHTML=base;
   }
   const hb=$("#wishBtn"); if(hb){ hb.classList.toggle("on", typeof wishView!=="undefined" && !!wishView); hb.title=(typeof wishView!=="undefined" && wishView)?T("savedOn"):T("saved"); }
+}
+function applyLangShellChrome(){
   $("#cartTitle").textContent=T("cart");
   $("#totalLabel").textContent=T("total");
   $("#checkoutBtn").textContent=T("checkout");
@@ -77,11 +83,8 @@ function applyLang(){
   $("#copyLine").textContent=T("copy");
   $("#waFooter").textContent=T("orders");
   $("#footBlurb").innerHTML=(T("footAbout")||T("blurb")||"")+"<br/>www.naqa.om";
-  if(typeof syncShipMarquee==="function") syncShipMarquee();
-  if(typeof refreshFaqLang==="function") refreshFaqLang();
-  const quiz=$("#heroQuiz"); if(quiz) quiz.textContent=T("quizBtn");
-  document.title = openProductId ? (pname(products.find(x=>x.id===openProductId)||{})+" · Naqa") : T("docTitle");
-
+}
+function applyLangSeoMeta(){
   // SEO meta bilingual
   (function(){
     var descAr="نقاء — عناية ومكياج أصلية. توصيل لجميع ولايات عُمان. طلب سريع عبر واتساب.";
@@ -95,29 +98,37 @@ function applyLang(){
     var ogd=document.getElementById("ogDesc");
     if(ogd) ogd.setAttribute("content", lang==="en"?descEn:descAr);
   })();
-
+}
+function applyLangBrandMarks(){
   const mark=document.querySelector(".logo-mark"); if(mark) mark.textContent = lang==="en" ? "N" : "ن";
   const fb=$("#footBrand"); if(fb) fb.innerHTML = lang==="en" ? "Na<span>qa</span>" : "ن<span>قاء</span>";
+}
+function applyLangCheckoutFields(){
+  const setLab=(id,key)=>{ const el=document.querySelector('label[data-for="'+id+'"]'); if(el){ const input=el.querySelector("input,select,textarea"); const ph=T(key+"Ph"); if(input && input.placeholder!==undefined && key!=="coGov") input.placeholder=ph; el.firstChild.textContent=T(key); } };
+  [["coName","coName"],["coPhone","coPhone"],["coAreaFind","coAreaFind"],["coRegion","coRegion"],["coPlace","coPlace"],["coNote","coNote"]].forEach(([id,key])=>{
+    const lab=document.querySelector('label[data-field="'+id+'"]');
+    if(!lab) return;
+    const ctrl=lab.querySelector("input,select,textarea");
+    if(!ctrl) return;
+    Array.from(lab.childNodes).forEach(function(n){ if(n.nodeType===3) n.parentNode.removeChild(n); });
+    lab.insertBefore(document.createTextNode(T(key)+" "), ctrl);
+    if(ctrl.placeholder!==undefined && T(key+"Ph")) ctrl.placeholder=T(key+"Ph");
+    ctrl.setAttribute("aria-label", T(key));
+  });
+}
+function applyLangCheckout(){
   const co=$("#coTitle"); if(co){
     co.textContent=T("coTitle");
     const hint=document.querySelector(".co-hint"); if(hint) hint.textContent=T("coHint");
-    const setLab=(id,key)=>{ const el=document.querySelector('label[data-for="'+id+'"]'); if(el){ const input=el.querySelector("input,select,textarea"); const ph=T(key+"Ph"); if(input && input.placeholder!==undefined && key!=="coGov") input.placeholder=ph; el.firstChild.textContent=T(key); } };
-    [["coName","coName"],["coPhone","coPhone"],["coAreaFind","coAreaFind"],["coRegion","coRegion"],["coPlace","coPlace"],["coNote","coNote"]].forEach(([id,key])=>{
-      const lab=document.querySelector('label[data-field="'+id+'"]');
-      if(!lab) return;
-      const ctrl=lab.querySelector("input,select,textarea");
-      if(!ctrl) return;
-      Array.from(lab.childNodes).forEach(function(n){ if(n.nodeType===3) n.parentNode.removeChild(n); });
-      lab.insertBefore(document.createTextNode(T(key)+" "), ctrl);
-      if(ctrl.placeholder!==undefined && T(key+"Ph")) ctrl.placeholder=T(key+"Ph");
-      ctrl.setAttribute("aria-label", T(key));
-    });
+    applyLangCheckoutFields();
     const payCod=$("#payCod"); if(payCod) payCod.setAttribute("aria-label", T("payCod"));
     const payPaid=$("#payPaid"); if(payPaid) payPaid.setAttribute("aria-label", T("payPaid"));
     if(typeof fillAreas==="function") fillAreas();
     const cancel=$("#checkoutCancel"); if(cancel) cancel.textContent=T("coCancel");
     const send=$("#checkoutSend"); if(send) send.textContent=T("coSend");
   }
+}
+function applyLangPay(){
   const sf=$("#shipFree"); if(sf) sf.textContent=T("shipFree");
   /* vat bar removed */
     const pt=$("#payTitle"); if(pt) pt.textContent=T("payTitle");
@@ -125,6 +136,8 @@ function applyLang(){
   const ph=$("#payHint"); if(ph) ph.textContent=T("payHint")||ph.textContent;
   const ppl=$("#payPaidLab"); if(ppl) ppl.textContent=T("payPaid");
   if(typeof updatePaySum==="function") updatePaySum();
+}
+function applyLangSort(){
   const sel=$("#sortSel");
   if(sel){
     const wishOpt=sel.querySelector('option[value="wish"]'); if(wishOpt) wishOpt.remove();
@@ -133,6 +146,24 @@ function applyLang(){
     if(currentSort==="wish") currentSort="new";
     sel.value=currentSort;
   }
+}
+function applyLang(){
+  document.documentElement.lang=lang==="en"?"en":"ar";
+  document.documentElement.dir=lang==="en"?"ltr":"rtl";
+  applyLangSearch();
+  applyLangCats();
+  applyLangHeroButtons();
+  applyLangProductsHeader();
+  applyLangShellChrome();
+  if(typeof syncShipMarquee==="function") syncShipMarquee();
+  if(typeof refreshFaqLang==="function") refreshFaqLang();
+  const quiz=$("#heroQuiz"); if(quiz) quiz.textContent=T("quizBtn");
+  document.title = openProductId ? (pname(products.find(x=>x.id===openProductId)||{})+" · Naqa") : T("docTitle");
+  applyLangSeoMeta();
+  applyLangBrandMarks();
+  applyLangCheckout();
+  applyLangPay();
+  applyLangSort();
   const qm=$("#quizModal");
   if(qm && qm.classList.contains("show") && typeof paintQuiz==="function") paintQuiz();
 }

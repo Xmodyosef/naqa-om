@@ -16,7 +16,11 @@ on:
       - "index.html"
       - "js/hero-swipe.js"
       - "js/sheet/**"
-      - "scripts/verify-data.js"
+- "scripts/verify-data.js"
+      - "scripts/verify-quality.js"
+      - "scripts/quality-baseline.json"
+      - "css/**"
+      - "js/**"
       - "scripts/build-seo-pages.js"
       - ".github/workflows/verify-storefront.yml"
   push:
@@ -35,7 +39,11 @@ on:
       - "index.html"
       - "js/hero-swipe.js"
       - "js/sheet/**"
-      - "scripts/verify-data.js"
+- "scripts/verify-data.js"
+      - "scripts/verify-quality.js"
+      - "scripts/quality-baseline.json"
+      - "css/**"
+      - "js/**"
       - "scripts/build-seo-pages.js"
       - ".github/workflows/verify-storefront.yml"
   workflow_dispatch:
@@ -69,6 +77,8 @@ jobs:
         run: node scripts/verify-fixes.js
       - name: Verify data integrity (PII, images, calc spacing)
         run: node scripts/verify-data.js
+      - name: Code-quality ratchet (no new complexity/CSS debt)
+        run: node scripts/verify-quality.js
       - name: Check whitespace errors
         run: git diff --check
   refresh-bundles:

@@ -56,55 +56,74 @@ function naqaHasKW(blob, kws){
   for(var i=0;i<kws.length;i++){ if(b.indexOf(String(kws[i]).toLowerCase())>=0) return true; }
   return false;
 }
+function pairVisible(p){
+  return products.filter(function(x){
+    return x && x.id!==p.id && !x.hidden && !(x.stock!=null && Number(x.stock)<=0);
+  });
+}
+function pairCareRoles(blob){
+  if(naqaHasKW(blob,["سيروم","serum","retinol","فيتامين","vitamin c","niacin","نياس"])){
+    return [["واقي","sunscreen","spf","sun cream","suncream"],["مرطب","moistur","cream","كريم","lotion","هيالورون","hyaluron"],["تونر","toner"],["غسول","cleanser","wash"]];
+  }
+  if(naqaHasKW(blob,["غسول","cleanser","cleansing","foam wash","facial wash","wash"])){
+    return [["تونر","toner"],["سيروم","serum"],["مرطب","moistur","كريم","cream"],["واقي","spf","sunscreen"]];
+  }
+  if(naqaHasKW(blob,["تونر","toner"])){
+    return [["سيروم","serum"],["مرطب","moistur","كريم","cream"],["واقي","spf","sunscreen"],["غسول","cleanser"]];
+  }
+  if(naqaHasKW(blob,["واقي","spf","sunscreen","sun "])){
+    return [["مرطب","moistur","كريم","cream"],["سيروم","serum"],["تونر","toner"],["غسول","cleanser"]];
+  }
+  return null;
+}
+function pairHairLipRoles(p, blob){
+  if(naqaHasKW(blob,["شامبو","shampoo"])){
+    return [["بلسم","conditioner","condit"],["زيت","oil","mask","ماسك"],["سيروم شعر","hair serum"],["غسول","wash"]];
+  }
+  if(naqaHasKW(blob,["بلسم","conditioner"])){
+    return [["شامبو","shampoo"],["زيت","oil","mask","ماسك"],["سيروم شعر","hair serum"]];
+  }
+  if(p.cat==="شفاه" || naqaHasKW(blob,["lip","شفاه","أحمر","محدد","gloss","plumper"])){
+    return [["محدد","liner"],["بلمبر","plumper","gloss","جلوس","أحمر"],["مرطب شفاه","lip balm","balm"]];
+  }
+  if(p.cat==="شعر" || naqaHasKW(blob,["hair","شعر"])){
+    return [["شامبو","shampoo"],["بلسم","conditioner"],["زيت","oil","mask","ماسك"]];
+  }
+  return [["سيروم","serum"],["مرطب","moistur","كريم","cream"],["واقي","spf","sunscreen"],["تونر","toner"]];
+}
+function pairRoles(p, blob){
+  return pairCareRoles(blob) || pairHairLipRoles(p, blob);
+}
+function pairTake(state, visible, pred){
+  if(state.picked.length>=state.max) return;
+  var hit=visible.find(function(x){ return !state.used[x.id] && pred(x); });
+  if(hit){ state.used[hit.id]=1; state.picked.push(hit); }
+}
+function pairByRoles(state, visible, p, roles){
+  /* 1) complementary roles — prefer same brand then any */
+  roles.forEach(function(kws){
+    pairTake(state, visible, function(x){ return x.brand===p.brand && naqaHasKW(naqaTextBlob(x), kws); });
+    pairTake(state, visible, function(x){ return naqaHasKW(naqaTextBlob(x), kws); });
+  });
+}
+function pairFill(state, visible, pred){
+  visible.filter(function(x){ return !state.used[x.id] && pred(x); })
+    .forEach(function(x){ if(state.picked.length<state.max){ state.used[x.id]=1; state.picked.push(x); } });
+}
 /** منتجان يناسبان المنتج الحالي (روتين بسيط حسب النوع) */
 function naqaPairProducts(p){
   if(!p || !products || !products.length) return [];
   var blob=naqaTextBlob(p);
-  var visible=products.filter(function(x){
-    return x && x.id!==p.id && !x.hidden && !(x.stock!=null && Number(x.stock)<=0);
-  });
-  var roles=[];
-  if(naqaHasKW(blob,["سيروم","serum","retinol","فيتامين","vitamin c","niacin","نياس"])){
-    roles=[["واقي","sunscreen","spf","sun cream","suncream"],["مرطب","moistur","cream","كريم","lotion","هيالورون","hyaluron"],["تونر","toner"],["غسول","cleanser","wash"]];
-  } else if(naqaHasKW(blob,["غسول","cleanser","cleansing","foam wash","facial wash","wash"])){
-    roles=[["تونر","toner"],["سيروم","serum"],["مرطب","moistur","كريم","cream"],["واقي","spf","sunscreen"]];
-  } else if(naqaHasKW(blob,["تونر","toner"])){
-    roles=[["سيروم","serum"],["مرطب","moistur","كريم","cream"],["واقي","spf","sunscreen"],["غسول","cleanser"]];
-  } else if(naqaHasKW(blob,["واقي","spf","sunscreen","sun "])){
-    roles=[["مرطب","moistur","كريم","cream"],["سيروم","serum"],["تونر","toner"],["غسول","cleanser"]];
-  } else if(naqaHasKW(blob,["شامبو","shampoo"])){
-    roles=[["بلسم","conditioner","condit"],["زيت","oil","mask","ماسك"],["سيروم شعر","hair serum"],["غسول","wash"]];
-  } else if(naqaHasKW(blob,["بلسم","conditioner"])){
-    roles=[["شامبو","shampoo"],["زيت","oil","mask","ماسك"],["سيروم شعر","hair serum"]];
-  } else if(p.cat==="شفاه" || naqaHasKW(blob,["lip","شفاه","أحمر","محدد","gloss","plumper"])){
-    roles=[["محدد","liner"],["بلمبر","plumper","gloss","جلوس","أحمر"],["مرطب شفاه","lip balm","balm"]];
-  } else if(p.cat==="شعر" || naqaHasKW(blob,["hair","شعر"])){
-    roles=[["شامبو","shampoo"],["بلسم","conditioner"],["زيت","oil","mask","ماسك"]];
-  } else {
-    roles=[["سيروم","serum"],["مرطب","moistur","كريم","cream"],["واقي","spf","sunscreen"],["تونر","toner"]];
-  }
-  var MAX=6, picked=[], used={};
-  function take(pred){
-    if(picked.length>=MAX) return;
-    var hit=visible.find(function(x){ return !used[x.id] && pred(x); });
-    if(hit){ used[hit.id]=1; picked.push(hit); }
-  }
-  /* 1) complementary roles — prefer same brand then any */
-  roles.forEach(function(kws){
-    take(function(x){ return x.brand===p.brand && naqaHasKW(naqaTextBlob(x), kws); });
-    take(function(x){ return naqaHasKW(naqaTextBlob(x), kws); });
-  });
+  var visible=pairVisible(p);
+  var roles=pairRoles(p, blob);
+  var state={ max:6, picked:[], used:{} };
+  pairByRoles(state, visible, p, roles);
   /* 2) fill from same category */
-  visible.filter(function(x){ return x.cat===p.cat && !used[x.id]; })
-    .forEach(function(x){ if(picked.length<MAX){ used[x.id]=1; picked.push(x); } });
+  pairFill(state, visible, function(x){ return x.cat===p.cat; });
   /* 3) hot / any remaining */
-  visible.filter(function(x){ return !used[x.id] && x.hot; })
-    .forEach(function(x){ if(picked.length<MAX){ used[x.id]=1; picked.push(x); } });
-  if(picked.length<4){
-    visible.filter(function(x){ return !used[x.id]; })
-      .forEach(function(x){ if(picked.length<MAX){ used[x.id]=1; picked.push(x); } });
-  }
-  return picked.slice(0, MAX);
+  pairFill(state, visible, function(x){ return x.hot; });
+  if(state.picked.length<4) pairFill(state, visible, function(){ return true; });
+  return state.picked.slice(0, state.max);
 }
 function naqaPairSectionHTML(p){
   var pairs=naqaPairProducts(p);

@@ -28,7 +28,7 @@ JS source files: 62 · top-level functions: 322
 | js/admin/i18n/dict-ar.js | 7 | — | — |
 | js/admin/i18n/dict-en.js | 7 | — | — |
 | js/admin/load-modules.js | 90 | — | — |
-| js/admin/orders.js | 1054 | — | — |
+| js/admin/orders.js | 1127 | — | — |
 | js/admin/products.js | 1463 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 326 | — | — |
 | js/admin/settings.js | 561 | — | — |

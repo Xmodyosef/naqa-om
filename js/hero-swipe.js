@@ -9,90 +9,123 @@
    tab/reduced-motion, GPU transform only, no dots/thumbnails.
    Picks: NAQA_HERO_SLIDES in js/features/catalogs.js (9 unique, zero
    overlap with the 48 banner heroes). */
-function heroSwipeHTML() {
-  var en = typeof lang !== "undefined" && lang === "en";
-  var catalogs = ["hot", "korean", "hair"];
-  var allProducts = typeof products !== "undefined" && Array.isArray(products) ? products : [];
+function heroIsEn() {
+  return typeof lang !== "undefined" && lang === "en";
+}
+function heroProductIndex(allProducts) {
   var byId = {};
   allProducts.forEach(function (p) { if (p && p.id != null) byId[String(p.id)] = p; });
+  return byId;
+}
+function heroCatalogAvailable(id) {
+  if (typeof catalogList !== "function") return [];
+  try { return catalogList(id, 1) || []; } catch (e) { return []; }
+}
+function heroCuratedCandidates(id, byId) {
+  var candidates = [];
+  var curated = (typeof NAQA_HERO_SLIDES !== "undefined" && NAQA_HERO_SLIDES)
+    ? (NAQA_HERO_SLIDES[id] || []) : [];
+  curated.forEach(function (productId) {
+    var p = byId[String(productId)];
+    if (p && !p.hidden && typeof pimgs === "function") {
+      var images = pimgs(p) || [];
+      if (images[0] && candidates.length < 3) {
+        candidates.push({ product: p, image: images[0] });
+      }
+    }
+  });
+  return candidates;
+}
+function heroFillCandidates(id, candidates) {
+  if (candidates.length >= 3) return candidates;
+  var more = [];
+  try { more = catalogList(id, 12) || []; } catch (e) { more = []; }
+  more.forEach(function (p) {
+    if (candidates.length >= 3 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
+    var images = typeof pimgs === "function" ? (pimgs(p) || []) : [];
+    if (images[0]) candidates.push({ product: p, image: images[0] });
+  });
+  return candidates;
+}
+function heroCandidatesForCatalog(id, byId) {
+  var candidates = heroCuratedCandidates(id, byId);
+  return heroFillCandidates(id, candidates);
+}
+function heroBestOffAndCount(id) {
+  var bestOff = 0, fullCount = 0;
+  try {
+    var full = catalogList(id) || [];
+    fullCount = full.length;
+    if (typeof naqaOffPct === "function") {
+      full.forEach(function (p) { var o = naqaOffPct(p); if (o > bestOff) bestOff = o; });
+    }
+  } catch (e2) {}
+  return { bestOff: bestOff, fullCount: fullCount };
+}
+function heroSupportAndDisc(en, bestOff, fullCount) {
+  var disc = "", support = "";
+  if (bestOff > 0) {
+    var pct = Math.round(bestOff * 100);
+    disc = '<span class="section-banner-disc" aria-hidden="true"><b>' + pct + (en ? '%' : '٪') + '</b><small>'
+      + esc(en ? "up to off" : "خصم حتى") + '</small></span>';
+    support = en ? ("Up to " + pct + "% off") : ("خصم حتى " + pct + "٪");
+  } else if (fullCount > 0) {
+    support = en ? (fullCount + " products") : (fullCount + " منتج");
+  }
+  return { disc: disc, support: support };
+}
+function heroSlideArtHtml(candidates, slidesLen, posCls, title) {
+  return candidates.map(function (item, index) {
+    var name = typeof pname === "function" ? pname(item.product) : (item.product.nameAr || item.product.nameEn || title);
+    /* W-29: only the first hero image is eager/high-priority (LCP);
+       the rest load lazily so they never compete with it. */
+    var firstImg = slidesLen === 0 && index === 0;
+    var loading = firstImg ? "eager" : "lazy";
+    var priority = firstImg ? ' fetchpriority="high"' : "";
+    return '<img class="' + posCls[index] + '" src="' + esc(item.image) + '" srcset="' + naqaSrcset(item.image) + '" sizes="(max-width:700px) 150px, 300px" alt="' + esc(name) + '" loading="' + loading +
+      '" decoding="async" width="800" height="800"' + priority + ' draggable="false">';
+  }).join("");
+}
+function heroSlideHtml(c, id, en, candidates, slidesLen, posCls) {
+  var title = en ? (c.en || c.ar || id) : (c.ar || c.en || id);
+  var subtitle = en ? (c.subEn || "") : (c.subAr || "");
+  var off = heroBestOffAndCount(id);
+  var sd = heroSupportAndDisc(en, off.bestOff, off.fullCount);
+  var art = heroSlideArtHtml(candidates, slidesLen, posCls, title);
+  return (
+    '<div class="hero-slide' + (sd.disc ? ' has-disc' : '') + '" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
+      '" data-open-catalog="' + esc(c.id) + '" aria-label="' + esc(title) + '">' +
+      '<span class="hero-slide-copy"><span class="hero-kicker">' + (en ? "Naqa" : "نقاء") + '</span><strong>' + esc(title) + '</strong>' +
+      (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') +
+      (sd.support ? '<span class="hero-support">' + esc(sd.support) + '</span>' : '') +
+      '<em>' + (en ? "Explore collection" : "اكتشفي المجموعة") + '</em></span>' +
+      '<span class="hero-slide-art" aria-hidden="true">' + art + sd.disc + '</span>' +
+    '</div>'
+  );
+}
+function heroBuildSlides(en) {
+  var catalogs = ["hot", "korean", "hair"];
+  var allProducts = typeof products !== "undefined" && Array.isArray(products) ? products : [];
+  var byId = heroProductIndex(allProducts);
   var slides = [];
   var posCls = ["pos-center", "pos-start", "pos-end"];
 
   catalogs.forEach(function (id) {
     var c = typeof catalogById === "function" ? catalogById(id) : null;
     if (!c || !c.cover || typeof catalogList !== "function") return;
-    var available = [];
-    try { available = catalogList(id, 1) || []; } catch (e) { available = []; }
+    var available = heroCatalogAvailable(id);
     if (!available.length) return;
 
-    var candidates = [];
-    var curated = (typeof NAQA_HERO_SLIDES !== "undefined" && NAQA_HERO_SLIDES)
-      ? (NAQA_HERO_SLIDES[id] || []) : [];
-    curated.forEach(function (productId) {
-      var p = byId[String(productId)];
-      if (p && !p.hidden && typeof pimgs === "function") {
-        var images = pimgs(p) || [];
-        if (images[0] && candidates.length < 3) {
-          candidates.push({ product: p, image: images[0] });
-        }
-      }
-    });
-    if (candidates.length < 3) {
-      var more = [];
-      try { more = catalogList(id, 12) || []; } catch (e) { more = []; }
-      more.forEach(function (p) {
-        if (candidates.length >= 3 || !p || p.hidden || candidates.some(function (x) { return x.product.id === p.id; })) return;
-        var images = typeof pimgs === "function" ? (pimgs(p) || []) : [];
-        if (images[0]) candidates.push({ product: p, image: images[0] });
-      });
-    }
+    var candidates = heroCandidatesForCatalog(id, byId);
     if (!candidates.length) return;
 
-    var title = en ? (c.en || c.ar || id) : (c.ar || c.en || id);
-    var subtitle = en ? (c.subEn || "") : (c.subAr || "");
-    /* support/disc from real data only: best actual discount in the
-       catalog, else product count; never invent a number */
-    var bestOff = 0, fullCount = 0;
-    try {
-      var full = catalogList(id) || [];
-      fullCount = full.length;
-      if (typeof naqaOffPct === "function") {
-        full.forEach(function (p) { var o = naqaOffPct(p); if (o > bestOff) bestOff = o; });
-      }
-    } catch (e2) {}
-    var disc = "", support = "";
-    if (bestOff > 0) {
-      var pct = Math.round(bestOff * 100);
-      disc = '<span class="section-banner-disc" aria-hidden="true"><b>' + pct + (en ? '%' : '٪') + '</b><small>'
-        + esc(en ? "up to off" : "خصم حتى") + '</small></span>';
-      support = en ? ("Up to " + pct + "% off") : ("خصم حتى " + pct + "٪");
-    } else if (fullCount > 0) {
-      support = en ? (fullCount + " products") : (fullCount + " منتج");
-    }
-
-    var art = candidates.map(function (item, index) {
-      var name = typeof pname === "function" ? pname(item.product) : (item.product.nameAr || item.product.nameEn || title);
-      /* W-29: only the first hero image is eager/high-priority (LCP);
-         the rest load lazily so they never compete with it. */
-      var firstImg = slides.length === 0 && index === 0;
-      var loading = firstImg ? "eager" : "lazy";
-      var priority = firstImg ? ' fetchpriority="high"' : "";
-      return '<img class="' + posCls[index] + '" src="' + esc(item.image) + '" srcset="' + naqaSrcset(item.image) + '" sizes="(max-width:700px) 150px, 300px" alt="' + esc(name) + '" loading="' + loading +
-        '" decoding="async" width="800" height="800"' + priority + ' draggable="false">';
-    }).join("");
-
-    slides.push(
-      '<div class="hero-slide' + (disc ? ' has-disc' : '') + '" role="button" tabindex="0" data-tone="' + esc(c.tone || "all") +
-        '" data-open-catalog="' + esc(c.id) + '" aria-label="' + esc(title) + '">' +
-        '<span class="hero-slide-copy"><span class="hero-kicker">' + (en ? "Naqa" : "نقاء") + '</span><strong>' + esc(title) + '</strong>' +
-        (subtitle ? '<small>' + esc(subtitle) + '</small>' : '') +
-        (support ? '<span class="hero-support">' + esc(support) + '</span>' : '') +
-        '<em>' + (en ? "Explore collection" : "اكتشفي المجموعة") + '</em></span>' +
-        '<span class="hero-slide-art" aria-hidden="true">' + art + disc + '</span>' +
-      '</div>'
-    );
+    slides.push(heroSlideHtml(c, id, en, candidates, slides.length, posCls));
   });
-
+  return slides;
+}
+function heroSwipeHTML() {
+  var en = heroIsEn();
+  var slides = heroBuildSlides(en);
   if (!slides.length) return "";
   var label = en ? "Featured collections" : "المجموعات المميزة";
   var hint = en ? "Drag slowly — slides follow your finger." : "اسحبي ببطء — الشريحة تتبع إصبعك ثم تثبت";

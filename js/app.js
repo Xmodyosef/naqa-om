@@ -506,95 +506,122 @@ document.addEventListener("focusin", function(e){
 
 
 
+var NAQA_OV_CACHE = "naqa_ov_pub_v2";
+function naqaApplyOverrides(remote, opts){
+  opts = opts || {};
+  var map = (remote && typeof remote === "object") ? remote : {};
+  var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(map) : "";
+  if (sig && sig === window.__naqaLastOvSig && opts.render !== true) {
+    /* identical to last applied — skip merge/render FOUC */
+    return;
+  }
+  if (typeof mergeOverridesVersioned === "function") mergeOverridesVersioned(map, !!opts.cloud);
+  else if (typeof mergeOverrides === "function") mergeOverrides(map);
+  try {
+    if (Object.keys(map).length) sessionStorage.setItem(NAQA_OV_CACHE, JSON.stringify(map));
+  } catch (e) {}
+  window.__naqaLastOvSig = sig;
+  if (opts.render === false) return;
+  if (typeof naqaRequestRender === "function") naqaRequestRender({ delay: 32 });
+  else if (typeof render === "function") render();
+}
+function bootScrollContain(){
+  try{
+    if(window.history && "scrollRestoration" in window.history){
+      window.history.scrollRestoration = "manual";
+    }
+  }catch(e){}
+  try{
+    document.documentElement.style.overscrollBehaviorY = "contain";
+    document.body.style.overscrollBehaviorY = "contain";
+  }catch(e){}
+}
+function bootRequireCatalog(){
+  if(!products.length) throw new Error("catalog missing (data/products.min.js)");
+}
+function bootApplyCachedOverrides(){
+  /* Instant: last known public overrides (session) — kills flash of hidden items */
+  try {
+    var cached = JSON.parse(sessionStorage.getItem(NAQA_OV_CACHE) || "null");
+    if (cached && typeof cached === "object") naqaApplyOverrides(cached, { render: false, cloud: true });
+  } catch (e) {}
+}
+function bootWireWaAndYear(){
+  const wa="https://wa.me/"+WA_NUMBER;
+  $("#waFooter").href=wa; $("#waFloat").href=wa; $("#waHero").href=wa; try{var __dw=document.getElementById("dockWa"); if(__dw) __dw.href=wa;}catch(__e){}
+  $("#yr").textContent=new Date().getFullYear();
+}
+function bootFirstPaint(){
+  /* First paint after cache (if any). Cloud re-render when ready. */
+  try { if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock(); } catch (e) {}
+  try {
+    products.forEach(function (p) {
+      if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock))) p.stock = 3;
+    });
+  } catch (e) {}
+  render();
+  applyRoute();
+  try { window.__naqaBootQuietUntil = Date.now() + 900; } catch (e) {}
+}
+function bootMarkReady(){
+  try{
+    window.__naqaBooted = true;
+    var be=document.getElementById("bootError"); if(be) be.hidden=true;
+    var sh=document.getElementById("sheet");
+    if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
+  }catch(e){}
+}
+function bootFetchDetails(){
+  /* Lazy product copy — merge quietly; re-render only if product sheet is open */
+  fetch("data/products.detail.json?v=1.4.19").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+    if (!d || typeof naqaMergeProductDetails !== "function") return;
+    naqaMergeProductDetails(d);
+    try {
+      var sh = document.getElementById("sheet");
+      if (sh && sh.classList.contains("show") && typeof openProductId !== "undefined" && openProductId && typeof openSheet === "function") {
+        openSheet(openProductId, (typeof sheetMode !== "undefined" ? sheetMode : "full"), false);
+      }
+      /* no full-page render — first paint already correct */
+    } catch (e) {}
+  }).catch(function(){});
+}
+function bootFetchOverrides(){
+  /* Static overrides fallback — skip render if signature unchanged (FOUC) */
+  /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
+  fetch("data/overrides.json?v=1.4.19", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+    if (!j || typeof j !== "object" || !Object.keys(j).length) return;
+    var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
+    if (sig && sig === window.__naqaLastOvSig) return;
+    naqaApplyOverrides(j, { render: false });
+    window.__naqaLastOvSig = sig;
+    if (typeof naqaRequestRender === "function") naqaRequestRender({ delay: 48 });
+    else if (typeof render === "function") render();
+  }).catch(function(){});
+}
+function bootShowError(err){
+  try{ document.documentElement.classList.remove("sku-boot"); }catch(e){}
+  const b=document.createElement("div");
+  b.id="bootError";
+  b.setAttribute("role","alert");
+  b.style.cssText="padding:20px;background:#fee;color:#900;direction:rtl";
+  b.textContent="خطأ: "+(err&&err.message?err.message:err);
+  document.body.prepend(b);
+}
 function boot(){
   try{
-    try{
-      if(window.history && "scrollRestoration" in window.history){
-        window.history.scrollRestoration = "manual";
-      }
-    }catch(e){}
-    try{
-      document.documentElement.style.overscrollBehaviorY = "contain";
-      document.body.style.overscrollBehaviorY = "contain";
-    }catch(e){}
-    if(!products.length) throw new Error("catalog missing (data/products.min.js)");
+    bootScrollContain();
     /* Public store: cloud overrides. Cache last map so hidden products do not flash. */
-    var OV_CACHE = "naqa_ov_pub_v2";
-    function naqaApplyOverrides(remote, opts){
-      opts = opts || {};
-      var map = (remote && typeof remote === "object") ? remote : {};
-      var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(map) : "";
-      if (sig && sig === window.__naqaLastOvSig && opts.render !== true) {
-        /* identical to last applied — skip merge/render FOUC */
-        return;
-      }
-      if (typeof mergeOverridesVersioned === "function") mergeOverridesVersioned(map, !!opts.cloud);
-      else if (typeof mergeOverrides === "function") mergeOverrides(map);
-      try {
-        if (Object.keys(map).length) sessionStorage.setItem(OV_CACHE, JSON.stringify(map));
-      } catch (e) {}
-      window.__naqaLastOvSig = sig;
-      if (opts.render === false) return;
-      if (typeof naqaRequestRender === "function") naqaRequestRender({ delay: 32 });
-      else if (typeof render === "function") render();
-    }
-    /* Instant: last known public overrides (session) — kills flash of hidden items */
-    try {
-      var cached = JSON.parse(sessionStorage.getItem(OV_CACHE) || "null");
-      if (cached && typeof cached === "object") naqaApplyOverrides(cached, { render: false, cloud: true });
-    } catch (e) {}
-    const wa="https://wa.me/"+WA_NUMBER;
-    $("#waFooter").href=wa; $("#waFloat").href=wa; $("#waHero").href=wa; try{var __dw=document.getElementById("dockWa"); if(__dw) __dw.href=wa;}catch(__e){}
-    $("#yr").textContent=new Date().getFullYear();
+    bootRequireCatalog();
+    bootApplyCachedOverrides();
+    bootWireWaAndYear();
     if(typeof featuresBoot==="function") featuresBoot();
     if(typeof fillAreas==="function") fillAreas();
-    /* First paint after cache (if any). Cloud re-render when ready. */
-    try { if (typeof naqaForceCatalogStock === "function") naqaForceCatalogStock(); } catch (e) {}
-    try {
-      products.forEach(function (p) {
-        if (p.stock == null || p.stock === "" || !isFinite(Number(p.stock))) p.stock = 3;
-      });
-    } catch (e) {}
-    render();
-    applyRoute();
-    try { window.__naqaBootQuietUntil = Date.now() + 900; } catch (e) {}
-    try{
-      window.__naqaBooted = true;
-      var be=document.getElementById("bootError"); if(be) be.hidden=true;
-      var sh=document.getElementById("sheet");
-      if(!sh || !sh.classList.contains("show")) document.documentElement.classList.remove("sku-boot");
-    }catch(e){}
-    /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-    fetch("data/products.detail.json?v=1.4.18").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
-      if (!d || typeof naqaMergeProductDetails !== "function") return;
-      naqaMergeProductDetails(d);
-      try {
-        var sh = document.getElementById("sheet");
-        if (sh && sh.classList.contains("show") && typeof openProductId !== "undefined" && openProductId && typeof openSheet === "function") {
-          openSheet(openProductId, (typeof sheetMode !== "undefined" ? sheetMode : "full"), false);
-        }
-        /* no full-page render — first paint already correct */
-      } catch (e) {}
-    }).catch(function(){});
-    /* Static overrides fallback — skip render if signature unchanged (FOUC) */
-    /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-    fetch("data/overrides.json?v=1.4.18", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
-      if (!j || typeof j !== "object" || !Object.keys(j).length) return;
-      var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
-      if (sig && sig === window.__naqaLastOvSig) return;
-      naqaApplyOverrides(j, { render: false });
-      window.__naqaLastOvSig = sig;
-      if (typeof naqaRequestRender === "function") naqaRequestRender({ delay: 48 });
-      else if (typeof render === "function") render();
-    }).catch(function(){});
+    bootFirstPaint();
+    bootMarkReady();
+    bootFetchDetails();
+    bootFetchOverrides();
   }catch(err){
-    try{ document.documentElement.classList.remove("sku-boot"); }catch(e){}
-    const b=document.createElement("div");
-    b.id="bootError";
-    b.setAttribute("role","alert");
-    b.style.cssText="padding:20px;background:#fee;color:#900;direction:rtl";
-    b.textContent="خطأ: "+(err&&err.message?err.message:err);
-    document.body.prepend(b);
+    bootShowError(err);
   }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot); else boot();

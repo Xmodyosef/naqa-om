@@ -543,64 +543,89 @@ function mergeOverridesVersioned(map, isCloud){
   });
   if(Object.keys(winners).length) mergeOverrides(winners);
 }
-function mergeOverrides(map){
-  if(!map) map={};
+function mergeNumOr(o, key, fallback){
+  return o[key]!=null&&o[key]!==""?Number(o[key]):fallback;
+}
+function mergeBuildNewProduct(nid, o){
+  return {
+    id:nid,
+    brand:o.brand||"",
+    cat:o.cat||"",
+    sku:o.sku||"",
+    price:mergeNumOr(o, "price", 0),
+    was:mergeNumOr(o, "was", undefined),
+    stock:mergeNumOr(o, "stock", 3),
+    imgs:Array.isArray(o.imgs)?o.imgs.filter(Boolean).slice(0,6):[],
+    nameAr:o.nameAr||"",
+    nameEn:o.nameEn||"",
+    descAr:o.descAr||"",
+    descEn:o.descEn||"",
+    useAr:o.useAr||"",
+    useEn:o.useEn||"",
+    skinAr:o.skinAr||"",
+    skinEn:o.skinEn||"",
+    hot:!!o.hot,
+    hidden:!!o.hidden,
+    taxMode:o.taxMode,
+    taxCustom:o.taxCustom,
+    _new:true
+  };
+}
+function mergeNewProductFromOverride(id, o){
+  var exists=products.some(function(p){ return String(p.id)===String(id); });
+  if(exists) return;
+  var nid=id;
+  if(/^\d+$/.test(String(id))) nid=Number(id);
+  products.push(mergeBuildNewProduct(nid, o));
+}
+function mergeInjectNewProducts(map){
   /* Inject admin-created products (_new) into live catalog */
   Object.keys(map).forEach(function(id){
     var o=map[id];
     if(!o || !o._new) return;
-    var exists=products.some(function(p){ return String(p.id)===String(id); });
-    if(exists) return;
-    var nid=id;
-    if(/^\d+$/.test(String(id))) nid=Number(id);
-    products.push({
-      id:nid,
-      brand:o.brand||"",
-      cat:o.cat||"",
-      sku:o.sku||"",
-      price:o.price!=null&&o.price!==""?Number(o.price):0,
-      was:o.was!=null&&o.was!==""?Number(o.was):undefined,
-      stock:o.stock!=null&&o.stock!==""?Number(o.stock):3,
-      imgs:Array.isArray(o.imgs)?o.imgs.filter(Boolean).slice(0,6):[],
-      nameAr:o.nameAr||"",
-      nameEn:o.nameEn||"",
-      descAr:o.descAr||"",
-      descEn:o.descEn||"",
-      useAr:o.useAr||"",
-      useEn:o.useEn||"",
-      skinAr:o.skinAr||"",
-      skinEn:o.skinEn||"",
-      hot:!!o.hot,
-      hidden:!!o.hidden,
-      taxMode:o.taxMode,
-      taxCustom:o.taxCustom,
-      _new:true
-    });
+    mergeNewProductFromOverride(id, o);
   });
+}
+function mergeApplyTaxOverrides(p, o){
+  if(o.taxMode==="exempt"||o.taxMode==="custom"||o.taxMode==="vat5") p.taxMode=o.taxMode; else if(o.taxMode==null) delete p.taxMode;
+  if(o.taxCustom!=null && o.taxCustom!=="") p.taxCustom=Number(o.taxCustom); else if(o.taxMode!=="custom") delete p.taxCustom;
+}
+function mergeApplyScalarOverrides(p, o){
+  if(o.price!=null && o.price!=="") p.price=Number(o.price);
+  if(o.was!=null && o.was!=="") p.was=Number(o.was);
+  if(o.stock!=null && o.stock!=="") p.stock=Number(o.stock);
+  if(Object.prototype.hasOwnProperty.call(o, "hidden")) p.hidden=!!o.hidden;
+  if(Object.prototype.hasOwnProperty.call(o, "hot")) p.hot=!!o.hot;
+  mergeApplyTaxOverrides(p, o);
+  ["nameAr","nameEn","descAr","descEn","useAr","useEn","skinAr","skinEn","brand","cat","sku","em"].forEach(function(k){
+    if(o[k]!=null && o[k]!=="") p[k]=o[k];
+  });
+}
+function mergeApplyImgOverrides(p, o){
+  var rem={}; (o.removedImgs||[]).forEach(function(u){ rem[naqaNormImgPath(u)]=1; });
+  if(Array.isArray(o.imgs)){
+    if(naqaIsWipeImgs(p.imgs, o.imgs)) p.imgs=naqaKeepImgs(p.imgs, o.imgs, rem);
+    else p.imgs=o.imgs.map(function(u){ return String(u||"").trim(); }).filter(Boolean).slice(0,6);
+  } else if(o.removedImgs && o.removedImgs.length){
+    p.imgs=(p.imgs||[]).filter(function(u){ return u && !rem[naqaNormImgPath(u)]; });
+  }
+}
+function mergeApplyExistingProducts(map){
   products.forEach(function(p){
     var o=map[p.id]||map[String(p.id)];
     if(!o){ return; } /* never force-visible on empty/partial map — prevents flash */
-    if(o.price!=null && o.price!=="") p.price=Number(o.price);
-    if(o.was!=null && o.was!=="") p.was=Number(o.was);
-    if(o.stock!=null && o.stock!=="") p.stock=Number(o.stock);
-    if(Object.prototype.hasOwnProperty.call(o, "hidden")) p.hidden=!!o.hidden;
-    if(Object.prototype.hasOwnProperty.call(o, "hot")) p.hot=!!o.hot;
-    if(o.taxMode==="exempt"||o.taxMode==="custom"||o.taxMode==="vat5") p.taxMode=o.taxMode; else if(o.taxMode==null) delete p.taxMode;
-    if(o.taxCustom!=null && o.taxCustom!=="") p.taxCustom=Number(o.taxCustom); else if(o.taxMode!=="custom") delete p.taxCustom;
-    ["nameAr","nameEn","descAr","descEn","useAr","useEn","skinAr","skinEn","brand","cat","sku","em"].forEach(function(k){
-      if(o[k]!=null && o[k]!=="") p[k]=o[k];
-    });
-    var rem={}; (o.removedImgs||[]).forEach(function(u){ rem[naqaNormImgPath(u)]=1; });
-    if(Array.isArray(o.imgs)){
-      if(naqaIsWipeImgs(p.imgs, o.imgs)) p.imgs=naqaKeepImgs(p.imgs, o.imgs, rem);
-      else p.imgs=o.imgs.map(function(u){ return String(u||"").trim(); }).filter(Boolean).slice(0,6);
-    } else if(o.removedImgs && o.removedImgs.length){
-      p.imgs=(p.imgs||[]).filter(function(u){ return u && !rem[naqaNormImgPath(u)]; });
-    }
+    mergeApplyScalarOverrides(p, o);
+    mergeApplyImgOverrides(p, o);
   });
+}
+function mergeOverrides(map){
+  if(!map) map={};
+  mergeInjectNewProducts(map);
+  mergeApplyExistingProducts(map);
   naqaForceCatalogStock();
   naqaUnhideIfEmptyCatalog();
 }
+
 
 window.naqaHydrateFsImages = function () {
   var cache = window.__naqaFsCache = window.__naqaFsCache || {};

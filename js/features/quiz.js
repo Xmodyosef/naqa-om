@@ -65,61 +65,79 @@ function applyQuizFilters(best) {
   if (typeof render === "function") render();
 }
 
-function paintQuiz() {
-  var body = $("#quizBody"); if (!body) return;
-  if (quizStep >= QUIZ.length) {
-    var scores = {};
-    Object.keys(quizAns).forEach(function (k) {
-      var v = quizAns[k];
-      if (v && isNaN(+v) && v !== "makeup" && v !== "normal") scores[v] = (scores[v] || 0) + 1;
-    });
-    /* type carries weight; goal boosts concern */
-    var type = quizAns.type || "sens";
-    var goal = quizAns.goal || type;
-    var best = goal;
-    if (type === "sens" || type === "dry" || type === "oily" || type === "combo") {
-      /* prefer goal if set, else type */
-      best = goal || type;
-    }
-    if (type === "normal" && goal) best = goal;
-    if (quizAns.time === "makeup") best = "makeup";
-    quizPendingFilters = best;
-
-    var typeLab = (function(){
-      var map = { oily:"دهنية", dry:"جافة", combo:"مختلطة", sens:"حساسة", normal:"عادية" };
-      var mapEn = { oily:"Oily", dry:"Dry", combo:"Combination", sens:"Sensitive", normal:"Normal" };
-      return lang === "en" ? (mapEn[type]||type) : (map[type]||type);
-    })();
-    var title = lang === "en" ? "Your match" : "نتيجتكِ";
-    var sub = best === "makeup"
-      ? (lang === "en" ? "We picked face makeup for you." : "اخترنا لكِ مكياج الوجه.")
-      : (lang === "en"
-        ? ("Skin type: " + typeLab + " · Focus: " + (typeof concernLabel==="function"?concernLabel(best):best))
-        : ("نوع البشرة: " + typeLab + " · التركيز: " + (typeof concernLabel==="function"?concernLabel(best):best)));
-    var rec = products.filter(function (p) {
-      if (p.hidden) return false;
-      if (best === "makeup") return p.cat === "وجه" || p.cat === "شفاه" || p.cat === "عيون";
-      return p.concerns && p.concerns.indexOf(best) >= 0;
-    }).slice(0, 6);
-    if (!rec.length && best !== "makeup") {
-      rec = products.filter(function (p) {
-        return !p.hidden && p.concerns && p.concerns.indexOf(type) >= 0;
-      }).slice(0, 6);
-    }
-    var routine = (typeof routineHTML === "function") ? routineHTML(best === "makeup" ? "sens" : best) : "";
-    body.innerHTML = '<div class="quiz-result"><h3>' + title + "</h3><p>" + sub + "</p>"
-      + routine
-      + '<div class="quiz-rec">' + rec.map(function (p) {
-        var img = (p.imgs && p.imgs[0]) ? ('<img src="'+p.imgs[0]+'" alt="'+esc(pname(p))+'" loading="lazy" decoding="async" width="120" height="90">') : (p.em || "✨");
-        return '<button type="button" class="quiz-p" data-open="' + p.id + '">'
-          + '<span class="quiz-thumb">' + (typeof img === "string" && img.indexOf("<img")===0 ? img : ("<span class=\"quiz-em\">"+img+"</span>")) + "</span>"
-          + "<span" + ((p.imgs && p.imgs[0]) ? ' aria-hidden="true"' : "") + ">" + esc(pname(p)) + "</span><b>" + money(p.price) + "</b></button>";
-      }).join("") + "</div>"
-      + '<button type="button" class="btn btn-primary" id="quizApply">' + (lang === "en" ? "Show products" : "عرض المنتجات") + "</button>"
-      + '<button type="button" class="btn btn-ghost" id="quizClose2">' + (lang === "en" ? "Close" : "إغلاق") + "</button></div>";
-    body.scrollTop = 0;
-    return;
+function quizTypeLabel(type){
+  var map = { oily:"دهنية", dry:"جافة", combo:"مختلطة", sens:"حساسة", normal:"عادية" };
+  var mapEn = { oily:"Oily", dry:"Dry", combo:"Combination", sens:"Sensitive", normal:"Normal" };
+  return lang === "en" ? (mapEn[type]||type) : (map[type]||type);
+}
+function quizScoreAns(){
+  var scores = {};
+  Object.keys(quizAns).forEach(function (k) {
+    var v = quizAns[k];
+    if (v && isNaN(+v) && v !== "makeup" && v !== "normal") scores[v] = (scores[v] || 0) + 1;
+  });
+  return scores;
+}
+function quizPickBest(){
+  quizScoreAns();
+  /* type carries weight; goal boosts concern */
+  var type = quizAns.type || "sens";
+  var goal = quizAns.goal || type;
+  var best = goal;
+  if (type === "sens" || type === "dry" || type === "oily" || type === "combo") {
+    /* prefer goal if set, else type */
+    best = goal || type;
   }
+  if (type === "normal" && goal) best = goal;
+  if (quizAns.time === "makeup") best = "makeup";
+  return { type: type, best: best };
+}
+function quizResultRecs(best, type){
+  var rec = products.filter(function (p) {
+    if (p.hidden) return false;
+    if (best === "makeup") return p.cat === "وجه" || p.cat === "شفاه" || p.cat === "عيون";
+    return p.concerns && p.concerns.indexOf(best) >= 0;
+  }).slice(0, 6);
+  if (!rec.length && best !== "makeup") {
+    rec = products.filter(function (p) {
+      return !p.hidden && p.concerns && p.concerns.indexOf(type) >= 0;
+    }).slice(0, 6);
+  }
+  return rec;
+}
+function quizResultSub(best, type){
+  var typeLab = quizTypeLabel(type);
+  return best === "makeup"
+    ? (lang === "en" ? "We picked face makeup for you." : "اخترنا لكِ مكياج الوجه.")
+    : (lang === "en"
+      ? ("Skin type: " + typeLab + " · Focus: " + (typeof concernLabel==="function"?concernLabel(best):best))
+      : ("نوع البشرة: " + typeLab + " · التركيز: " + (typeof concernLabel==="function"?concernLabel(best):best)));
+}
+function quizRecHtml(rec){
+  return rec.map(function (p) {
+    var img = (p.imgs && p.imgs[0]) ? ('<img src="'+p.imgs[0]+'" alt="'+esc(pname(p))+'" loading="lazy" decoding="async" width="120" height="90">') : (p.em || "✨");
+    return '<button type="button" class="quiz-p" data-open="' + p.id + '">'
+      + '<span class="quiz-thumb">' + (typeof img === "string" && img.indexOf("<img")===0 ? img : ("<span class=\"quiz-em\">"+img+"</span>")) + "</span>"
+      + "<span" + ((p.imgs && p.imgs[0]) ? ' aria-hidden="true"' : "") + ">" + esc(pname(p)) + "</span><b>" + money(p.price) + "</b></button>";
+  }).join("");
+}
+function paintQuizResult(body){
+  var pick = quizPickBest();
+  var type = pick.type;
+  var best = pick.best;
+  quizPendingFilters = best;
+  var title = lang === "en" ? "Your match" : "نتيجتكِ";
+  var sub = quizResultSub(best, type);
+  var rec = quizResultRecs(best, type);
+  var routine = (typeof routineHTML === "function") ? routineHTML(best === "makeup" ? "sens" : best) : "";
+  body.innerHTML = '<div class="quiz-result"><h3>' + title + "</h3><p>" + sub + "</p>"
+    + routine
+    + '<div class="quiz-rec">' + quizRecHtml(rec) + "</div>"
+    + '<button type="button" class="btn btn-primary" id="quizApply">' + (lang === "en" ? "Show products" : "عرض المنتجات") + "</button>"
+    + '<button type="button" class="btn btn-ghost" id="quizClose2">' + (lang === "en" ? "Close" : "إغلاق") + "</button></div>";
+  body.scrollTop = 0;
+}
+function paintQuizStep(body){
   var q = QUIZ[quizStep];
   var qtext = lang === "en" ? q.en : q.ar;
   body.innerHTML = '<div class="quiz-step"><div class="quiz-prog">' + (quizStep + 1) + " / " + QUIZ.length + "</div>"
@@ -129,3 +147,12 @@ function paintQuiz() {
     }).join("")
     + '</div><button type="button" class="btn btn-ghost" id="quizClose">' + (lang === "en" ? "Close" : "إغلاق") + "</button></div>";
 }
+function paintQuiz() {
+  var body = $("#quizBody"); if (!body) return;
+  if (quizStep >= QUIZ.length) {
+    paintQuizResult(body);
+    return;
+  }
+  paintQuizStep(body);
+}
+

@@ -31,6 +31,119 @@ function carouselHTML(p, start){
 }
 
 
+function naqaSheetBrowseClick(e){
+  const browse=e.target.closest("[data-unavail-browse]");
+  if(browse){ closeSheet(true); try{ location.hash="#shop"; }catch(err){} return true; }
+  return false;
+}
+function naqaSheetNavClick(e){
+  const nav=e.target.closest("[data-nav]");
+  if(nav){
+    if(typeof window.__naqaNavImg==="function"){ window.__naqaNavImg(+nav.dataset.nav); return true; }
+  }
+  const dot=e.target.closest("[data-dot]");
+  if(dot){
+    if(typeof window.__naqaGoImg==="function"){ window.__naqaGoImg(+dot.dataset.dot); return true; }
+  }
+  const full=e.target.closest("[data-full]");
+  if(full){ openLightbox(full.dataset.full || full.getAttribute("src")); return true; }
+  return false;
+}
+function naqaSheetQtyClick(e){
+  const qbtn=e.target.closest("[data-q]");
+  if(!qbtn) return false;
+  let maxQ=20;
+  if(openProductId!=null){
+    const pp=products.find(x=>Number(x.id)===Number(openProductId));
+    if(pp && pp.stock!=null) maxQ=Math.max(1, Math.min(20, Number(pp.stock)));
+  }
+  if(typeof pickQty==="undefined" || pickQty==null) pickQty=1;
+  pickQty=Math.max(1, Math.min(maxQ, pickQty+(+qbtn.dataset.q||0)));
+  const lab=document.getElementById("pickQty");
+  if(lab) lab.textContent=String(pickQty);
+  return true;
+}
+function naqaSheetWishClick(e){
+  const wish=e.target.closest("[data-wish]");
+  if(!wish) return false;
+  e.preventDefault(); e.stopPropagation();
+  if(typeof toggleWish==="function") toggleWish(+wish.dataset.wish);
+  wish.classList.toggle("on", isWish(+wish.dataset.wish));
+  return true;
+}
+function naqaCartQtyFor(pid){
+  return ((typeof cart!=="undefined" && cart) ? (cart.find(function(i){ return Number(i.id)===pid; })||{}).qty : 0) || 0;
+}
+function naqaAddPairIds(ids){
+  var added=0;
+  ids.forEach(function(pid){
+    var pp=(typeof products!=="undefined" && products) ? products.find(function(x){ return Number(x.id)===pid; }) : null;
+    if(!pp || pp.hidden) return;
+    var before=naqaCartQtyFor(pid);
+    addToCart(pid, 1, true);
+    var after=naqaCartQtyFor(pid);
+    if(after>before) added++;
+  });
+  return added;
+}
+function naqaToastPairResult(added, total){
+  if(typeof toast!=="function") return;
+  if(added===total) toast(lang==="en" ? ("Added "+added+" products") : ("انضاف "+added+" منتجات"));
+  else if(added>0) toast(lang==="en" ? ("Added "+added+" of "+total+" products") : ("انضاف "+added+" من "+total+" منتجات"));
+  else toast(lang==="en" ? "These products are unavailable right now" : "هذه المنتجات غير متاحة حالياً");
+}
+function naqaSheetAddPairClick(e){
+  const pair=e.target.closest("[data-add-pair]");
+  if(!pair) return false;
+  e.preventDefault(); e.stopPropagation();
+  var ids=String(pair.dataset.addPair||"").split(",").map(function(x){ return +x; }).filter(Boolean);
+  var added=naqaAddPairIds(ids);
+  naqaToastPairResult(added, ids.length);
+  try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){}
+  return true;
+}
+function naqaSheetIncClick(e){
+  const inc=e.target.closest("[data-inc]");
+  if(!inc) return false;
+  e.preventDefault(); e.stopPropagation();
+  var it=cart.find(function(i){ return Number(i.id)===Number(inc.dataset.inc); });
+  if(it){
+    var pp=products.find(function(x){ return Number(x.id)===Number(it.id); });
+    if(pp && pp.stock!=null && it.qty>=Number(pp.stock)){
+      if(typeof toast==="function") toast(T("stockLimit"));
+    } else { it.qty++; saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){} }
+  } else {
+    addToCart(+inc.dataset.inc, 1);
+  }
+  return true;
+}
+function naqaSheetDecClick(e){
+  const dec=e.target.closest("[data-dec]");
+  if(!dec) return false;
+  e.preventDefault(); e.stopPropagation();
+  var it2=cart.find(function(i){ return Number(i.id)===Number(dec.dataset.dec); });
+  if(it2){ it2.qty--; if(it2.qty<=0) cart=cart.filter(function(x){ return Number(x.id)!==Number(it2.id); }); }
+  saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){}
+  return true;
+}
+function naqaSheetAddOpenCloseClick(e){
+  const add=e.target.closest("[data-add]");
+  if(add){
+    e.preventDefault(); e.stopPropagation();
+    var q = (typeof pickQty==="number" && pickQty>0) ? pickQty : 1;
+    addToCart(+add.dataset.add, q);
+    return true;
+  }
+  const open=e.target.closest("[data-open]");
+  if(open){ openSheet(+open.dataset.open, "full"); return true; }
+  const brand=e.target.closest("[data-brand]");
+  if(brand && brand.dataset.brand){
+    /* let document brand filter handle it — but ensure add was already checked */
+    return true;
+  }
+  if(e.target.id==="closeSheet" || e.target.closest("#closeSheet")){ closeSheet(); return true; }
+  return false;
+}
 function naqaBindSheetCardClicks(p){
   /* Delegate on #sheet (not #sheetCard): the sticky #sheetActions bar is a
      sibling of the card, so its wish/stepper/open/add buttons must bubble
@@ -38,93 +151,17 @@ function naqaBindSheetCardClicks(p){
   const sheet=document.getElementById("sheet");
   if(!sheet) return;
   sheet.onclick = function(e){
-    const browse=e.target.closest("[data-unavail-browse]");
-    if(browse){ closeSheet(true); try{ location.hash="#shop"; }catch(err){} return; }
-    const nav=e.target.closest("[data-nav]");
-    if(nav){
-      if(typeof window.__naqaNavImg==="function"){ window.__naqaNavImg(+nav.dataset.nav); return; }
-    }
-    const dot=e.target.closest("[data-dot]");
-    if(dot){
-      if(typeof window.__naqaGoImg==="function"){ window.__naqaGoImg(+dot.dataset.dot); return; }
-    }
-    const full=e.target.closest("[data-full]");
-    if(full){ openLightbox(full.dataset.full || full.getAttribute("src")); return; }
-    const qbtn=e.target.closest("[data-q]");
-    if(qbtn){
-      let maxQ=20;
-      if(openProductId!=null){
-        const pp=products.find(x=>Number(x.id)===Number(openProductId));
-        if(pp && pp.stock!=null) maxQ=Math.max(1, Math.min(20, Number(pp.stock)));
-      }
-      if(typeof pickQty==="undefined" || pickQty==null) pickQty=1;
-      pickQty=Math.max(1, Math.min(maxQ, pickQty+(+qbtn.dataset.q||0)));
-      const lab=document.getElementById("pickQty");
-      if(lab) lab.textContent=String(pickQty);
-      return;
-    }
-    const wish=e.target.closest("[data-wish]");
-    if(wish){ e.preventDefault(); e.stopPropagation(); if(typeof toggleWish==="function") toggleWish(+wish.dataset.wish); wish.classList.toggle("on", isWish(+wish.dataset.wish)); return; }
-    const pair=e.target.closest("[data-add-pair]");
-    if(pair){
-      e.preventDefault(); e.stopPropagation();
-      var ids=String(pair.dataset.addPair||"").split(",").map(function(x){ return +x; }).filter(Boolean);
-      var added=0;
-      ids.forEach(function(pid){
-        var pp=(typeof products!=="undefined" && products) ? products.find(function(x){ return Number(x.id)===pid; }) : null;
-        if(!pp || pp.hidden) return;
-        var before=((typeof cart!=="undefined" && cart) ? (cart.find(function(i){ return Number(i.id)===pid; })||{}).qty : 0) || 0;
-        addToCart(pid, 1, true);
-        var after=((typeof cart!=="undefined" && cart) ? (cart.find(function(i){ return Number(i.id)===pid; })||{}).qty : 0) || 0;
-        if(after>before) added++;
-      });
-      if(typeof toast==="function"){
-        if(added===ids.length) toast(lang==="en" ? ("Added "+added+" products") : ("انضاف "+added+" منتجات"));
-        else if(added>0) toast(lang==="en" ? ("Added "+added+" of "+ids.length+" products") : ("انضاف "+added+" من "+ids.length+" منتجات"));
-        else toast(lang==="en" ? "These products are unavailable right now" : "هذه المنتجات غير متاحة حالياً");
-      }
-      try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){}
-      return;
-    }
-    const inc=e.target.closest("[data-inc]");
-    if(inc){
-      e.preventDefault(); e.stopPropagation();
-      var it=cart.find(function(i){ return Number(i.id)===Number(inc.dataset.inc); });
-      if(it){
-        var pp=products.find(function(x){ return Number(x.id)===Number(it.id); });
-        if(pp && pp.stock!=null && it.qty>=Number(pp.stock)){
-          if(typeof toast==="function") toast(T("stockLimit"));
-        } else { it.qty++; saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){} }
-      } else {
-        addToCart(+inc.dataset.inc, 1);
-      }
-      return;
-    }
-    const dec=e.target.closest("[data-dec]");
-    if(dec){
-      e.preventDefault(); e.stopPropagation();
-      var it2=cart.find(function(i){ return Number(i.id)===Number(dec.dataset.dec); });
-      if(it2){ it2.qty--; if(it2.qty<=0) cart=cart.filter(function(x){ return Number(x.id)!==Number(it2.id); }); }
-      saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){}
-      return;
-    }
-    const add=e.target.closest("[data-add]");
-    if(add){
-      e.preventDefault(); e.stopPropagation();
-      var q = (typeof pickQty==="number" && pickQty>0) ? pickQty : 1;
-      addToCart(+add.dataset.add, q);
-      return;
-    }
-    const open=e.target.closest("[data-open]");
-    if(open){ openSheet(+open.dataset.open, "full"); return; }
-    const brand=e.target.closest("[data-brand]");
-    if(brand && brand.dataset.brand){
-      /* let document brand filter handle it — but ensure add was already checked */
-      return;
-    }
-    if(e.target.id==="closeSheet" || e.target.closest("#closeSheet")){ closeSheet(); return; }
+    if(naqaSheetBrowseClick(e)) return;
+    if(naqaSheetNavClick(e)) return;
+    if(naqaSheetQtyClick(e)) return;
+    if(naqaSheetWishClick(e)) return;
+    if(naqaSheetAddPairClick(e)) return;
+    if(naqaSheetIncClick(e)) return;
+    if(naqaSheetDecClick(e)) return;
+    if(naqaSheetAddOpenCloseClick(e)) return;
   };
 }
+
 
 function bindCarousel(p){
   const track=$("#carTrack");

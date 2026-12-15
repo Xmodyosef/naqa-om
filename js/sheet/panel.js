@@ -359,7 +359,7 @@ async function openSheet(id, mode, reset){
 }
 
 
-function closeSheet(fromRoute){
+function hideOpenLightbox(){
   /* Lightbox above the sheet owns the top history entry; hiding it here
      must count that entry so the chain exit below lands on the page. */
   var lbExtra=0;
@@ -371,6 +371,9 @@ function closeSheet(fromRoute){
     if(window.naqaScrollLock) naqaScrollLock.unlock();
     if(window.__naqaLayerEntry==="lightbox"){ window.__naqaLayerEntry=""; lbExtra=1; }
   }
+  return lbExtra;
+}
+function hideProductSheet(){
   $("#sheet").classList.remove("show");
   const shx=$("#sheet"); if(shx) shx.setAttribute("aria-modal","false");
   $("#sheet").classList.remove("qv");
@@ -380,29 +383,46 @@ function closeSheet(fromRoute){
   document.title=T("docTitle");
   const card=$("#sheetCard");
   if(card){ card.style.transform=""; card.style.transition=""; }
-  if(!fromRoute && (typeof isProductLocation==="function" ? isProductLocation() : (typeof isProductPath==="function" && isProductPath()))){
-    if((window.__naqaProductPushes||0)>0){
-      /* Explicit close exits the whole in-session product chain in one
-         step (back/swipe steps product-by-product instead). Depth is
-         exact, so go(-depth) lands on the page below the first product. */
-      var pushes=window.__naqaProductPushes+lbExtra;
-      window.__naqaProductPushes=0;
-      try{ history.go(-pushes); }catch(e){}
-    } else {
-      /* Deep entry (external link / barcode page): back() would leave the
-         store, so land on the shop instead. */
-      try{
-        var base=(typeof siteBasePath==="function")?siteBasePath():"/";
-        naqaNavR({naqa:"home"}, "", base+"#shop");
-      }catch(e){}
-      try{ if(typeof applyRoute==="function") applyRoute(); }catch(e){}
-    }
-  }
+}
+function onProductPage(){
+  return typeof isProductLocation==="function" ? isProductLocation() : (typeof isProductPath==="function" && isProductPath());
+}
+function exitProductChain(lbExtra){
+  /* Explicit close exits the whole in-session product chain in one
+     step (back/swipe steps product-by-product instead). Depth is
+     exact, so go(-depth) lands on the page below the first product. */
+  var pushes=window.__naqaProductPushes+lbExtra;
+  window.__naqaProductPushes=0;
+  try{ history.go(-pushes); }catch(e){}
+}
+function landOnShop(){
+  /* Deep entry (external link / barcode page): back() would leave the
+     store, so land on the shop instead. */
+  try{
+    var base=(typeof siteBasePath==="function")?siteBasePath():"/";
+    naqaNavR({naqa:"home"}, "", base+"#shop");
+  }catch(e){}
+  try{ if(typeof applyRoute==="function") applyRoute(); }catch(e){}
+}
+function leaveProductRoute(fromRoute, lbExtra){
+  if(fromRoute) return;
+  if(!onProductPage()) return;
+  if((window.__naqaProductPushes||0)>0){ exitProductChain(lbExtra); return; }
+  landOnShop();
+}
+function scheduleShopScrollRestore(){
   setTimeout(function(){
     if(typeof isProductLocation==="function" ? isProductLocation() : false) return;
     if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll();
   }, 0);
 }
+function closeSheet(fromRoute){
+  var lbExtra=hideOpenLightbox();
+  hideProductSheet();
+  leaveProductRoute(fromRoute, lbExtra);
+  scheduleShopScrollRestore();
+}
+
 
 function openLightbox(src){
   if(!src) return;

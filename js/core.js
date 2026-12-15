@@ -216,126 +216,153 @@ function productHref(p){
   var key=productRouteKey(p);
   return location.origin + siteBasePath() + (key?("?sku="+key):"");
 }
-function applyRoute(){
-  try{ var __h=(location.hash||"").replace(/^#/,""); if(__h==="brands"){ if(typeof openBrandsPanel==="function") openBrandsPanel(); return; } if(__h==="sections"){ if(typeof openCatsPanel==="function") openCatsPanel(); return; } if(document.body.classList.contains("brands-open") && __h!=="brands" && __h.indexOf("b/")!==0){ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); } if(document.body.classList.contains("cats-open") && __h!=="sections"){ if(typeof closeCatsPanel==="function") closeCatsPanel(true); } }catch(__e){}
-
-  /* Product lives on the store URL: ?sku=BARCODE (also legacy path or #) */
-  var searchKey=productKeyFromSearch();
-  var pathKey=productKeyFromPath();
-  const h=routeHash();
+function applyRoutePanels(){
+  try{
+    var __h=(location.hash||"").replace(/^#/,"");
+    if(__h==="brands"){
+      if(typeof openBrandsPanel==="function") openBrandsPanel();
+      return "stop";
+    }
+    if(__h==="sections"){
+      if(typeof openCatsPanel==="function") openCatsPanel();
+      return "stop";
+    }
+    if(document.body.classList.contains("brands-open") && __h!=="brands" && __h.indexOf("b/")!==0){
+      if(typeof closeBrandsPanel==="function") closeBrandsPanel(true);
+    }
+    if(document.body.classList.contains("cats-open") && __h!=="sections"){
+      if(typeof closeCatsPanel==="function") closeCatsPanel(true);
+    }
+  }catch(__e){}
+  return "";
+}
+function assembleProductKey(searchKey, pathKey, h){
   var prodKey=searchKey||null;
   if(!prodKey && pathKey) prodKey=pathKey;
   if(!prodKey){
     if(h.indexOf("p/")===0) prodKey=h.slice(2);
     else if(!isReservedRoute(h)) prodKey=h;
   }
-  if(prodKey){
-    const prod=findProductByRoute(prodKey);
-    if(prod){
-      const id=prod.id;
-      if(openProductId!==id || !$("#sheet").classList.contains("show")){
-        var __os=openSheet(id,"full",true);
-        if(__os && __os.catch) __os.catch(function(){ try{ document.documentElement.classList.remove("sku-boot"); }catch(e){} });
-      }
-      try{
-        var want=productRouteKey(prod);
-        var need=siteBasePath()+"?sku="+want;
-        var cur=location.pathname+(location.search||"");
-        var basePath=siteBasePath();
-        /* always pin the address bar to the store + ?sku= so assets resolve */
-        if(cur.replace(/\/+$/,"")!==(basePath+"?sku="+want).replace(/\/+$/,"") || location.hash){
-          naqaNavR({naqa:"product",id:prod.id,sku:prod.sku||"",depth:(history.state && history.state.naqa==="product" && typeof history.state.depth==="number") ? history.state.depth : (window.__naqaProductPushes||0)}, "", need);
-        }
-      }catch(e){}
-      return;
+  return prodKey;
+}
+function pinProductAddress(prod){
+  try{
+    var want=productRouteKey(prod);
+    var need=siteBasePath()+"?sku="+want;
+    var cur=location.pathname+(location.search||"");
+    var basePath=siteBasePath();
+    /* always pin the address bar to the store + ?sku= so assets resolve */
+    if(cur.replace(/\/+$/,"")!==(basePath+"?sku="+want).replace(/\/+$/,"") || location.hash){
+      naqaNavR({naqa:"product",id:prod.id,sku:prod.sku||"",depth:(history.state && history.state.naqa==="product" && typeof history.state.depth==="number") ? history.state.depth : (window.__naqaProductPushes||0)}, "", need);
     }
+  }catch(e){}
+}
+function openRoutedProduct(prodKey){
+  if(!prodKey) return false;
+  const prod=findProductByRoute(prodKey);
+  if(!prod) return false;
+  const id=prod.id;
+  if(openProductId!==id || !$("#sheet").classList.contains("show")){
+    var __os=openSheet(id,"full",true);
+    if(__os && __os.catch) __os.catch(function(){ try{ document.documentElement.classList.remove("sku-boot"); }catch(e){} });
   }
-  if($("#sheet").classList.contains("show")) closeSheet(true);
-  try{ if(typeof naqaReleasePageScroll==="function") naqaReleasePageScroll(); }catch(e){}
-  // Search results: #q/keyword
-  if(h.indexOf("shelf/")===0){
-    var sk=h.slice(6);
-    catalogBrowse=true; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCat="all";
-    if(sk==="hot"){ window.__naqaShelfFilter="hot"; currentSort="new"; }
-    else if(sk==="off"){ window.__naqaShelfFilter="off"; currentSort="off"; }
-    else { window.__naqaShelfFilter=""; }
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
-    render();
-    return;
-  }
-  if(h==="products" || h==="all"){
-    catalogBrowse=true; window.__naqaShelfFilter=""; currentCat="all"; currentBrand=""; query="";
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
-    render();
-    return;
-  }
-  if(h.indexOf("cat/")===0){
-    var cid=h.slice(4);
-    if(cid==="off") cid="eoy";
-    var chip=window.__naqaSectionChip||"";
-    var map=window.NAQA_SECTION_PAGE||{};
-    if(map[chip]!==cid) window.__naqaSectionChip="";
-    currentCatalog=cid; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCat="all";
-    window.__naqaShelfFilter=""; catalogBrowse=true;
-    var s=$("#search"); if(s) s.value="";
-    var catDef=typeof catalogById==="function"?catalogById(cid):null;
-    if(catDef && catDef.sort) currentSort=catDef.sort;
-    render();
-    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
-    return;
-  }
-  if(h==="shop" || h==="" || h==="top"){
-    catalogBrowse=false; window.__naqaShelfFilter=""; currentCat="all"; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCatalog="";
-    window.__naqaSectionChip="";
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
-    const s=$("#search"); if(s) s.value="";
-    const clr=$("#searchClear"); if(clr) clr.hidden=true;
-    render();
-    return;
-  }
+  pinProductAddress(prod);
+  return true;
+}
+function markAllCatChips(){
+  document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
+}
+function routeShelf(h){
+  if(h.indexOf("shelf/")!==0) return false;
+  var sk=h.slice(6);
+  catalogBrowse=true; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCat="all";
+  if(sk==="hot"){ window.__naqaShelfFilter="hot"; currentSort="new"; }
+  else if(sk==="off"){ window.__naqaShelfFilter="off"; currentSort="off"; }
+  else { window.__naqaShelfFilter=""; }
+  markAllCatChips();
+  render();
+  return true;
+}
+function routeProductsAll(h){
+  if(!(h==="products" || h==="all")) return false;
+  catalogBrowse=true; window.__naqaShelfFilter=""; currentCat="all"; currentBrand=""; query="";
+  markAllCatChips();
+  render();
+  return true;
+}
+function routeCatalog(h){
+  if(h.indexOf("cat/")!==0) return false;
+  var cid=h.slice(4);
+  if(cid==="off") cid="eoy";
+  var chip=window.__naqaSectionChip||"";
+  var map=window.NAQA_SECTION_PAGE||{};
+  if(map[chip]!==cid) window.__naqaSectionChip="";
+  currentCatalog=cid; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCat="all";
+  window.__naqaShelfFilter=""; catalogBrowse=true;
+  var s=$("#search"); if(s) s.value="";
+  var catDef=typeof catalogById==="function"?catalogById(cid):null;
+  if(catDef && catDef.sort) currentSort=catDef.sort;
+  render();
+  if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
+  return true;
+}
+function routeShopHome(h){
+  if(!(h==="shop" || h==="" || h==="top")) return false;
+  catalogBrowse=false; window.__naqaShelfFilter=""; currentCat="all"; currentBrand=""; currentConcern=""; wishView=false; query=""; currentCatalog="";
+  window.__naqaSectionChip="";
+  markAllCatChips();
+  const s=$("#search"); if(s) s.value="";
+  const clr=$("#searchClear"); if(clr) clr.hidden=true;
+  render();
+  return true;
+}
+function routeSearch(h){
   /* W-26: ?q=keyword is a search route too (shared links, SEO sitelinks) */
   var __qp = "";
   try{ __qp = new URLSearchParams(location.search||"").get("q") || ""; }catch(e){}
-  if(h.indexOf("q/")===0 || __qp){
-    const raw=h.indexOf("q/")===0 ? h.slice(2) : __qp;
-    query=raw;
-    currentCat="all"; currentBrand=""; currentConcern=""; wishView=false; catalogBrowse=true; window.__naqaShelfFilter="";
-    const s=$("#search"); if(s) s.value=query;
-    const clr=$("#searchClear"); if(clr) clr.hidden=!query;
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
-    render();
-    if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return; }
-    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
-    return;
+  if(!(h.indexOf("q/")===0 || __qp)) return false;
+  const raw=h.indexOf("q/")===0 ? h.slice(2) : __qp;
+  query=raw;
+  currentCat="all"; currentBrand=""; currentConcern=""; wishView=false; catalogBrowse=true; window.__naqaShelfFilter="";
+  const s=$("#search"); if(s) s.value=query;
+  const clr=$("#searchClear"); if(clr) clr.hidden=!query;
+  markAllCatChips();
+  render();
+  if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return true; }
+  if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
+  return true;
+}
+function routeBrand(h){
+  if(h.indexOf("b/")!==0) return false;
+  currentBrand=h.slice(2); currentCat="all"; query=""; catalogBrowse=true; window.__naqaShelfFilter=""; currentCatalog="";
+  const s=$("#search"); if(s) s.value="";
+  markAllCatChips();
+  render();
+  if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return true; }
+  if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
+  return true;
+}
+function routeSection(h){
+  if(h.indexOf("c/")!==0) return false;
+  var sec=h.slice(2);
+  var mapped=(window.NAQA_SECTION_PAGE||{})[sec];
+  currentBrand=""; query=""; wishView=false; window.__naqaShelfFilter=""; catalogBrowse=true;
+  const s2=$("#search"); if(s2) s2.value="";
+  if(mapped){
+    window.__naqaSectionChip=sec;
+    currentCatalog=mapped; currentCat="all";
+    var def=typeof catalogById==="function"?catalogById(mapped):null;
+    if(def && def.sort) currentSort=def.sort;
+  } else {
+    window.__naqaSectionChip="";
+    currentCatalog=""; currentCat=sec;
   }
-  if(h.indexOf("b/")===0){
-    currentBrand=h.slice(2); currentCat="all"; query=""; catalogBrowse=true; window.__naqaShelfFilter=""; currentCatalog="";
-    const s=$("#search"); if(s) s.value="";
-    document.querySelectorAll("#cats [data-cat]").forEach(x=>x.classList.toggle("on", x.dataset.cat==="all"));
-    render();
-    if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return; }
-    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
-    return;
-  }
-  if(h.indexOf("c/")===0){
-    var sec=h.slice(2);
-    var mapped=(window.NAQA_SECTION_PAGE||{})[sec];
-    currentBrand=""; query=""; wishView=false; window.__naqaShelfFilter=""; catalogBrowse=true;
-    const s2=$("#search"); if(s2) s2.value="";
-    if(mapped){
-      window.__naqaSectionChip=sec;
-      currentCatalog=mapped; currentCat="all";
-      var def=typeof catalogById==="function"?catalogById(mapped):null;
-      if(def && def.sort) currentSort=def.sort;
-    } else {
-      window.__naqaSectionChip="";
-      currentCatalog=""; currentCat=sec;
-    }
-    render();
-    if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return; }
-    if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
-    return;
-  }
+  render();
+  if(window.__naqaReturnY != null){ if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll(); return true; }
+  if(typeof naqaOpenPageTop==="function") naqaOpenPageTop(); else window.scrollTo(0,0);
+  return true;
+}
+function routeTail(h){
   // shop/products: never auto-scroll here — was fighting user scroll + causing image thrash
   if(h==="shop"||h==="products"||h===""||h==="top"){
     if(window.__naqaReturnY != null && typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll();
@@ -343,6 +370,24 @@ function applyRoute(){
   }
   if(window.__naqaReturnY != null && typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll();
 }
+function applyRoute(){
+  if(applyRoutePanels()==="stop") return;
+
+  /* Product lives on the store URL: ?sku=BARCODE (also legacy path or #) */
+  var searchKey=productKeyFromSearch();
+  var pathKey=productKeyFromPath();
+  const h=routeHash();
+  if(openRoutedProduct(assembleProductKey(searchKey, pathKey, h))) return;
+  if($("#sheet").classList.contains("show")) closeSheet(true);
+  try{ if(typeof naqaReleasePageScroll==="function") naqaReleasePageScroll(); }catch(e){}
+  // Search results: #q/keyword
+  var steps=[routeShelf, routeProductsAll, routeCatalog, routeShopHome, routeSearch, routeBrand, routeSection];
+  for(var i=0;i<steps.length;i++){
+    if(steps[i](h)) return;
+  }
+  routeTail(h);
+}
+
 
 const products=(window.NAQA_PRODUCTS||[]).map(p=>Object.assign({imgs:[]},p));
 /** Merge lazy product copy (desc/use/skin) after first paint. */

@@ -439,79 +439,98 @@ function showInvoice(order){
   var cancel=$("#checkoutCancel");
   if(cancel) cancel.textContent = lang==="en" ? "Close" : "إغلاق";
 }
-function sendCheckout(){
-  /* A blocked WhatsApp popup leaves one pending order; never create a second one. */
-  if(window.__naqaPendingWhatsApp){
-    const pending=window.__naqaPendingWhatsApp;
-    const done=$("#orderDone");
-    if(done && !done.querySelector("#orderWhatsAppFallback")){
-      done.hidden=false;
-      done.innerHTML=(lang==="en"
-        ? ("Order <b>"+pending.orderNo+"</b> is ready. <a href='"+esc(pending.url)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>Tap here to open WhatsApp</a>. Your cart is still saved.")
-        : ("الطلب <b>"+pending.orderNo+"</b> جاهز. <a href='"+esc(pending.url)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>اضغطي هنا لفتح واتساب</a>. سلتك محفوظة."));
-      const fallback=done.querySelector("#orderWhatsAppFallback");
-      if(fallback) fallback.addEventListener("click",function(event){
-        event.preventDefault();
-        const retry=window.open(pending.url,"_blank");
-        if(!retry) return;
-        window.__naqaPendingWhatsApp=null;
-        cart=[];
-        try{ saveCart(); }catch(e){}
-        try{ renderCart(); }catch(e){}
-        showInvoice(pending.order);
-      });
+function bindWhatsAppFallback(done, html, url, order, toastOnBlock){
+  done.hidden=false;
+  done.innerHTML=html;
+  const fallback=done.querySelector("#orderWhatsAppFallback");
+  if(fallback) fallback.addEventListener("click",function(event){
+    event.preventDefault();
+    const retry=window.open(url,"_blank");
+    if(!retry){
+      if(toastOnBlock && typeof toast==="function") toast(lang==="en"?"Allow pop-ups, then tap the WhatsApp link again":"اسمحي بالنوافذ المنبثقة ثم اضغطي رابط واتساب مرة أخرى");
+      return;
     }
-    return;
+    window.__naqaPendingWhatsApp=null;
+    cart=[];
+    try{ saveCart(); }catch(e){}
+    try{ renderCart(); }catch(e){}
+    showInvoice(order);
+  });
+}
+function resumePendingWhatsApp(){
+  /* A blocked WhatsApp popup leaves one pending order; never create a second one. */
+  if(!window.__naqaPendingWhatsApp) return false;
+  const pending=window.__naqaPendingWhatsApp;
+  const done=$("#orderDone");
+  if(done && !done.querySelector("#orderWhatsAppFallback")){
+    const html=(lang==="en"
+      ? ("Order <b>"+pending.orderNo+"</b> is ready. <a href='"+esc(pending.url)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>Tap here to open WhatsApp</a>. Your cart is still saved.")
+      : ("الطلب <b>"+pending.orderNo+"</b> جاهز. <a href='"+esc(pending.url)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>اضغطي هنا لفتح واتساب</a>. سلتك محفوظة."));
+    bindWhatsAppFallback(done, html, pending.url, pending.order, false);
   }
-  const name=($("#coName")&&$("#coName").value||"").trim();
-  const phone=($("#coPhone")&&$("#coPhone").value||"").trim();
-  const gov=($("#coGov")&&$("#coGov").value||"").trim();
-  const note=($("#coNote")&&$("#coNote").value||"").trim();
-  if(!name){ alert(T("coNeedName")); const el=$("#coName"); if(el) el.focus(); return; }
-  const digits=phone.replace(/\D/g,"");
-  if(digits.length<8){ alert(T("coNeedPhone")); const el=$("#coPhone"); if(el) el.focus(); return; }
-  if(!$("#coRegion") || !$("#coRegion").value){ alert(T("coNeedRegion")||T("coNeedGov")); const el=$("#coRegion"); if(el) el.focus(); return; }
-  if(!gov){ alert(T("coNeedGov")); const el=$("#coPlace"); if(el) el.focus(); return; }
+  return true;
+}
+function checkoutFocusAlert(msg, el){
+  alert(msg);
+  if(el) el.focus();
+  return null;
+}
+function checkoutField(id){
+  const el=$("#"+id);
+  return (el&&el.value||"").trim();
+}
+function checkoutPhoneOk(phone){
+  return phone.replace(/\D/g,"").length>=8;
+}
+function checkoutRegionMissing(){
+  return !$("#coRegion") || !$("#coRegion").value;
+}
+function readCheckoutCustomer(){
+  const name=checkoutField("coName");
+  const phone=checkoutField("coPhone");
+  const gov=checkoutField("coGov");
+  const note=checkoutField("coNote");
+  if(!name) return checkoutFocusAlert(T("coNeedName"), $("#coName"));
+  if(!checkoutPhoneOk(phone)) return checkoutFocusAlert(T("coNeedPhone"), $("#coPhone"));
+  if(checkoutRegionMissing()) return checkoutFocusAlert(T("coNeedRegion")||T("coNeedGov"), $("#coRegion"));
+  if(!gov) return checkoutFocusAlert(T("coNeedGov"), $("#coPlace"));
   const pay=getPayMethod();
-  if(!pay){ alert(T("payNeed")||"اختاري طريقة الدفع"); return; }
-
+  if(!pay){ alert(T("payNeed")||"اختاري طريقة الدفع"); return null; }
+  return {name:name, phone:phone, gov:gov, note:note, pay:pay};
+}
+function checkoutQtyAlert(p, qty){
+  alert(p.stock!=null && Number(p.stock)>=0 && qty>Number(p.stock)
+    ? (lang==="en"?"Only "+Number(p.stock)+" left: "+pname(p):"المتاح فقط "+Number(p.stock)+": "+pname(p))
+    : cartQtyLimitMessage());
+}
+function checkoutPricedLine(p, qty, unit){
+  return {
+    id:p.id, qty:qty, price:unit, brand:p.brand||"", sku:p.sku||"",
+    name:pname(p), nameAr:p.nameAr||"", nameEn:p.nameEn||"",
+    link:(typeof productLink==="function")?productLink(p.id):"",
+    img:(p.imgs&&p.imgs[0])||"", line:unit*qty,
+    was:(p.was!=null && Number(p.was)>unit)?Number(p.was):undefined,
+    taxMode:p.taxMode||"vat5",
+    taxCustom:p.taxMode==="custom"?Number(p.taxCustom):undefined
+  };
+}
+function priceCheckoutLines(){
   /* Reprice from live catalog — never trust cart line prices (could be tampered via localStorage). */
   const priced=[];
   for(let k=0;k<cart.length;k++){
     const i=cart[k];
     const p=products.find(x=>x.id===i.id);
-    if(!p || p.hidden){ alert(lang==="en"?"A product is unavailable. Refresh and try again.":"منتج غير متاح. حدّثي الصفحة وحاولي."); return; }
+    if(!p || p.hidden){ alert(lang==="en"?"A product is unavailable. Refresh and try again.":"منتج غير متاح. حدّثي الصفحة وحاولي."); return null; }
     const qty=Number(i.qty);
-    if(!cartQtyAllowed(p, qty)){
-      alert(p.stock!=null && Number(p.stock)>=0 && qty>Number(p.stock)
-        ? (lang==="en"?"Only "+Number(p.stock)+" left: "+pname(p):"المتاح فقط "+Number(p.stock)+": "+pname(p))
-        : cartQtyLimitMessage());
-      return;
-    }
+    if(!cartQtyAllowed(p, qty)){ checkoutQtyAlert(p, qty); return null; }
     const unit=Number(p.price);
-    if(!(unit>0)){ alert(lang==="en"?"Invalid price. Contact the store.":"سعر غير صالح. تواصلي مع المتجر."); return; }
-    priced.push({
-      id:p.id, qty:qty, price:unit, brand:p.brand||"", sku:p.sku||"",
-      name:pname(p), nameAr:p.nameAr||"", nameEn:p.nameEn||"",
-      link:(typeof productLink==="function")?productLink(p.id):"",
-      img:(p.imgs&&p.imgs[0])||"", line:unit*qty,
-      was:(p.was!=null && Number(p.was)>unit)?Number(p.was):undefined,
-      taxMode:p.taxMode||"vat5",
-      taxCustom:p.taxMode==="custom"?Number(p.taxCustom):undefined
-    });
+    if(!(unit>0)){ alert(lang==="en"?"Invalid price. Contact the store.":"سعر غير صالح. تواصلي مع المتجر."); return null; }
+    priced.push(checkoutPricedLine(p, qty, unit));
   }
-  if(!priced.length){ alert(T("alertEmpty")); return; }
-
-  const sub=priced.reduce((s,x)=>s+x.line,0);
-  const b=feeBreakdown(sub, pay);
-  const ship=b.shipping, grand=b.grand, delivery=b.delivery, codFee=b.codFee;
-  const orderNo=(typeof makeOrderNo==="function")?makeOrderNo():("NQ-"+Date.now());
-  const payLabel=pay==="transfer"
-    ?(lang==="en"?"Bank account (manual) · awaiting proof of payment":"حساب بنكي يدوي · بانتظار إثبات الدفع")
-    :(lang==="en"?"Cash on delivery (unpaid)":"دفع عند الاستلام (غير مدفوع)");
-
-  const bankName=bankNameVal();
-  const bankIban=bankIbanVal();
+  if(!priced.length){ alert(T("alertEmpty")); return null; }
+  return priced;
+}
+function checkoutBankBlock(pay, bankName, bankIban){
   let bankBlock="";
   if(pay==="transfer"){
     if(bankName || bankIban){
@@ -524,21 +543,30 @@ function sendCheckout(){
         : ("\nالحساب البنكي: غير مضاف بعد — اسألي المتجر عن الرقم (أضيفيه في الإعدادات)");
     }
   }
-
-  const order={
-    id:orderNo, at:new Date().toISOString(), status:"new",
-    name:name, phone:phone, area:gov, note:note,
-    payment:pay, paymentLabel:payLabel, paid:false, paymentStatus:pay==="transfer"?"pending":"cod",
-    subtotal:sub, delivery:delivery, codFee:codFee, shipping:ship, total:grand,
+  return bankBlock;
+}
+function checkoutOrderVat(priced, grand){
+  return (typeof cartVatFromLines==="function"
+    ? cartVatFromLines(priced.map(function(x){ return {price:x.price, qty:x.qty, taxMode:x.taxMode, taxCustom:x.taxCustom}; }))
+    : (typeof vatOf==="function"?vatOf(grand):0));
+}
+function buildCheckoutOrder(f){
+  const payLabel=f.pay==="transfer"
+    ?(lang==="en"?"Bank account (manual) · awaiting proof of payment":"حساب بنكي يدوي · بانتظار إثبات الدفع")
+    :(lang==="en"?"Cash on delivery (unpaid)":"دفع عند الاستلام (غير مدفوع)");
+  return {
+    id:f.orderNo, at:new Date().toISOString(), status:"new",
+    name:f.name, phone:f.phone, area:f.gov, note:f.note,
+    payment:f.pay, paymentLabel:payLabel, paid:false, paymentStatus:f.pay==="transfer"?"pending":"cod",
+    subtotal:f.sub, delivery:f.delivery, codFee:f.codFee, shipping:f.ship, total:f.grand,
     vatRate:typeof vatRate==="function"?vatRate():0.05,
-    vat:(typeof cartVatFromLines==="function"
-      ? cartVatFromLines(priced.map(function(x){ return {price:x.price, qty:x.qty, taxMode:x.taxMode, taxCustom:x.taxCustom}; }))
-      : (typeof vatOf==="function"?vatOf(grand):0)),
+    vat:checkoutOrderVat(f.priced, f.grand),
     vatInclusive:true, currency:"OMR",
-    items:priced, lang:lang,
-    bankName:bankName||"", bankIban:bankIban||""
+    items:f.priced, lang:lang,
+    bankName:f.bankName||"", bankIban:f.bankIban||""
   };
-
+}
+function checkoutSaveLink(order, priced){
   /* Compact payload for order.html so the seller can save into their admin on their phone. */
   let saveLink="";
   try{
@@ -552,7 +580,9 @@ function sendCheckout(){
     if(base.slice(-1)!=="/") base+="/";
     saveLink=location.origin+base+"order.html#"+raw;
   }catch(e){ saveLink=""; }
-
+  return saveLink;
+}
+function persistCheckoutOrder(order, orderNo){
   const cap=(typeof ORDERS_CAP==="number" && ORDERS_CAP>0)?ORDERS_CAP:300;
   try{
     localStorage.setItem("naqa_last_order", orderNo);
@@ -566,72 +596,100 @@ function sendCheckout(){
   if(typeof window.NAQA_ORDERS_HOOK==="function"){
     try{ window.NAQA_ORDERS_HOOK(order); }catch(e){}
   }
-
-  /* Names and totals only. SKUs and links make a WhatsApp preview banner and look like codes. */
-  const lines=priced.map(function(x, n){
+}
+function checkoutDelLine(o){
+  if(o.b.deliveryWaived) return lang==="en" ? "Delivery: free" : "التوصيل: مجاني";
+  return lang==="en" ? ("Delivery: "+money(o.delivery)) : ("التوصيل: "+money(o.delivery));
+}
+function checkoutCodLine(o){
+  if(o.pay==="transfer" || !(o.codFee>0)) return "";
+  return lang==="en" ? ("\nCash on delivery: "+money(o.codFee)) : ("\nرسوم الاستلام: "+money(o.codFee));
+}
+function checkoutNoteLine(note){
+  if(!note) return "";
+  return lang==="en" ? ("\nNote: "+note) : ("\nملاحظة: "+note);
+}
+function checkoutPayShort(pay){
+  if(pay==="transfer") return lang==="en" ? "Bank transfer — awaiting proof" : "تحويل بنكي — بانتظار الإثبات";
+  return lang==="en" ? "Cash on delivery" : "عند الاستلام";
+}
+function checkoutSaveBlock(saveLink){
+  if(!saveLink) return "";
+  return lang==="en" ? ("\n\nOrder save link (for the store):\n"+saveLink) : ("\n\nرابط حفظ الطلب (للمتجر):\n"+saveLink);
+}
+function checkoutMsgBits(o){
+  const lines=o.priced.map(function(x, n){
     return (n+1)+". "+x.name+"\n   × "+x.qty+"  ·  "+money(x.line);
   }).join("\n");
-  const delLine = b.deliveryWaived
-    ? (lang==="en" ? "Delivery: free" : "التوصيل: مجاني")
-    : (lang==="en" ? ("Delivery: "+money(delivery)) : ("التوصيل: "+money(delivery)));
-  const codLine = (pay==="transfer" || !(codFee>0))
-    ? ""
-    : (lang==="en" ? ("\nCash on delivery: "+money(codFee)) : ("\nرسوم الاستلام: "+money(codFee)));
-  const vatAmt = order.vat!=null?order.vat:(typeof vatOf==="function"?vatOf(grand):0);
-  const noteLine = note
-    ? (lang==="en" ? ("\nNote: "+note) : ("\nملاحظة: "+note))
-    : "";
-  const payShort = pay==="transfer"
-    ? (lang==="en" ? "Bank transfer — awaiting proof" : "تحويل بنكي — بانتظار الإثبات")
-    : (lang==="en" ? "Cash on delivery" : "عند الاستلام");
+  const vatAmt = o.order.vat!=null?o.order.vat:(typeof vatOf==="function"?vatOf(o.grand):0);
+  return {
+    lines:lines, delLine:checkoutDelLine(o), codLine:checkoutCodLine(o), vatAmt:vatAmt,
+    noteLine:checkoutNoteLine(o.note), payShort:checkoutPayShort(o.pay), saveBlock:checkoutSaveBlock(o.saveLink)
+  };
+}
+function checkoutWaMessage(o){
+  /* Names and totals only. SKUs and links make a WhatsApp preview banner and look like codes. */
+  const b=checkoutMsgBits(o);
   /* Structured save link for the store (order.html#): the admin WhatsApp
      import decodes it into a full order with items and fees. It goes last so
      the human-readable order stays first. */
-  const saveBlock = saveLink
-    ? (lang==="en" ? ("\n\nOrder save link (for the store):\n"+saveLink) : ("\n\nرابط حفظ الطلب (للمتجر):\n"+saveLink))
-    : "";
   const msg = lang==="en"
-    ? ("Naqa — new order\n\nOrder "+orderNo+"\n\nName: "+name+"\nPhone: "+phone+"\nArea: "+gov+"\nPayment: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nSubtotal: "+money(sub)+"\n"+delLine+codLine+"\nTotal: "+money(grand)+"\nIncludes 5% VAT ("+money(vatAmt)+")"+(pay==="transfer"?"\nI will transfer and send proof.":"")+saveBlock)
-    : ("نقاء — طلب جديد\n\nرقم الطلب: "+orderNo+"\n\nالاسم: "+name+"\nالجوال: "+phone+"\nالمنطقة: "+gov+"\nالدفع: "+payShort+bankBlock+noteLine+"\n\n"+lines+"\n\nالمجموع: "+money(sub)+"\n"+delLine+codLine+"\nالإجمالي: "+money(grand)+"\nشامل ضريبة ٥٪ ("+money(vatAmt)+")"+(pay==="transfer"?"\nسيتم التحويل وإرسال الإثبات.":"")+saveBlock);
+    ? ("Naqa — new order\n\nOrder "+o.orderNo+"\n\nName: "+o.name+"\nPhone: "+o.phone+"\nArea: "+o.gov+"\nPayment: "+b.payShort+o.bankBlock+b.noteLine+"\n\n"+b.lines+"\n\nSubtotal: "+money(o.sub)+"\n"+b.delLine+b.codLine+"\nTotal: "+money(o.grand)+"\nIncludes 5% VAT ("+money(b.vatAmt)+")"+(o.pay==="transfer"?"\nI will transfer and send proof.":"")+b.saveBlock)
+    : ("نقاء — طلب جديد\n\nرقم الطلب: "+o.orderNo+"\n\nالاسم: "+o.name+"\nالجوال: "+o.phone+"\nالمنطقة: "+o.gov+"\nالدفع: "+b.payShort+o.bankBlock+b.noteLine+"\n\n"+b.lines+"\n\nالمجموع: "+money(o.sub)+"\n"+b.delLine+b.codLine+"\nالإجمالي: "+money(o.grand)+"\nشامل ضريبة ٥٪ ("+money(b.vatAmt)+")"+(o.pay==="transfer"?"\nسيتم التحويل وإرسال الإثبات.":"")+b.saveBlock);
+  return msg;
+}
+function finishBlockedCheckout(done, waUrl, orderNo, grand, order){
+  window.__naqaPendingWhatsApp={url:waUrl,orderNo:orderNo,grand:grand,order:order};
+  if(done){
+    const html=(lang==="en"
+      ? ("Order <b>"+orderNo+"</b> is ready. WhatsApp was blocked by the browser. <a href='"+esc(waUrl)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>Tap here to open WhatsApp</a>. Your cart is still saved.")
+      : ("الطلب <b>"+orderNo+"</b> جاهز، لكن المتصفح منع فتح واتساب. <a href='"+esc(waUrl)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>اضغطي هنا لفتح واتساب</a>. سلتك محفوظة."));
+    bindWhatsAppFallback(done, html, waUrl, order, true);
+  }
+}
+function clearCartAfterWhatsApp(){
+  window.__naqaPendingWhatsApp=null;
+  /* Clear cart only after WhatsApp actually opened. */
+  cart=[];
+  try{ saveCart(); }catch(e){}
+  try{ renderCart(); }catch(e){}
+}
+function sendCheckout(){
+  if(resumePendingWhatsApp()) return;
+  const form=readCheckoutCustomer();
+  if(!form) return;
+  const priced=priceCheckoutLines();
+  if(!priced) return;
+  const sub=priced.reduce((s,x)=>s+x.line,0);
+  const fees=feeBreakdown(sub, form.pay);
+  const orderNo=(typeof makeOrderNo==="function")?makeOrderNo():("NQ-"+Date.now());
+  const bankName=bankNameVal();
+  const bankIban=bankIbanVal();
+  const order=buildCheckoutOrder({
+    name:form.name, phone:form.phone, gov:form.gov, note:form.note, pay:form.pay,
+    priced:priced, sub:sub, delivery:fees.delivery, codFee:fees.codFee, ship:fees.shipping, grand:fees.grand,
+    orderNo:orderNo, bankName:bankName, bankIban:bankIban
+  });
+  const saveLink=checkoutSaveLink(order, priced);
+  persistCheckoutOrder(order, orderNo);
+  const msg=checkoutWaMessage({
+    priced:priced, b:fees, delivery:fees.delivery, pay:form.pay, codFee:fees.codFee, order:order,
+    note:form.note, orderNo:orderNo, name:form.name, phone:form.phone, gov:form.gov,
+    bankBlock:checkoutBankBlock(form.pay, bankName, bankIban),
+    sub:sub, grand:fees.grand, saveLink:saveLink
+  });
   const waUrl="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
   const waWindow=window.open(waUrl, "_blank");
   const done=$("#orderDone");
   if(!waWindow){
     /* Do not empty the cart if Safari blocks the new tab. Keep one pending order
        and provide a user-initiated retry link instead of creating duplicates. */
-    window.__naqaPendingWhatsApp={url:waUrl,orderNo:orderNo,grand:grand,order:order};
-    if(done){
-      done.hidden=false;
-      done.innerHTML=(lang==="en"
-        ? ("Order <b>"+orderNo+"</b> is ready. WhatsApp was blocked by the browser. <a href='"+esc(waUrl)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>Tap here to open WhatsApp</a>. Your cart is still saved.")
-        : ("الطلب <b>"+orderNo+"</b> جاهز، لكن المتصفح منع فتح واتساب. <a href='"+esc(waUrl)+"' id='orderWhatsAppFallback' target='_blank' rel='noopener'>اضغطي هنا لفتح واتساب</a>. سلتك محفوظة."));
-      const fallback=done.querySelector("#orderWhatsAppFallback");
-      if(fallback) fallback.addEventListener("click",function(event){
-        event.preventDefault();
-        const retry=window.open(waUrl,"_blank");
-        if(!retry){
-          if(typeof toast==="function") toast(lang==="en"?"Allow pop-ups, then tap the WhatsApp link again":"اسمحي بالنوافذ المنبثقة ثم اضغطي رابط واتساب مرة أخرى");
-          return;
-        }
-        window.__naqaPendingWhatsApp=null;
-        cart=[];
-        try{ saveCart(); }catch(e){}
-        try{ renderCart(); }catch(e){}
-        showInvoice(order);
-      });
-    }
+    finishBlockedCheckout(done, waUrl, orderNo, fees.grand, order);
     return;
   }
-
-  window.__naqaPendingWhatsApp=null;
-  /* Clear cart only after WhatsApp actually opened. */
-  cart=[];
-  try{ saveCart(); }catch(e){}
-  try{ renderCart(); }catch(e){}
-
+  clearCartAfterWhatsApp();
   if(done){
     done.hidden=false;
     showInvoice(order);
   }
 }
-

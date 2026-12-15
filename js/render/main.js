@@ -292,27 +292,49 @@ function naqaRequestRender(opts) {
     if (typeof render === "function") render();
   }, opts.delay != null ? opts.delay : 32);
 }
-function render(){
-  try { document.documentElement.classList.add("naqa-hydrated"); } catch (e) {}
-  try { if(typeof normalizeCart==="function") normalizeCart(); } catch (e) {}
-
-  applyLang();
+function passCat(p, searching){
+  // أثناء البحث: لا نقيّد بالتصنيف/الماركة المختارة عشان SKU والماركة والكلمات تطلع كل المطابق
+  return searching || currentCat==="all" || p.cat===currentCat;
+}
+function passBrand(p, searching){
+  return searching || !currentBrand || p.brand===currentBrand;
+}
+function passConcern(p, searching){
+  return searching || !currentConcern || (p.concerns&&p.concerns.indexOf(currentConcern)>=0);
+}
+function passWish(p){
+  const viewingWish=(typeof wishView!=="undefined" && wishView);
+  return !viewingWish || (typeof isWish==="function" && isWish(p.id));
+}
+function passPrice(p){
+  return typeof priceOk!=="function" || priceOk(p);
+}
+function passText(p, q, searching){
+  return !searching || productMatchesQuery(p, q);
+}
+function passCatalog(p, searching){
+  return searching || !currentCatalog || typeof catalogMatch!=="function" || catalogMatch(p, currentCatalog);
+}
+function productVisible(p, q, searching){
+  if(p.hidden) return false;
+  if(!passCat(p, searching)) return false;
+  if(!passBrand(p, searching)) return false;
+  if(!passConcern(p, searching)) return false;
+  if(!passWish(p)) return false;
+  if(!passPrice(p)) return false;
+  if(!passText(p, q, searching)) return false;
+  return passCatalog(p, searching);
+}
+function renderVisibleList(){
   const q=query;
   const searching=!!(q && String(q).trim());
-  const list=products.filter(p=>{
-    if(p.hidden) return false;
-    // أثناء البحث: لا نقيّد بالتصنيف/الماركة المختارة عشان SKU والماركة والكلمات تطلع كل المطابق
-    const catOk=searching || currentCat==="all" || p.cat===currentCat;
-    const brandOk=searching || !currentBrand || p.brand===currentBrand;
-    const concernOk=searching || !currentConcern || (p.concerns&&p.concerns.indexOf(currentConcern)>=0);
-    const viewingWish=(typeof wishView!=="undefined" && wishView);
-    const wishOk=!viewingWish || (typeof isWish==="function" && isWish(p.id));
-    const okPrice=typeof priceOk!=="function" || priceOk(p);
-    const textOk=!searching || productMatchesQuery(p, q);
-    const catalogOk=searching || !currentCatalog || typeof catalogMatch!=="function" || catalogMatch(p, currentCatalog);
-    return catOk && brandOk && concernOk && wishOk && okPrice && textOk && catalogOk;
-  });
-  const offOf=p=>(p.was&&p.was>p.price)?(1-p.price/p.was):0;
+  const list=products.filter(function(p){ return productVisible(p, q, searching); });
+  return { q:q, searching:searching, list:list };
+}
+function offOfProduct(p){
+  return (p.was&&p.was>p.price)?(1-p.price/p.was):0;
+}
+function sortRenderedList(list, searching, q){
   list.sort((a,b)=>{
     if(searching){
       const sa=productSearchScore(a,q), sb=productSearchScore(b,q);
@@ -320,18 +342,32 @@ function render(){
     }
     if(currentSort==="price-asc") return a.price-b.price;
     if(currentSort==="price-desc") return b.price-a.price;
-    if(currentSort==="off") return offOf(b)-offOf(a)||a.price-b.price;
+    if(currentSort==="off") return offOfProduct(b)-offOfProduct(a)||a.price-b.price;
     if(currentSort==="wish") return ((typeof isWish==="function"&&isWish(b.id))?0:1)-((typeof isWish==="function"&&isWish(a.id))?0:1)||b.id-a.id;
     return b.id-a.id;
   });
+}
+function renderSearchTitle(searching, q, list){
   // Search results title + clear chip
-  if(searching){
-    const prodH=$("#products");
-    if(prodH && typeof T==="function" && T("searchResults")){
-      prodH.innerHTML=esc(T("searchResults")(q, list.length));
-    }
+  if(!searching) return;
+  const prodH=$("#products");
+  if(prodH && typeof T==="function" && T("searchResults")){
+    prodH.innerHTML=esc(T("searchResults")(q, list.length));
   }
-
+}
+function clearWishChip(){ wishView=false; render(); }
+function clearSearchChip(){
+  query=""; const s=$("#search"); if(s) s.value="";
+  const clr=$("#searchClear"); if(clr) clr.hidden=true;
+  try{ naqaNav({naqa:"shop"}, "", "#shop"); }catch(e){}
+  render();
+}
+function clearBrandChip(){ currentBrand=""; render(); }
+function clearConcernChip(){ currentConcern=""; render(); }
+function clearCatalogChip(){ if(typeof backToCatalogs==="function") backToCatalogs(); else { currentCatalog=""; render(); } }
+function clearBrandHeroChip(){ currentBrand=""; try{ naqaNav({naqa:"shop"},"","#shop"); }catch(e){} render(); }
+function backCatalogsClick(){ if(typeof backToCatalogs==="function") backToCatalogs(); }
+function renderFilterBar(searching, q){
   const bar=$("#brandBar");
   let chips="";
   if(typeof wishView!=="undefined" && wishView) chips+='<button type="button" class="brand-chip" id="clearWish">'+T("saved")+' ×</button>';
@@ -341,117 +377,139 @@ function render(){
   if(currentCatalog) chips+='<button type="button" class="brand-chip" id="clearCatalog">'+esc(typeof catalogLabel==="function"?catalogLabel(currentCatalog):currentCatalog)+' ×</button>';
   if(chips){
     bar.hidden=false; bar.innerHTML=chips;
-    const cw=$("#clearWish"); if(cw) cw.onclick=()=>{ wishView=false; render(); };
-    const cs=$("#clearSearch"); if(cs) cs.onclick=()=>{
-      query=""; const s=$("#search"); if(s) s.value="";
-      const clr=$("#searchClear"); if(clr) clr.hidden=true;
-      try{ naqaNav({naqa:"shop"}, "", "#shop"); }catch(e){}
-      render();
-    };
-    const clear=$("#clearBrand"); if(clear) clear.onclick=()=>{ currentBrand=""; render(); };
-    const cc=$("#clearConcern"); if(cc) cc.onclick=()=>{ currentConcern=""; render(); };
-    const ccat=$("#clearCatalog"); if(ccat) ccat.onclick=()=>{ if(typeof backToCatalogs==="function") backToCatalogs(); else { currentCatalog=""; render(); } };
-  } else { bar.hidden=true; bar.innerHTML=""; }
-  $("#countLabel").textContent=T("count")(list.length);
-  var home = (typeof isHomeCatalogView==="function") ? isHomeCatalogView() : (!query && currentCat==="all" && !currentBrand && !currentConcern && !(typeof wishView!=="undefined" && wishView) && !currentCatalog);
-  try{
-    var hero=$("#catalogHero");
-    if(hero){ hero.hidden=true; hero.innerHTML=""; }
-    var secHead=document.querySelector(".section-head");
-    var priceBar=$("#priceBar");
-    var gridEl=$("#grid");
-    var empty=$("#empty");
-    document.body.classList.toggle("naqa-page", !home);
-    try {
-      var map = window.NAQA_SECTION_PAGE || {};
-      var chip = window.__naqaSectionChip || "";
-      var cid = (typeof currentCatalog !== "undefined" && currentCatalog) ? currentCatalog : "";
-      document.querySelectorAll("#cats [data-cat]").forEach(function(x){
-        var cat = x.dataset.cat;
-        var on = false;
-        if (home) on = cat === "all";
-        else if (chip) on = cat === chip;
-        else if (cid && map[cat] === cid && cat !== "حواجب") on = true;
-        else if (!cid && typeof currentCat !== "undefined") on = cat === currentCat;
-        x.classList.toggle("on", !!on);
-      });
-    } catch (eChip) {}
-    if(home){
-      document.body.classList.add("home-photo");
-      /* Campaign homepage: one swipe banner + product rails (no auto-crawl) */
-      if(secHead) secHead.hidden=true;
-      if(priceBar) priceBar.hidden=true;
-      if(gridEl){ gridEl.innerHTML=""; gridEl.hidden=true; }
-      if(empty) empty.hidden=true;
-    } else {
-      document.body.classList.remove("home-photo");
-      if(secHead) secHead.hidden=false;
-      if(gridEl) gridEl.hidden=false;
-      if(priceBar) priceBar.hidden=false;
-      /* title: catalog / brand / category + back to catalogs */
-      var titleEl=$("#products");
-      if(titleEl && !(query && String(query).trim())){
-        var label;
-        if(typeof wishView!=="undefined" && wishView) label=T("saved");
-        else if(currentCatalog && typeof catalogLabel==="function") label=catalogLabel(currentCatalog);
-        else if(currentBrand) label=(lang==="en"?"Brand · ":"ماركة · ")+currentBrand;
-        else if(currentCat && currentCat!=="all") label=T(catLabel[currentCat]||"all");
-        else label=T("products");
-        var backLab=lang==="en"?"Back":"رجوع";
-        var backBtn='<button type="button" class="cat-back" id="backCatalogs" aria-label="'+(lang==="en"?"Back to catalogs":"رجوع للكتالوجات")+'"><span class="back-ico" aria-hidden="true"></span><span>'+backLab+'</span></button> ';
-        titleEl.innerHTML=backBtn+esc(label);
-        var bk=document.getElementById("backCatalogs");
-        if(bk) bk.onclick=function(){ if(typeof backToCatalogs==="function") backToCatalogs(); };
-      }
-      if(currentCatalog && !query && typeof sectionBannerHTML==="function" && typeof catalogById==="function" && catalogById(currentCatalog)){
-        if(!hero){
-          hero=document.createElement("div");
-          hero.id="catalogHero";
-          if(gridEl && gridEl.parentNode) gridEl.parentNode.insertBefore(hero, gridEl);
-        }
-        hero.className="section-banner-slot";
-        hero.hidden=false;
-        hero.innerHTML=sectionBannerHTML(catalogById(currentCatalog), list, lang==="en", {section:true});
-      }
-      else if(currentBrand && !query && !currentCatalog){
-        if(!hero){
-          hero=document.createElement("div");
-          hero.id="catalogHero";
-          hero.className="catalog-hero catalog-hero-soft";
-          if(gridEl && gridEl.parentNode) gridEl.parentNode.insertBefore(hero, gridEl);
-        }
-        hero.hidden=false;
-        hero.innerHTML='<div class="catalog-hero-inner">'
-          +'<div class="catalog-hero-copy"><b>'+esc(currentBrand)+'</b>'
-          +'<span>'+T("count")(list.length)+'</span></div>'
-          +'<button type="button" class="catalog-hero-clear" id="clearBrandHero">'+(lang==="en"?"Clear":"مسح")+'</button>'
-          +'</div>';
-        var cb=document.getElementById("clearBrandHero");
-        if(cb) cb.onclick=function(){ currentBrand=""; try{ naqaNav({naqa:"shop"},"","#shop"); }catch(e){} render(); };
-      }
-      if(empty){
-        empty.hidden=list.length>0;
-        const catTotal=currentCat==="all"?products.length:products.filter(x=>x.cat===currentCat).length;
-        const soon=currentCat!=="all" && catTotal===0 && !currentCatalog;
-        empty.textContent=soon
-          ? (lang==="en"?"This section is coming soon. The other sections are ready.":"هذا القسم قريباً. باقي الأقسام فيها منتجات.")
-          : ((typeof wishView!=="undefined" && wishView && !list.length)?T("wishEmpty"):T("empty"));
-      }
-      if(typeof renderPriceBar==="function") renderPriceBar();
-      /* W-31: skip the 307-card rebuild when nothing visible changed */
-      var cartQty = {};
-      (typeof cart !== "undefined" ? cart : []).forEach(function(it){ cartQty[it.id] = it.qty; });
-      var gridSig = lang + "|" + list.map(function(p){
-        return p.id + ":" + p.price + ":" + (p.stock == null ? "" : p.stock) + ":" + (p.was || "") + ":" + ((typeof isWish === "function" && isWish(p.id)) ? 1 : 0) + ":" + (cartQty[p.id] || 0);
-      }).join(",");
-      if(gridEl && gridSig !== window.__naqaGridSig){
-        window.__naqaGridSig = gridSig;
-        gridEl.innerHTML=list.map(cardHTML).join("");
-      }
-    }
-  }catch(e){
-    try{ $("#empty").hidden=list.length>0; $("#grid").innerHTML=list.map(cardHTML).join(""); }catch(err){}
+    const cw=$("#clearWish"); if(cw) cw.onclick=clearWishChip;
+    const cs=$("#clearSearch"); if(cs) cs.onclick=clearSearchChip;
+    const clear=$("#clearBrand"); if(clear) clear.onclick=clearBrandChip;
+    const cc=$("#clearConcern"); if(cc) cc.onclick=clearConcernChip;
+    const ccat=$("#clearCatalog"); if(ccat) ccat.onclick=clearCatalogChip;
+    return;
   }
+  bar.hidden=true; bar.innerHTML="";
+}
+function homeCatalogView(){
+  return (typeof isHomeCatalogView==="function") ? isHomeCatalogView() : (!query && currentCat==="all" && !currentBrand && !currentConcern && !(typeof wishView!=="undefined" && wishView) && !currentCatalog);
+}
+function syncSectionChips(home){
+  try {
+    var map = window.NAQA_SECTION_PAGE || {};
+    var chip = window.__naqaSectionChip || "";
+    var cid = (typeof currentCatalog !== "undefined" && currentCatalog) ? currentCatalog : "";
+    document.querySelectorAll("#cats [data-cat]").forEach(function(x){
+      var cat = x.dataset.cat;
+      var on = false;
+      if (home) on = cat === "all";
+      else if (chip) on = cat === chip;
+      else if (cid && map[cat] === cid && cat !== "حواجب") on = true;
+      else if (!cid && typeof currentCat !== "undefined") on = cat === currentCat;
+      x.classList.toggle("on", !!on);
+    });
+  } catch (eChip) {}
+}
+function renderHomeMode(secHead, priceBar, gridEl, empty){
+  document.body.classList.add("home-photo");
+  /* Campaign homepage: one swipe banner + product rails (no auto-crawl) */
+  if(secHead) secHead.hidden=true;
+  if(priceBar) priceBar.hidden=true;
+  if(gridEl){ gridEl.innerHTML=""; gridEl.hidden=true; }
+  if(empty) empty.hidden=true;
+}
+function browseTitleLabel(){
+  if(typeof wishView!=="undefined" && wishView) return T("saved");
+  if(currentCatalog && typeof catalogLabel==="function") return catalogLabel(currentCatalog);
+  if(currentBrand) return (lang==="en"?"Brand · ":"ماركة · ")+currentBrand;
+  if(currentCat && currentCat!=="all") return T(catLabel[currentCat]||"all");
+  return T("products");
+}
+function renderBrowseTitle(){
+  /* title: catalog / brand / category + back to catalogs */
+  var titleEl=$("#products");
+  if(!(titleEl && !(query && String(query).trim()))) return;
+  var label=browseTitleLabel();
+  var backLab=lang==="en"?"Back":"رجوع";
+  var backBtn='<button type="button" class="cat-back" id="backCatalogs" aria-label="'+(lang==="en"?"Back to catalogs":"رجوع للكتالوجات")+'"><span class="back-ico" aria-hidden="true"></span><span>'+backLab+'</span></button> ';
+  titleEl.innerHTML=backBtn+esc(label);
+  var bk=document.getElementById("backCatalogs");
+  if(bk) bk.onclick=backCatalogsClick;
+}
+function ensureCatalogHero(hero, gridEl, className){
+  if(hero) return hero;
+  hero=document.createElement("div");
+  hero.id="catalogHero";
+  if(className) hero.className=className;
+  if(gridEl && gridEl.parentNode) gridEl.parentNode.insertBefore(hero, gridEl);
+  return hero;
+}
+function renderBrowseHero(hero, gridEl, list){
+  if(currentCatalog && !query && typeof sectionBannerHTML==="function" && typeof catalogById==="function" && catalogById(currentCatalog)){
+    hero=ensureCatalogHero(hero, gridEl, "");
+    hero.className="section-banner-slot";
+    hero.hidden=false;
+    hero.innerHTML=sectionBannerHTML(catalogById(currentCatalog), list, lang==="en", {section:true});
+    return hero;
+  }
+  if(currentBrand && !query && !currentCatalog){
+    hero=ensureCatalogHero(hero, gridEl, "catalog-hero catalog-hero-soft");
+    hero.hidden=false;
+    hero.innerHTML='<div class="catalog-hero-inner">'
+      +'<div class="catalog-hero-copy"><b>'+esc(currentBrand)+'</b>'
+      +'<span>'+T("count")(list.length)+'</span></div>'
+      +'<button type="button" class="catalog-hero-clear" id="clearBrandHero">'+(lang==="en"?"Clear":"مسح")+'</button>'
+      +'</div>';
+    var cb=document.getElementById("clearBrandHero");
+    if(cb) cb.onclick=clearBrandHeroChip;
+  }
+  return hero;
+}
+function renderEmptyNote(empty, list){
+  if(!empty) return;
+  empty.hidden=list.length>0;
+  const catTotal=currentCat==="all"?products.length:products.filter(x=>x.cat===currentCat).length;
+  const soon=currentCat!=="all" && catTotal===0 && !currentCatalog;
+  empty.textContent=soon
+    ? (lang==="en"?"This section is coming soon. The other sections are ready.":"هذا القسم قريباً. باقي الأقسام فيها منتجات.")
+    : ((typeof wishView!=="undefined" && wishView && !list.length)?T("wishEmpty"):T("empty"));
+}
+function productGridSig(list){
+  var cartQty = {};
+  (typeof cart !== "undefined" ? cart : []).forEach(function(it){ cartQty[it.id] = it.qty; });
+  /* W-31: skip the 307-card rebuild when nothing visible changed */
+  return lang + "|" + list.map(function(p){
+    return p.id + ":" + p.price + ":" + (p.stock == null ? "" : p.stock) + ":" + (p.was || "") + ":" + ((typeof isWish === "function" && isWish(p.id)) ? 1 : 0) + ":" + (cartQty[p.id] || 0);
+  }).join(",");
+}
+function renderGridIfChanged(gridEl, list){
+  var gridSig = productGridSig(list);
+  if(!(gridEl && gridSig !== window.__naqaGridSig)) return;
+  window.__naqaGridSig = gridSig;
+  gridEl.innerHTML=list.map(cardHTML).join("");
+}
+function renderBrowseMode(list, hero, secHead, priceBar, gridEl, empty){
+  document.body.classList.remove("home-photo");
+  if(secHead) secHead.hidden=false;
+  if(gridEl) gridEl.hidden=false;
+  if(priceBar) priceBar.hidden=false;
+  renderBrowseTitle();
+  renderBrowseHero(hero, gridEl, list);
+  renderEmptyNote(empty, list);
+  if(typeof renderPriceBar==="function") renderPriceBar();
+  renderGridIfChanged(gridEl, list);
+}
+function paintCatalogBody(home, list){
+  var hero=$("#catalogHero");
+  if(hero){ hero.hidden=true; hero.innerHTML=""; }
+  var secHead=document.querySelector(".section-head");
+  var priceBar=$("#priceBar");
+  var gridEl=$("#grid");
+  var empty=$("#empty");
+  document.body.classList.toggle("naqa-page", !home);
+  syncSectionChips(home);
+  if(home){
+    renderHomeMode(secHead, priceBar, gridEl, empty);
+    return;
+  }
+  renderBrowseMode(list, hero, secHead, priceBar, gridEl, empty);
+}
+function finishRender(){
   renderShelves();
   /* brands grid removed from home */
   if(typeof renderBundles==="function") renderBundles();
@@ -461,6 +519,25 @@ function render(){
   if(window.naqaTheme){ naqaTheme.bind(); naqaTheme.apply(); }
   if(openProductId) openSheet(openProductId, sheetMode, false);
 }
+function render(){
+  try { document.documentElement.classList.add("naqa-hydrated"); } catch (e) {}
+  try { if(typeof normalizeCart==="function") normalizeCart(); } catch (e) {}
+
+  applyLang();
+  var view=renderVisibleList();
+  sortRenderedList(view.list, view.searching, view.q);
+  renderSearchTitle(view.searching, view.q, view.list);
+  renderFilterBar(view.searching, view.q);
+  $("#countLabel").textContent=T("count")(view.list.length);
+  var home = homeCatalogView();
+  try{
+    paintCatalogBody(home, view.list);
+  }catch(e){
+    try{ $("#empty").hidden=view.list.length>0; $("#grid").innerHTML=view.list.map(cardHTML).join(""); }catch(err){}
+  }
+  finishRender();
+}
+
 
 function galleryList(p){
   // up to 5 real photos only (thumbs stay small). Arabic card is separate optional first for AR.

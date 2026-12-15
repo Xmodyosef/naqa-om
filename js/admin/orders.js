@@ -875,6 +875,206 @@
     }, true);
   }
 
+  function keepVisibleOrderSelection() {
+    /* حافظ على التحديد فقط للطلبات الظاهرة حالياً */
+    var keep = {};
+    var filtered = A.getFilteredOrders ? A.getFilteredOrders() : (A.orders || []);
+    var ids = {};
+    filtered.forEach(function (o) { if (o && o.id) ids[o.id] = true; });
+    Object.keys(A.selectedOrderIds || {}).forEach(function (k) {
+      if (A.selectedOrderIds[k] && ids[k]) keep[k] = true;
+    });
+    A.selectedOrderIds = keep;
+  }
+
+  function orderMatchesList(o) {
+    if (A.ordersInRange && !A.ordersInRange(o.at)) return false;
+    if (!(A.orderFilter === "all" || A.normalizeStatus(o.status) === A.orderFilter)) return false;
+    var q = String(A.orderQuery || "").trim().toLowerCase();
+    if (!q) return true;
+    var bits = [o.id, o.name, o.phone, o.city, o.area, o.address, o.note];
+    (o.items || []).forEach(function (it) { bits.push(it.name, it.nameAr, it.sku); });
+    return bits.join(" ").toLowerCase().indexOf(q) >= 0;
+  }
+
+  function orderItemName(it) {
+    return (A.lang === "en" ? (it.nameEn || it.name || it.nameAr) : (it.nameAr || it.name || it.nameEn)) || "";
+  }
+
+  function orderMoney(n) { return A.esc(A.fmtMoney(n)); }
+
+  function orderPriceBit(tax) {
+    if (tax.off > 0) {
+      return '<s class="price-was">' + orderMoney(tax.was) + '</s>'
+        + '<b class="off-mark">−' + tax.off + '%</b>'
+        + '<span>' + orderMoney(tax.unit) + '</span>';
+    }
+    return '<span>' + orderMoney(tax.unit) + '</span>';
+  }
+
+  function orderLineHtml(it) {
+    var name = orderItemName(it);
+    var tax = A.itemTaxView(it);
+    var thumb = it.img ? ('<img src="' + A.esc(it.img) + '" alt="" class="line-thumb">') : "";
+    var priceBit = orderPriceBit(tax);
+    return '<li class="line">' + thumb + '<div class="line-main"><strong>' + A.esc(name) + '</strong>'
+      + '<div class="line-meta">' + priceBit + '<span class="line-qty">×' + A.esc(tax.qty) + '</span>'
+      + '<span class="tax-mark">' + A.esc(tax.mark) + '</span>'
+      + '<span class="tax-amt">' + orderMoney(tax.tax) + '</span></div></div></li>';
+  }
+
+  function orderItemsHtml(o) {
+    if (Array.isArray(o.items) && o.items.length) {
+      return '<ul class="items">' + o.items.map(orderLineHtml).join("") + "</ul>";
+    }
+    if (o.itemsText) return '<pre class="note" style="white-space:pre-wrap">' + A.esc(o.itemsText) + "</pre>";
+    return "";
+  }
+
+  function orderWhen(o) {
+    try {
+      return o.at ? A.fmtDateNum(o.at) : "";
+    } catch (e) { return o.at || ""; }
+  }
+
+  function orderStatusPick(o, st) {
+    return '<select class="status-one ' + A.esc(st) + '" data-st-pick data-oid="' + A.esc(o.id) + '" aria-label="' + A.esc(A.t("statusTo")) + '">'
+      + A.STATUS_ORDER.map(function (k) {
+        return '<option value="' + k + '"' + (st === k ? " selected" : "") + '>' + A.esc(A.statusLabel(k)) + '</option>';
+      }).join("") + '</select>';
+  }
+
+  function orderTotRows(sums) {
+    var totRows = "";
+    if (sums.discount > 0.0005) {
+      totRows += '<div class="tot-row"><span>' + A.t("o_pdfGross") + '</span><b>' + A.esc(A.fmtMoney(sums.gross)) + '</b></div>';
+      totRows += '<div class="tot-row disc"><span>' + A.t("o_disc") + '</span><b>−' + A.esc(A.fmtMoney(sums.discount)) + '</b></div>';
+    }
+    totRows += '<div class="tot-row"><span>' + A.t("o_sub") + '</span><b>' + A.esc(A.fmtMoney(sums.paid)) + '</b></div>';
+    if (sums.del > 0.0005) {
+      totRows += '<div class="tot-row"><span>' + A.t("o_del") + '</span><b>' + A.esc(A.fmtMoney(sums.del)) + '</b></div>';
+    }
+    if (sums.cod > 0.0005) {
+      totRows += '<div class="tot-row"><span>' + A.t("o_cod") + '</span><b>' + A.esc(A.fmtMoney(sums.cod)) + '</b></div>';
+    }
+    totRows += '<div class="tot-row grand"><span>' + A.t("o_grand") + '</span><b>' + A.esc(A.fmtMoney(sums.grand)) + ' ' + A.t("omr") + '</b></div>';
+    if (sums.tax > 0.0005) {
+      totRows += '<div class="tot-row"><span>' + A.esc(((A.t("vatOf") || "") + " " + (A.t("o_pdfVat") || "")).trim()) + '</span><b>' + A.esc(A.fmtMoney(sums.tax)) + '</b></div>';
+    }
+    return totRows;
+  }
+
+  function orderPhoneActions(o, phoneDigits) {
+    if (!phoneDigits) return "";
+    return ('<button type="button" class="mini order-copy-btn" data-copy-phone="' + A.esc(phoneDigits) + '">' + A.esc(A.lang === "en" ? "Copy phone" : "نسخ الجوال") + '</button>')
+      + ('<a class="mini" style="background:#25D366;display:inline-block;color:#fff;text-decoration:none;text-align:center" href="https://wa.me/' + A.esc(phoneDigits) + '" target="_blank" rel="noopener">' + A.t("wa") + '</a>');
+  }
+
+  function orderHoldBtn(o, st) {
+    if (st === "cancel") return "";
+    return '<button type="button" class="mini hold-cancel" data-hold-cancel="' + A.esc(o.id) + '" aria-label="' + A.esc(A.lang === "en" ? "Hold to cancel" : "اضغطي مطوّلاً للإلغاء") + '">'
+      + '<span class="hold-fill" aria-hidden="true"></span>'
+      + '<span class="hold-label">' + A.esc(A.lang === "en" ? "Hold to cancel" : "اضغطي مطوّلاً للإلغاء") + '</span>'
+      + '</button>';
+  }
+
+  function orderActionsHtml(o, st, phoneDigits) {
+    return '<div class="actions">'
+      + (A.payState(o) === "pending" ? ('<button type="button" class="mini" data-pay="' + A.esc(o.id) + '">' + A.t("confirmPay") + '</button>') : "")
+      + ('<button type="button" class="mini order-copy-btn" data-copy-id="' + A.esc(o.id) + '">' + A.esc(A.lang === "en" ? "Copy ID" : "نسخ الرقم") + '</button>')
+      + orderPhoneActions(o, phoneDigits)
+      + orderHoldBtn(o, st)
+      + '</div>';
+  }
+
+  function orderIsOpen(o) {
+    return !!(A.openOrderIds && A.openOrderIds[o.id]);
+  }
+  function orderIsPicked(o) {
+    return !!(A.selectedOrderIds && A.selectedOrderIds[o.id]);
+  }
+  function orderPayFlag(o) {
+    var on = A.isOrderPaid && A.isOrderPaid(o);
+    var label = A.paidLabel ? A.paidLabel(o) : "";
+    return '<span class="pay-flag ' + (on ? "on" : "off") + '">' + A.esc(label) + '</span>';
+  }
+  function orderPayLine(o) {
+    var label = A.paidLabel ? A.paidLabel(o) : A.payText(o);
+    return "<small>" + A.esc(A.t("payLine")) + ": <b>" + A.esc(label) + "</b></small>";
+  }
+  function orderCardHtml(o) {
+    var st = A.normalizeStatus(o.status);
+    var items = orderItemsHtml(o);
+    var when = orderWhen(o);
+    var phoneDigits = String(o.phone || "").replace(/\D/g, "").replace(/^00/, "");
+    var statusPick = orderStatusPick(o, st);
+    var open = orderIsOpen(o);
+    var sums = A.orderTotals(o);
+    var tot = A.fmtMoney(sums.grand) + " " + A.t("omr");
+    var totals = '<div class="order-totals">' + orderTotRows(sums) + '</div>';
+    var picked = orderIsPicked(o);
+    return '<article class="order" data-oid="' + A.esc(o.id) + '">'
+      + '<div class="order-head">'
+      + '<label class="order-pick-lab"><input type="checkbox" class="order-pick" data-oid="' + A.esc(o.id) + '"' + (picked ? " checked" : "") + ' aria-label="select"></label>'
+      + '<button type="button" class="order-id" data-copy-id="' + A.esc(o.id) + '" title="' + A.esc(A.t("copied") || "نسخ") + '">' + A.esc(o.id) + '</button>'
+      + '<button type="button" class="order-sum" data-open-order="' + A.esc(o.id) + '" aria-expanded="' + (open ? "true" : "false") + '">'
+      + '<span class="order-when">' + A.esc(when) + '</span>'
+      + '<b class="order-tot">' + A.esc(tot) + '</b>'
+      + '</button>'
+      + orderPayFlag(o)
+      + statusPick
+      + '</div>'
+      + '<div class="order-body"' + (open ? "" : " hidden") + '>'
+      + "<small>" + A.esc(o.name || "—") + " · " + A.esc(o.phone || "—") + " · " + A.esc(o.area || "—") + "</small>"
+      + orderPayLine(o)
+      + (o.note ? ("<small>" + A.t("note") + ": " + A.esc(o.note) + "</small>") : "")
+      + items
+      + totals
+      + orderActionsHtml(o, st, phoneDigits)
+      + '</div></article>';
+  }
+
+  function orderPageSlice(list) {
+    /* pagination — same control as products */
+    var per = 50;
+    var total = list.length;
+    var pages = Math.max(1, Math.ceil(total / per) || 1);
+    var page = A.orderPage || 1;
+    if (page > pages) page = pages;
+    if (page < 1) page = 1;
+    A.orderPage = page;
+    return {
+      page: page,
+      pages: pages,
+      total: total,
+      slice: list.slice((page - 1) * per, page * per)
+    };
+  }
+
+  function orderPagerHtml(page, pages, total) {
+    if (!(total > 0)) return "";
+    return '<div class="pager naqa-pager" id="ordPager" role="navigation" aria-label="pages">'
+      + '<button type="button" class="pager-btn" data-ord-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">"
+      +   A.esc(A.t("pagePrev") || (A.lang === "en" ? "Previous" : "السابق"))
+      + '</button>'
+      + '<span class="pager-meta"><b>' + page + '</b><span class="pager-sep">/</span>' + pages
+      +   '<span class="pager-dot">·</span><span class="pager-total">' + total + '</span></span>'
+      + '<button type="button" class="pager-btn" data-ord-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">"
+      +   A.esc(A.t("pageNext") || (A.lang === "en" ? "Next" : "التالي"))
+      + '</button>'
+      + '</div>';
+  }
+
+  function paintOrdersEmpty(box, filteredEmpty) {
+    if (!filteredEmpty) {
+      box.innerHTML = '<p class="note">' + A.t("o_empty") + '</p>';
+    } else {
+      var emptyF = A.t("o_emptyFilter") || "";
+      box.innerHTML = emptyF ? ('<p class="note">' + emptyF + '</p>') : "";
+    }
+    try { A.syncExportLabel(); } catch (e0) {}
+  }
+
   A.paintOrders = function (opts) {
     opts = opts || {};
     if (opts.resetPage) A.orderPage = 1;
@@ -886,148 +1086,21 @@
     A.paintStatusBar();
     if (!opts.skipTools) A.ensureOrdersTools();
     else A.syncExportLabel();
-    /* حافظ على التحديد فقط للطلبات الظاهرة حالياً */
-    (function () {
-      var keep = {};
-      var filtered = A.getFilteredOrders ? A.getFilteredOrders() : (A.orders || []);
-      var ids = {};
-      filtered.forEach(function (o) { if (o && o.id) ids[o.id] = true; });
-      Object.keys(A.selectedOrderIds || {}).forEach(function (k) {
-        if (A.selectedOrderIds[k] && ids[k]) keep[k] = true;
-      });
-      A.selectedOrderIds = keep;
-    })();
+    keepVisibleOrderSelection();
     var box = document.getElementById("ordersList");
     if (!box) return;
-    var list = A.orders.filter(function (o) {
-      if (A.ordersInRange && !A.ordersInRange(o.at)) return false;
-      if (!(A.orderFilter === "all" || A.normalizeStatus(o.status) === A.orderFilter)) return false;
-      var q = String(A.orderQuery || "").trim().toLowerCase();
-      if (!q) return true;
-      var bits = [o.id, o.name, o.phone, o.city, o.area, o.address, o.note];
-      (o.items || []).forEach(function (it) { bits.push(it.name, it.nameAr, it.sku); });
-      return bits.join(" ").toLowerCase().indexOf(q) >= 0;
-    });
+    var list = A.orders.filter(orderMatchesList);
     if (!A.orders.length) {
-      box.innerHTML = '<p class="note">' + A.t("o_empty") + '</p>';
-      try { A.syncExportLabel(); } catch (e0) {}
+      paintOrdersEmpty(box, false);
       return;
     }
     if (!list.length) {
-      var emptyF = A.t("o_emptyFilter") || "";
-      box.innerHTML = emptyF ? ('<p class="note">' + emptyF + '</p>') : "";
-      try { A.syncExportLabel(); } catch (e0b) {}
+      paintOrdersEmpty(box, true);
       return;
     }
-    var cardHtml = function (o) {
-      var st = A.normalizeStatus(o.status);
-      var items = "";
-      if (Array.isArray(o.items) && o.items.length) {
-        items = '<ul class="items">' + o.items.map(function (it) {
-          var name = (A.lang === "en" ? (it.nameEn || it.name || it.nameAr) : (it.nameAr || it.name || it.nameEn)) || "";
-          var tax = A.itemTaxView(it);
-          var thumb = it.img ? ('<img src="' + A.esc(it.img) + '" alt="" class="line-thumb">') : "";
-          var money = function (n) { return A.esc(A.fmtMoney(n)); };
-          var priceBit = "";
-          if (tax.off > 0) {
-            priceBit = '<s class="price-was">' + money(tax.was) + '</s>'
-              + '<b class="off-mark">−' + tax.off + '%</b>'
-              + '<span>' + money(tax.unit) + '</span>';
-          } else {
-            priceBit = '<span>' + money(tax.unit) + '</span>';
-          }
-          return '<li class="line">' + thumb + '<div class="line-main"><strong>' + A.esc(name) + '</strong>'
-            + '<div class="line-meta">' + priceBit + '<span class="line-qty">×' + A.esc(tax.qty) + '</span>'
-            + '<span class="tax-mark">' + A.esc(tax.mark) + '</span>'
-            + '<span class="tax-amt">' + money(tax.tax) + '</span></div></div></li>';
-        }).join("") + "</ul>";
-      } else if (o.itemsText) {
-        items = '<pre class="note" style="white-space:pre-wrap">' + A.esc(o.itemsText) + "</pre>";
-      }
-      var when = "";
-      try {
-        when = o.at ? A.fmtDateNum(o.at) : "";
-      } catch (e) { when = o.at || ""; }
-      var phoneDigits = String(o.phone || "").replace(/\D/g, "").replace(/^00/, "");
-      var statusPick = '<select class="status-one ' + A.esc(st) + '" data-st-pick data-oid="' + A.esc(o.id) + '" aria-label="' + A.esc(A.t("statusTo")) + '">'
-        + A.STATUS_ORDER.map(function (k) {
-          return '<option value="' + k + '"' + (st === k ? " selected" : "") + '>' + A.esc(A.statusLabel(k)) + '</option>';
-        }).join("") + '</select>';
-      var open = A.openOrderIds && A.openOrderIds[o.id];
-      var sums = A.orderTotals(o);
-      var tot = A.fmtMoney(sums.grand) + " " + A.t("omr");
-      var totRows = "";
-      if (sums.discount > 0.0005) {
-        totRows += '<div class="tot-row"><span>' + A.t("o_pdfGross") + '</span><b>' + A.esc(A.fmtMoney(sums.gross)) + '</b></div>';
-        totRows += '<div class="tot-row disc"><span>' + A.t("o_disc") + '</span><b>−' + A.esc(A.fmtMoney(sums.discount)) + '</b></div>';
-      }
-      totRows += '<div class="tot-row"><span>' + A.t("o_sub") + '</span><b>' + A.esc(A.fmtMoney(sums.paid)) + '</b></div>';
-      if (sums.del > 0.0005) {
-        totRows += '<div class="tot-row"><span>' + A.t("o_del") + '</span><b>' + A.esc(A.fmtMoney(sums.del)) + '</b></div>';
-      }
-      if (sums.cod > 0.0005) {
-        totRows += '<div class="tot-row"><span>' + A.t("o_cod") + '</span><b>' + A.esc(A.fmtMoney(sums.cod)) + '</b></div>';
-      }
-      totRows += '<div class="tot-row grand"><span>' + A.t("o_grand") + '</span><b>' + A.esc(A.fmtMoney(sums.grand)) + ' ' + A.t("omr") + '</b></div>';
-      if (sums.tax > 0.0005) {
-        totRows += '<div class="tot-row"><span>' + A.esc(((A.t("vatOf") || "") + " " + (A.t("o_pdfVat") || "")).trim()) + '</span><b>' + A.esc(A.fmtMoney(sums.tax)) + '</b></div>';
-      }
-      var totals = '<div class="order-totals">' + totRows + '</div>';
-      var picked = !!(A.selectedOrderIds && A.selectedOrderIds[o.id]);
-      return '<article class="order" data-oid="' + A.esc(o.id) + '">'
-        + '<div class="order-head">'
-        + '<label class="order-pick-lab"><input type="checkbox" class="order-pick" data-oid="' + A.esc(o.id) + '"' + (picked ? " checked" : "") + ' aria-label="select"></label>'
-        + '<button type="button" class="order-id" data-copy-id="' + A.esc(o.id) + '" title="' + A.esc(A.t("copied") || "نسخ") + '">' + A.esc(o.id) + '</button>'
-        + '<button type="button" class="order-sum" data-open-order="' + A.esc(o.id) + '" aria-expanded="' + (open ? "true" : "false") + '">'
-        + '<span class="order-when">' + A.esc(when) + '</span>'
-        + '<b class="order-tot">' + A.esc(tot) + '</b>'
-        + '</button>'
-        + '<span class="pay-flag ' + (A.isOrderPaid && A.isOrderPaid(o) ? "on" : "off") + '">' + A.esc(A.paidLabel ? A.paidLabel(o) : "") + '</span>'
-        + statusPick
-        + '</div>'
-        + '<div class="order-body"' + (open ? "" : " hidden") + '>'
-        + "<small>" + A.esc(o.name || "—") + " · " + A.esc(o.phone || "—") + " · " + A.esc(o.area || "—") + "</small>"
-        + "<small>" + A.esc(A.t("payLine")) + ": <b>" + A.esc(A.paidLabel ? A.paidLabel(o) : A.payText(o)) + "</b></small>"
-        + (o.note ? ("<small>" + A.t("note") + ": " + A.esc(o.note) + "</small>") : "")
-        + items
-        + totals
-        + '<div class="actions">'
-        + (A.payState(o) === "pending" ? ('<button type="button" class="mini" data-pay="' + A.esc(o.id) + '">' + A.t("confirmPay") + '</button>') : "")
-        + ('<button type="button" class="mini order-copy-btn" data-copy-id="' + A.esc(o.id) + '">' + A.esc(A.lang === "en" ? "Copy ID" : "نسخ الرقم") + '</button>')
-        + (phoneDigits ? ('<button type="button" class="mini order-copy-btn" data-copy-phone="' + A.esc(phoneDigits) + '">' + A.esc(A.lang === "en" ? "Copy phone" : "نسخ الجوال") + '</button>') : "")
-        + (phoneDigits ? ('<a class="mini" style="background:#25D366;display:inline-block;color:#fff;text-decoration:none;text-align:center" href="https://wa.me/' + A.esc(phoneDigits) + '" target="_blank" rel="noopener">' + A.t("wa") + '</a>') : "")
-        + (st !== "cancel" ? (
-            '<button type="button" class="mini hold-cancel" data-hold-cancel="' + A.esc(o.id) + '" aria-label="' + A.esc(A.lang === "en" ? "Hold to cancel" : "اضغطي مطوّلاً للإلغاء") + '">'
-            + '<span class="hold-fill" aria-hidden="true"></span>'
-            + '<span class="hold-label">' + A.esc(A.lang === "en" ? "Hold to cancel" : "اضغطي مطوّلاً للإلغاء") + '</span>'
-            + '</button>'
-          ) : "")
-        + '</div></div></article>';
-    };
     list.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });
-    /* pagination — same control as products */
-    var per = 50;
-    var total = list.length;
-    var pages = Math.max(1, Math.ceil(total / per) || 1);
-    var page = A.orderPage || 1;
-    if (page > pages) page = pages;
-    if (page < 1) page = 1;
-    A.orderPage = page;
-    var slice = list.slice((page - 1) * per, page * per);
-    var pager = "";
-    if (total > 0) {
-      pager = '<div class="pager naqa-pager" id="ordPager" role="navigation" aria-label="pages">'
-        + '<button type="button" class="pager-btn" data-ord-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">"
-        +   A.esc(A.t("pagePrev") || (A.lang === "en" ? "Previous" : "السابق"))
-        + '</button>'
-        + '<span class="pager-meta"><b>' + page + '</b><span class="pager-sep">/</span>' + pages
-        +   '<span class="pager-dot">·</span><span class="pager-total">' + total + '</span></span>'
-        + '<button type="button" class="pager-btn" data-ord-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">"
-        +   A.esc(A.t("pageNext") || (A.lang === "en" ? "Next" : "التالي"))
-        + '</button>'
-        + '</div>';
-    }
-    box.innerHTML = slice.map(cardHtml).join("") + pager;
+    var pageInfo = orderPageSlice(list);
+    box.innerHTML = pageInfo.slice.map(orderCardHtml).join("") + orderPagerHtml(pageInfo.page, pageInfo.pages, pageInfo.total);
     try { A.syncExportLabel(); } catch (e3) {}
     if (A.bindOrderPager) A.bindOrderPager();
   };

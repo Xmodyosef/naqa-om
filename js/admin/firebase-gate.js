@@ -136,8 +136,7 @@
     setMsg("");
   }
 
-  function applyAuthLang() {
-    var en = A.lang === "en";
+  function applyAuthLangPin(en) {
     var pin = $("pin");
     if (pin) {
       pin.setAttribute("dir", en ? "ltr" : "rtl");
@@ -149,17 +148,27 @@
     if (note) note.textContent = t("fb_welcomeNote", en ? "A calm place to manage orders, products, and customers." : "ادخلي بحسابك لإدارة الطلبات والمنتجات.");
     var hint = $("fbPassHint");
     if (hint) hint.textContent = t("fb_hint", en ? "Sign in with the email and password saved on this device." : "ادخلي بالإيميل وكلمة السر المحفوظة على جهازك.");
+  }
+  function applyAuthLangFields(en) {
     if ($("fbEmailLabel")) $("fbEmailLabel").textContent = t("fb_email", en ? "Email" : "البريد الإلكتروني");
     if ($("fbPassLabel")) $("fbPassLabel").textContent = t("fb_pass", en ? "Password" : "كلمة المرور");
     if ($("fbGoLabel")) $("fbGoLabel").textContent = t("fb_go", en ? "Sign in" : "تسجيل الدخول");
     else if ($("fbGo")) $("fbGo").textContent = t("fb_go", en ? "Sign in" : "تسجيل الدخول");
+  }
+  function applyAuthLangActions(en) {
+    applyAuthLangFields(en);
     if ($("fbGoogleLabel")) $("fbGoogleLabel").textContent = t("fb_google", en ? "Continue with Google" : "المتابعة مع Google");
     if ($("fbGoogle")) $("fbGoogle").setAttribute("aria-label", t("fb_google", en ? "Continue with Google" : "المتابعة مع Google"));
     if ($("fbReset")) $("fbReset").textContent = t("fb_forgot", en ? "Forgot password?" : "نسيت كلمة المرور؟");
     if ($("fbOr")) $("fbOr").textContent = t("fb_or", en ? "or" : "أو");
+  }
+  function applyAuthLangNotes(en) {
     if ($("fbNoteSession")) $("fbNoteSession").textContent = t("fb_session", en ? "Your session stays on this device until you sign out." : "تبقى الجلسة على هذا الجهاز حتى تسجّلي الخروج.");
     if ($("fbNoteSave")) $("fbNoteSave").textContent = t("fb_save", en ? "After a successful sign-in, the browser may offer to save email and password for this site only." : "بعد دخول ناجح قد يقترح المتصفح حفظ الإيميل وكلمة السر لهذا الموقع فقط.");
     if ($("fbNoteGoogle")) $("fbNoteGoogle").textContent = t("fb_googleNote", en ? "Google is optional. If it fails, use email. Domain: xmodyosef.github.io" : "Google اختياري. إن لم يعمل استخدمي الإيميل. النطاق: xmodyosef.github.io");
+    applyAuthLangInputs(en);
+  }
+  function applyAuthLangInputs(en) {
     var email = $("fbEmail");
     var pass = $("fbPass");
     if (email) { email.setAttribute("dir", "ltr"); email.style.unicodeBidi = "isolate"; }
@@ -169,6 +178,12 @@
       var show = pass && pass.type === "password";
       tog.setAttribute("aria-label", t(show ? "fb_showPass" : "fb_hidePass", show ? (en ? "Show password" : "إظهار كلمة المرور") : (en ? "Hide password" : "إخفاء كلمة المرور")));
     }
+  }
+  function applyAuthLang() {
+    var en = A.lang === "en";
+    applyAuthLangPin(en);
+    applyAuthLangActions(en);
+    applyAuthLangNotes(en);
     A.fbApplyLabels = applyAuthLang;
   }
 

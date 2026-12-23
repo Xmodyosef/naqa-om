@@ -139,12 +139,8 @@ function catalogList(id, limit){
    disc, HTML title/support/button beside the scene. Support is computed
    from real data only (actual discount, else product count); never
    invent a number. No image -> tinted title+count fallback. */
-function sectionBannerHTML(c, list, en, opts){
-  if(!c) return "";
-  opts = opts || {};
+function sectionBannerOffer(c, list, en){
   list = list || [];
-  var title = en ? c.en : c.ar;
-  var sub = en ? (c.subEn || "") : (c.subAr || "");
   var full = [];
   try{ full = catalogList(c.id) || []; }catch(e){ full = list; }
   var bestOff = 0;
@@ -159,6 +155,9 @@ function sectionBannerHTML(c, list, en, opts){
   } else if(full.length > 0){
     support = en ? (full.length + " products") : (full.length + " منتج");
   }
+  return { support: support, disc: disc };
+}
+function sectionBannerCandidates(c, list){
   /* scene: 3 curated heroes [center, side, side]; rail fills only if a
      curated product is hidden/missing (uniqueness is in the curated data) */
   var heroIds = (typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES[c.id]) || [];
@@ -169,6 +168,10 @@ function sectionBannerHTML(c, list, en, opts){
     if(hp) cands.push(hp);
   });
   list.forEach(function(p){ if(cands.indexOf(p) < 0) cands.push(p); });
+  return cands;
+}
+function sectionBannerSceneImgs(c, list){
+  var cands = sectionBannerCandidates(c, list);
   var sceneImgs = [];
   for(var i = 0; i < cands.length && sceneImgs.length < 3; i++){
     try{
@@ -176,18 +179,35 @@ function sectionBannerHTML(c, list, en, opts){
       if(imgs && imgs[0]) sceneImgs.push(imgs[0]);
     }catch(e){}
   }
+  return sceneImgs;
+}
+function sectionBannerMedia(sceneImgs, disc){
+  if(!sceneImgs.length) return '';
   var posCls = ["pos-center", "pos-start", "pos-end"];
-  var media = sceneImgs.length
-    ? '<span class="section-banner-scene" aria-hidden="true">'
-      + sceneImgs.map(function(src, ix){
-          return '<img class="' + posCls[ix] + '" src="' + esc(src) + '" srcset="' + naqaSrcset(src)
-            + '" sizes="(max-width:768px) 120px, 170px" alt="" loading="lazy" decoding="async" width="800" height="800">';
-        }).join("")
-      + disc + '</span>'
-    : '';
-  var cta = opts.section ? "" :
-    '<button type="button" class="campaign-all section-banner-all" data-open-catalog="' + esc(c.id) + '">'
+  return '<span class="section-banner-scene" aria-hidden="true">'
+    + sceneImgs.map(function(src, ix){
+        return '<img class="' + posCls[ix] + '" src="' + esc(src) + '" srcset="' + naqaSrcset(src)
+          + '" sizes="(max-width:768px) 120px, 170px" alt="" loading="lazy" decoding="async" width="800" height="800">';
+      }).join("")
+    + disc + '</span>';
+}
+function sectionBannerCta(c, en, opts){
+  if(opts.section) return "";
+  return '<button type="button" class="campaign-all section-banner-all" data-open-catalog="' + esc(c.id) + '">'
     + esc(en ? "View all" : "شاهدي الكل") + '</button>';
+}
+function sectionBannerHTML(c, list, en, opts){
+  if(!c) return "";
+  opts = opts || {};
+  list = list || [];
+  var title = en ? c.en : c.ar;
+  var sub = en ? (c.subEn || "") : (c.subAr || "");
+  var offer = sectionBannerOffer(c, list, en);
+  var support = offer.support;
+  var disc = offer.disc;
+  var sceneImgs = sectionBannerSceneImgs(c, list);
+  var media = sectionBannerMedia(sceneImgs, disc);
+  var cta = sectionBannerCta(c, en, opts);
   return '<div class="section-banner tone-' + esc(c.tone || "all") + (sceneImgs.length ? '' : ' no-media') + (disc ? ' has-disc' : '') + '" data-section-banner="' + esc(c.id) + '">'
     + media
     + '<div class="section-banner-copy"><h2>' + esc(title) + '</h2>'
@@ -447,80 +467,25 @@ function naqaHomeSurfaceSig(){
   } catch (e) { return String(Date.now()); }
 }
 
-function renderHomeCatalogs(force){
-  var box = document.getElementById("shelves");
-  if(!box) return;
+function parkHomeSurface(box){
+  /* Park the home surface — never destroy the banner (return was broken). */
+  var parked = document.getElementById("heroSwipe");
+  if (parked) {
+    parked.hidden = true;
+    parked.setAttribute("aria-hidden", "true");
+    if (parked.dataset) parked.dataset.naqaHoldUntil = String(Date.now() + 400);
+  }
   var slot = document.getElementById("heroSlot");
-  if(!isHomeCatalogView()){
-    /* Park the home surface — never destroy the banner (return was broken). */
-    var parked = document.getElementById("heroSwipe");
-    if (parked) {
-      parked.hidden = true;
-      parked.setAttribute("aria-hidden", "true");
-      if (parked.dataset) parked.dataset.naqaHoldUntil = String(Date.now() + 400);
-    }
-    if (slot) slot.hidden = true;
-    box.hidden = true;
-    return;
-  }
-  if (slot) slot.hidden = false;
-  var sig = naqaHomeSurfaceSig();
-  var hero = document.getElementById("heroSwipe");
-  var home = document.getElementById("homeCatalog");
-  if (!force && hero && hero.querySelector(".hero-slide-art") && box.__naqaHomeSig === sig) {
-    /* Already painted — unhide banner + rails, keep the same carousel node. */
-    box.hidden = false;
-    hero.hidden = false;
-    hero.removeAttribute("aria-hidden");
-    if (hero.dataset) hero.dataset.naqaHoldUntil = String(Date.now() + 200);
-    if (slot && hero.parentNode !== slot) slot.appendChild(hero);
-    if (!home) {
-      var enKeep = (typeof lang !== "undefined" && lang === "en");
-      var rails = '<div class="home-campaigns home-rails" id="homeCatalog">';
-      getHomeCampaigns().forEach(function(c){
-        var list = c.list || [];
-        if(!list.length) return;
-        var title = enKeep ? c.en : c.ar;
-        var sub = enKeep ? c.subEn : c.subAr;
-        var cta = enKeep ? c.ctaEn : c.ctaAr;
-        var openAttr = ' data-open-catalog="'+esc(c.id)+'"';
-        var headKeep = sectionBannerHTML(c, list, enKeep);
-        rails += '<section class="campaign" id="camp-'+esc(c.id)+'">'
-          + headKeep
-          + '<div class="campaign-rail" data-camp="'+esc(c.id)+'">'
-          + '<div class="campaign-products" role="list">'
-          + list.slice(0, 8).map(campaignProductHTML).join("")
-          + '</div></div>'
-          + '</section>';
-      });
-      rails += '</div>';
-      box.innerHTML = rails;
-    }
-    try { if (typeof bindHeroSwipe === "function") bindHeroSwipe(true); } catch (e) {}
-    return;
-  }
-  /* Full rebuild — keep a healthy parked hero if present (unless force). */
-  if (hero && (force || !hero.querySelector(".hero-slide-art"))) hero.remove();
-  box.hidden = false;
-  box.__naqaHomeSig = sig;
-  var en = (typeof lang !== "undefined" && lang === "en");
-  var html = '<div class="home-campaigns home-rails" id="homeCatalog">';
-  var keepHero = document.getElementById("heroSwipe");
-  var heroMarkup = "";
-  if (!(keepHero && keepHero.querySelector(".hero-slide-art"))) {
-    heroMarkup = (typeof heroSwipeHTML === "function") ? heroSwipeHTML() : "";
-  }
-
+  if (slot) slot.hidden = true;
+  box.hidden = true;
+}
+function homeCampaignRails(en){
+  var rails = '<div class="home-campaigns home-rails" id="homeCatalog">';
   getHomeCampaigns().forEach(function(c){
     var list = c.list || [];
     if(!list.length) return;
-    var title = en ? c.en : c.ar;
-    var sub = en ? c.subEn : c.subAr;
-    var cta = en ? c.ctaEn : c.ctaAr;
-    var openAttr = ' data-open-catalog="'+esc(c.id)+'"';
-
     var head = sectionBannerHTML(c, list, en);
-    html += '<section class="campaign" id="camp-'+esc(c.id)+'">'
+    rails += '<section class="campaign" id="camp-'+esc(c.id)+'">'
       + head
       + '<div class="campaign-rail" data-camp="'+esc(c.id)+'">'
       + '<div class="campaign-products" role="list">'
@@ -528,9 +493,22 @@ function renderHomeCatalogs(force){
       + '</div></div>'
       + '</section>';
   });
-
-  html += '</div>';
-  box.innerHTML = html;
+  rails += '</div>';
+  return rails;
+}
+function revealKeptHome(box, hero, slot){
+  box.hidden = false;
+  hero.hidden = false;
+  hero.removeAttribute("aria-hidden");
+  if (hero.dataset) hero.dataset.naqaHoldUntil = String(Date.now() + 200);
+  if (slot && hero.parentNode !== slot) slot.appendChild(hero);
+  if (!document.getElementById("homeCatalog")) {
+    var enKeep = (typeof lang !== "undefined" && lang === "en");
+    box.innerHTML = homeCampaignRails(enKeep);
+  }
+  try { if (typeof bindHeroSwipe === "function") bindHeroSwipe(true); } catch (e) {}
+}
+function mountRebuiltHero(slot, heroMarkup){
   if (heroMarkup && slot) slot.innerHTML = heroMarkup;
   var swipe = document.getElementById("heroSwipe");
   if (swipe && slot) {
@@ -538,10 +516,46 @@ function renderHomeCatalogs(force){
     swipe.removeAttribute("aria-hidden");
     if (swipe.dataset) swipe.dataset.naqaHoldUntil = String(Date.now() + 200);
     if (swipe.parentNode !== slot) slot.appendChild(swipe);
-  } else {
-    var main = document.getElementById("main");
-    if (swipe && main && swipe.parentNode !== main) main.insertBefore(swipe, main.firstChild);
+    return;
   }
+  var main = document.getElementById("main");
+  if (swipe && main && swipe.parentNode !== main) main.insertBefore(swipe, main.firstChild);
+}
+function homeHeroNeedsRebuild(hero, force){
+  return !!(hero && (force || !hero.querySelector(".hero-slide-art")));
+}
+function homeKeptSignature(box, hero, force, sig){
+  return !force && hero && hero.querySelector(".hero-slide-art") && box.__naqaHomeSig === sig;
+}
+function homeHeroMarkup(){
+  var keepHero = document.getElementById("heroSwipe");
+  if (keepHero && keepHero.querySelector(".hero-slide-art")) return "";
+  return (typeof heroSwipeHTML === "function") ? heroSwipeHTML() : "";
+}
+function renderHomeCatalogs(force){
+  var box = document.getElementById("shelves");
+  if(!box) return;
+  var slot = document.getElementById("heroSlot");
+  if(!isHomeCatalogView()){
+    parkHomeSurface(box);
+    return;
+  }
+  if (slot) slot.hidden = false;
+  var sig = naqaHomeSurfaceSig();
+  var hero = document.getElementById("heroSwipe");
+  if (homeKeptSignature(box, hero, force, sig)) {
+    /* Already painted — unhide banner + rails, keep the same carousel node. */
+    revealKeptHome(box, hero, slot);
+    return;
+  }
+  /* Full rebuild — keep a healthy parked hero if present (unless force). */
+  if (homeHeroNeedsRebuild(hero, force)) hero.remove();
+  box.hidden = false;
+  box.__naqaHomeSig = sig;
+  var en = (typeof lang !== "undefined" && lang === "en");
+  var heroMarkup = homeHeroMarkup();
+  box.innerHTML = homeCampaignRails(en);
+  mountRebuiltHero(slot, heroMarkup);
   try{ bindHeroSwipe(true); }catch(e){}
 }
 

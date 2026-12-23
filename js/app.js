@@ -573,7 +573,7 @@ function bootMarkReady(){
 }
 function bootFetchDetails(){
   /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-  fetch("data/products.detail.json?v=1.4.24").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+  fetch("data/products.detail.json?v=1.4.25").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
     if (!d || typeof naqaMergeProductDetails !== "function") return;
     naqaMergeProductDetails(d);
     try {
@@ -588,7 +588,7 @@ function bootFetchDetails(){
 function bootFetchOverrides(){
   /* Static overrides fallback — skip render if signature unchanged (FOUC) */
   /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-  fetch("data/overrides.json?v=1.4.24", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+  fetch("data/overrides.json?v=1.4.25", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
     if (!j || typeof j !== "object" || !Object.keys(j).length) return;
     var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
     if (sig && sig === window.__naqaLastOvSig) return;
@@ -697,6 +697,61 @@ function naqaListBrands(){
     return map[b]-map[a] || a.localeCompare(b);
   }).map(function(name){ return { name:name, count:map[name] }; });
 }
+function brandPanelShortName(name){
+  var map = {
+    "Makeup Revolution": "Revolution",
+    "Beauty of Joseon": "Joseon",
+    "La Roche-Posay": "La Roche",
+    "BaByliss PRO": "BaByliss",
+    "Nuova Donatella": "Donatella",
+    "The Ordinary": "Ordinary",
+    "Skin Doctor": "Skin Doctor",
+    "Dr.Melaxin": "Dr.Melaxin",
+    "EQQUALBERRY": "Eqqualberry",
+    "LIANGYAN": "Liangyan",
+    "Mary&May": "Mary&May",
+    "Neutrogena": "Neutrogena",
+    "Numbuzin": "Numbuzin",
+    "ViveLab": "ViveLab"
+  };
+  return map[name] || name;
+}
+function brandPanelLogo(name){
+  return (typeof resolveBrandLogo==="function") ? resolveBrandLogo(name) : ((typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[name]) ? BRAND_LOGO[name] : "");
+}
+function brandPanelDomain(name){
+  return (typeof resolveBrandDomain==="function") ? resolveBrandDomain(name) : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[name]) ? BRAND_DOMAIN[name] : "");
+}
+function brandPanelSrc(name){
+  var logo = brandPanelLogo(name);
+  var dom = brandPanelDomain(name);
+  return (logo && typeof brandAssetUrl==="function" ? brandAssetUrl(logo) : logo) || (dom ? ("https://www.google.com/s2/favicons?domain="+encodeURIComponent(dom)+"&sz=256") : "");
+}
+function brandPanelTile(row, en){
+  var initials = String(row.name||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase() || "•";
+  var src = brandPanelSrc(row.name);
+  var showName = brandPanelShortName(row.name);
+  var q = String.fromCharCode(39);
+  var markHtml = src
+    ? ('<span class="brands-logo-wrap"><img class="brand-logo" alt="'+esc(row.name)+'" width="64" height="64" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))"></span>')
+    : ('<span class="brands-logo-wrap"><span class="brand-mono" aria-hidden="true">'+esc(initials)+'</span></span>');
+  return '<button type="button" class="brands-tile" data-pick-brand="'+esc(row.name)+'" title="'+esc(row.name)+'">'
+    + markHtml
+    + '<span class="b-name">'+esc(showName)+'</span>'
+    + '<span class="b-count">'+(en ? (row.count+" items") : (row.count+" منتج"))+'</span>'
+    + '</button>';
+}
+function openBrandsPanelBody(panel){
+  try{
+    var bodyEl = panel.querySelector(".brands-panel-body");
+    if(bodyEl){
+      bodyEl.setAttribute("id", "brandsPanelBody");
+      bodyEl.style.overflowY = "scroll";
+      bodyEl.style.webkitOverflowScrolling = "touch";
+      bodyEl.scrollTop = 0;
+    }
+  }catch(e){}
+}
 function openBrandsPanel(){
   var panel = document.getElementById("brandsPanel");
   var grid = document.getElementById("brandsPanelGrid");
@@ -707,50 +762,13 @@ function openBrandsPanel(){
   var title = document.getElementById("brandsPanelTitle");
   if(title) title.textContent = en ? "Brands" : "الماركات";
   var list = naqaListBrands();
-  grid.innerHTML = list.map(function(row){
-    var logo = (typeof resolveBrandLogo==="function") ? resolveBrandLogo(row.name) : ((typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[row.name]) ? BRAND_LOGO[row.name] : "");
-    var dom = (typeof resolveBrandDomain==="function") ? resolveBrandDomain(row.name) : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[row.name]) ? BRAND_DOMAIN[row.name] : "");
-    var initials = String(row.name||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase() || "•";
-    var src = (logo && typeof brandAssetUrl==="function" ? brandAssetUrl(logo) : logo) || (dom ? ("https://www.google.com/s2/favicons?domain="+encodeURIComponent(dom)+"&sz=256") : "");
-    var showName = row.name;
-    if(showName === "Makeup Revolution") showName = "Revolution";
-    if(showName === "Beauty of Joseon") showName = "Joseon";
-    if(showName === "La Roche-Posay") showName = "La Roche";
-    if(showName === "BaByliss PRO") showName = "BaByliss";
-    if(showName === "Nuova Donatella") showName = "Donatella";
-    if(showName === "The Ordinary") showName = "Ordinary";
-    if(showName === "Skin Doctor") showName = "Skin Doctor";
-    if(showName === "Dr.Melaxin") showName = "Dr.Melaxin";
-    if(showName === "EQQUALBERRY") showName = "Eqqualberry";
-    if(showName === "LIANGYAN") showName = "Liangyan";
-    if(showName === "Mary&May") showName = "Mary&May";
-    if(showName === "Neutrogena") showName = "Neutrogena";
-    if(showName === "Numbuzin") showName = "Numbuzin";
-    if(showName === "ViveLab") showName = "ViveLab";
-    var q = String.fromCharCode(39);
-    var markHtml = src
-      ? ('<span class="brands-logo-wrap"><img class="brand-logo" alt="'+esc(row.name)+'" width="64" height="64" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))"></span>')
-      : ('<span class="brands-logo-wrap"><span class="brand-mono" aria-hidden="true">'+esc(initials)+'</span></span>');
-    return '<button type="button" class="brands-tile" data-pick-brand="'+esc(row.name)+'" title="'+esc(row.name)+'">'
-      + markHtml
-      + '<span class="b-name">'+esc(showName)+'</span>'
-      + '<span class="b-count">'+(en ? (row.count+" items") : (row.count+" منتج"))+'</span>'
-      + '</button>';
-  }).join("") || ('<p class="note">'+(en?"No brands":"لا ماركات")+'</p>');
+  grid.innerHTML = list.map(function(row){ return brandPanelTile(row, en); }).join("") || ('<p class="note">'+(en?"No brands":"لا ماركات")+'</p>');
   panel.hidden = false;
   panel.classList.add("show");
   document.body.classList.add("brands-open");
   /* Do NOT use naqaScrollLock here — it freezes iOS touch scroll inside the panel.
      Body scroll is blocked via CSS (overflow:hidden) only. */
-  try{
-    var bodyEl = panel.querySelector(".brands-panel-body");
-    if(bodyEl){
-      bodyEl.setAttribute("id", "brandsPanelBody");
-      bodyEl.style.overflowY = "scroll";
-      bodyEl.style.webkitOverflowScrolling = "touch";
-      bodyEl.scrollTop = 0;
-    }
-  }catch(e){}
+  openBrandsPanelBody(panel);
   try{ naqaNav({naqa:"brands"}, "", "#brands"); }catch(e){}
   naqaSetDockOn("brands");
 }
@@ -887,11 +905,7 @@ function pickBrandFromPanel(name){
 }
 
 
-function naqaBindDock(){
-  var dock = document.getElementById("dock");
-  if(!dock || dock.__naqaBound) return;
-  dock.__naqaBound = true;
-  naqaSyncDockLang();
+function bindDockPanelClicks(){
   try{
     var bc = document.getElementById("brandsClose");
     if(bc && !bc.__naqa){ bc.__naqa=1; bc.onclick=function(){ closeBrandsPanel(); naqaSetDockOn("home"); }; }
@@ -916,54 +930,60 @@ function naqaBindDock(){
       });
     }
   }catch(e){}
-
+}
+function dockGoHome(){
+  naqaSetDockOn("home");
+  try{ if(typeof closeSheet==="function") closeSheet(true); }catch(err){}
+  try{ if(typeof closeCart==="function") closeCart(); }catch(err){}
+  try{ if(typeof closeCatsPanel==="function") closeCatsPanel(true); }catch(err){}
+  try{ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); }catch(err){}
+  try{
+    currentCat="all"; currentBrand=""; currentCatalog=""; currentConcern=""; query="";
+    if(typeof wishView!=="undefined") wishView=false;
+    catalogBrowse=false;
+    var s=document.getElementById("search"); if(s) s.value="";
+    var clr=document.getElementById("searchClear"); if(clr) clr.hidden=true;
+    document.querySelectorAll("#cats [data-cat]").forEach(function(b){ b.classList.toggle("on", b.dataset.cat==="all"); });
+    if(typeof render==="function") render();
+    naqaNav({naqa:"home"},"","#shop");
+  }catch(err){}
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function dockItemClick(e){
+  var item = e.target.closest("[data-dock]");
+  if(!item) return;
+  var k = item.getAttribute("data-dock");
+  if(k==="wa"){ naqaSetDockOn("wa"); return; } /* link handles open */
+  e.preventDefault();
+  if(k==="home"){ dockGoHome(); return; }
+  if(k==="cats"){
+    naqaSetDockOn("cats");
+    if(typeof openCatsPanel==="function") openCatsPanel();
+    return;
+  }
+  if(k==="brands"){
+    naqaSetDockOn("brands");
+    if(typeof openBrandsPanel==="function") openBrandsPanel();
+    return;
+  }
+  if(k==="cart"){
+    naqaSetDockOn("cart");
+    if(typeof openCart==="function") openCart();
+  }
+}
+function naqaBindDock(){
+  var dock = document.getElementById("dock");
+  if(!dock || dock.__naqaBound) return;
+  dock.__naqaBound = true;
+  naqaSyncDockLang();
+  bindDockPanelClicks();
   naqaSyncDockCartBadge();
   try{
     var wa = document.getElementById("dockWa");
     var n = (typeof WA_NUMBER!=="undefined" && WA_NUMBER) ? WA_NUMBER : "";
     if(wa && n) wa.href = "https://wa.me/"+String(n).replace(/\D/g,"");
   }catch(e){}
-  dock.addEventListener("click", function(e){
-    var item = e.target.closest("[data-dock]");
-    if(!item) return;
-    var k = item.getAttribute("data-dock");
-    if(k==="wa"){ naqaSetDockOn("wa"); return; } /* link handles open */
-    e.preventDefault();
-    if(k==="home"){
-      naqaSetDockOn("home");
-      try{ if(typeof closeSheet==="function") closeSheet(true); }catch(err){}
-      try{ if(typeof closeCart==="function") closeCart(); }catch(err){}
-      try{ if(typeof closeCatsPanel==="function") closeCatsPanel(true); }catch(err){}
-      try{ if(typeof closeBrandsPanel==="function") closeBrandsPanel(true); }catch(err){}
-      try{
-        currentCat="all"; currentBrand=""; currentCatalog=""; currentConcern=""; query="";
-        if(typeof wishView!=="undefined") wishView=false;
-        catalogBrowse=false;
-        var s=document.getElementById("search"); if(s) s.value="";
-        var clr=document.getElementById("searchClear"); if(clr) clr.hidden=true;
-        document.querySelectorAll("#cats [data-cat]").forEach(function(b){ b.classList.toggle("on", b.dataset.cat==="all"); });
-        if(typeof render==="function") render();
-        naqaNav({naqa:"home"},"","#shop");
-      }catch(err){}
-      window.scrollTo({top:0, behavior:"smooth"});
-      return;
-    }
-    if(k==="cats"){
-      naqaSetDockOn("cats");
-      if(typeof openCatsPanel==="function") openCatsPanel();
-      return;
-    }
-    if(k==="brands"){
-      naqaSetDockOn("brands");
-      if(typeof openBrandsPanel==="function") openBrandsPanel();
-      return;
-    }
-    if(k==="cart"){
-      naqaSetDockOn("cart");
-      if(typeof openCart==="function") openCart();
-      return;
-    }
-  });
+  dock.addEventListener("click", dockItemClick);
 }
 try{
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", naqaBindDock);

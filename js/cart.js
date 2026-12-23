@@ -405,37 +405,66 @@ function closeCheckout(){
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("home"); }catch(e){}
   naqaLayerRelease("checkout");
 }
-function orderSlipHtml(order){
-  if(!order) return "";
-  var en = lang==="en";
+function orderSlipWhen(order, en){
   var when = "";
   try {
     when = new Date(order.at).toLocaleString(en?"en-GB":"ar-OM", {timeZone:"Asia/Muscat", day:"numeric", month:"short", year:"numeric"});
   } catch (e) {}
-  var pay = order.payment==="transfer" ? (en?"Bank transfer":"تحويل بنكي") : (en?"Cash on delivery":"عند الاستلام");
-  var items = (order.items||[]).map(function(it, i){
-    var name = en ? (it.nameEn||it.name||it.nameAr||"") : (it.nameAr||it.name||it.nameEn||"");
-    var line = it.line!=null ? it.line : (Number(it.price)||0)*(Number(it.qty)||0);
-    return '<div class="inv-row"><div class="inv-idx">'+(i+1)+'</div><div class="inv-name">'+esc(name)+'<span>× '+esc(it.qty)+'</span></div><div class="inv-amt">'+money(line)+'</div></div>';
-  }).join("");
+  return when;
+}
+function orderSlipItemRow(it, i, en){
+  var name = en ? (it.nameEn||it.name||it.nameAr||"") : (it.nameAr||it.name||it.nameEn||"");
+  var line = it.line!=null ? it.line : (Number(it.price)||0)*(Number(it.qty)||0);
+  return '<div class="inv-row"><div class="inv-idx">'+(i+1)+'</div><div class="inv-name">'+esc(name)+'<span>× '+esc(it.qty)+'</span></div><div class="inv-amt">'+money(line)+'</div></div>';
+}
+function orderSlipSums(order, en){
   function tot(k, v){ return '<div class="inv-tot"><span>'+k+'</span><b>'+v+'</b></div>'; }
   var sums = tot(en?"Subtotal":"المجموع", money(order.subtotal));
   var del = Number(order.delivery)||0;
   sums += tot(en?"Delivery":"التوصيل", del>0 ? money(del) : (en?"Free":"مجاني"));
   if(Number(order.codFee)>0) sums += tot(en?"Cash on delivery":"رسوم الاستلام", money(order.codFee));
+  return sums;
+}
+function orderSlipPayLabel(order, en){
+  return order.payment==="transfer" ? (en?"Bank transfer":"تحويل بنكي") : (en?"Cash on delivery":"عند الاستلام");
+}
+function orderSlipHtml(order){
+  if(!order) return "";
+  var en = lang==="en";
+  var when = orderSlipWhen(order, en);
+  var pay = orderSlipPayLabel(order, en);
+  var items = (order.items||[]).map(function(it, i){ return orderSlipItemRow(it, i, en); }).join("");
+  var sums = orderSlipSums(order, en);
+  return orderSlipArticle(order, en, when, pay, items, sums);
+}
+function orderSlipLabels(en){
+  return {
+    kind: en?"Invoice":"فاتورة",
+    num: en?"Number":"الرقم",
+    date: en?"Date":"التاريخ",
+    to: en?"Billed to":"فاتورة إلى",
+    item: en?"Item":"الصنف",
+    amt: en?"Amount":"المبلغ",
+    total: en?"Total":"الإجمالي",
+    vat: en?"Includes 5% VAT · ":"شامل ضريبة ٥٪ · ",
+    thanks: en?"Thank you for shopping at Naqa.":"شكراً لتسوقك من نقاء."
+  };
+}
+function orderSlipArticle(order, en, when, pay, items, sums){
+  var L = orderSlipLabels(en);
   return '<article class="inv">'
-    +'<header class="inv-head"><div><p class="inv-mark">نقاء</p><p class="inv-sub">NAQA · OMAN</p></div><p class="inv-kind">'+(en?"Invoice":"فاتورة")+'</p></header>'
+    +'<header class="inv-head"><div><p class="inv-mark">نقاء</p><p class="inv-sub">NAQA · OMAN</p></div><p class="inv-kind">'+L.kind+'</p></header>'
     +'<div class="inv-rule"></div>'
-    +'<div class="inv-meta"><div><span>'+(en?"Number":"الرقم")+'</span><strong>'+esc(order.id)+'</strong></div><div><span>'+(en?"Date":"التاريخ")+'</span><strong>'+esc(when)+'</strong></div></div>'
-    +'<div class="inv-to"><span>'+(en?"Billed to":"فاتورة إلى")+'</span><strong>'+esc(order.name||"")+'</strong><p>'+esc(order.phone||"")+'</p><p>'+esc(order.area||"")+'</p>'
+    +'<div class="inv-meta"><div><span>'+L.num+'</span><strong>'+esc(order.id)+'</strong></div><div><span>'+L.date+'</span><strong>'+esc(when)+'</strong></div></div>'
+    +'<div class="inv-to"><span>'+L.to+'</span><strong>'+esc(order.name||"")+'</strong><p>'+esc(order.phone||"")+'</p><p>'+esc(order.area||"")+'</p>'
     +(order.note?'<p class="inv-note">'+esc(order.note)+'</p>':'')
     +'<em>'+esc(pay)+'</em></div>'
-    +'<div class="inv-cols"><span>'+(en?"Item":"الصنف")+'</span><span>'+(en?"Amount":"المبلغ")+'</span></div>'
+    +'<div class="inv-cols"><span>'+L.item+'</span><span>'+L.amt+'</span></div>'
     +items
     +'<div class="inv-sums">'+sums
-    +'<div class="inv-grand"><span>'+(en?"Total":"الإجمالي")+'</span><b>'+money(order.total)+'</b></div>'
-    +'<p class="inv-vat">'+(en?"Includes 5% VAT · ":"شامل ضريبة ٥٪ · ")+money(order.vat||0)+'</p></div>'
-    +'<footer class="inv-foot">'+(en?"Thank you for shopping at Naqa.":"شكراً لتسوقك من نقاء.")+'</footer>'
+    +'<div class="inv-grand"><span>'+L.total+'</span><b>'+money(order.total)+'</b></div>'
+    +'<p class="inv-vat">'+L.vat+money(order.vat||0)+'</p></div>'
+    +'<footer class="inv-foot">'+L.thanks+'</footer>'
     +'</article>';
 }
 function showInvoice(order){

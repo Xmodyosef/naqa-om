@@ -18,10 +18,10 @@ JS source files: 63 · top-level functions: 545
 | js/admin/buttons/products.js | 9 | — | — |
 | js/admin/buttons/reviews.js | 6 | — | — |
 | js/admin/buttons/settings.js | 6 | — | — |
-| js/admin/cloud-orders.js | 366 | — | — |
+| js/admin/cloud-orders.js | 387 | — | — |
 | js/admin/core.js | 775 | — | — |
 | js/admin/customers.js | 237 | — | — |
-| js/admin/dashboard.js | 142 | — | — |
+| js/admin/dashboard.js | 195 | — | — |
 | js/admin/finance.js | 504 | paintProductDetail | — |
 | js/admin/firebase-gate.js | 555 | — | — |
 | js/admin/i18n.js | 255 | — | — |

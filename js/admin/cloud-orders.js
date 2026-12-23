@@ -104,6 +104,57 @@
     });
   };
 
+  function cloudOrderStr(v) {
+    return v || "";
+  }
+  function cloudOrderNum(v) {
+    return v != null ? Number(v) : null;
+  }
+  function cloudOrderNote(o) {
+    return o.note || o.t || "";
+  }
+  function cloudOrderPayment(o) {
+    return o.payment || o.pay || "";
+  }
+  function cloudOrderItems(o) {
+    return Array.isArray(o.items) ? o.items.slice(0, 40) : [];
+  }
+  function cloudOrderUpdatedAt(o) {
+    return o.updatedAt || o.at || new Date().toISOString();
+  }
+  function cloudOrderLive(o) {
+    return o && o.id && !(o.source === "demo" || o.demo === true);
+  }
+  function cloudOrderPayload(o) {
+    return {
+      id: String(o.id || ""),
+      at: cloudOrderStr(o.at),
+      status: A.normalizeStatus(o.status),
+      name: cloudOrderStr(o.name),
+      phone: cloudOrderStr(o.phone),
+      area: cloudOrderStr(o.area),
+      city: cloudOrderStr(o.city),
+      address: cloudOrderStr(o.address),
+      note: cloudOrderNote(o),
+      total: cloudOrderNum(o.total),
+      payment: cloudOrderPayment(o),
+      paymentLabel: cloudOrderStr(o.paymentLabel),
+      paid: !!o.paid,
+      source: cloudOrderStr(o.source),
+      itemsText: cloudOrderStr(o.itemsText),
+      items: cloudOrderItems(o),
+      subtotal: cloudOrderNum(o.subtotal),
+      delivery: cloudOrderNum(o.delivery),
+      codFee: cloudOrderNum(o.codFee),
+      shipping: cloudOrderNum(o.shipping),
+      vat: cloudOrderNum(o.vat),
+      vatRate: cloudOrderNum(o.vatRate),
+      stockDeducted: !!o.stockDeducted,
+      paymentStatus: cloudOrderStr(o.paymentStatus),
+      updatedAt: cloudOrderUpdatedAt(o)
+    };
+  }
+
   A.pushOrdersCloud = function () {
     var database = db();
     var id = uid();
@@ -115,42 +166,12 @@
       setOrdersSync("waiting_pull");
       return Promise.resolve(false);
     }
-    var liveCount = (A.orders || []).filter(function (o) { return o && o.id && !(o.source === "demo" || o.demo === true); }).length;
+    var liveCount = (A.orders || []).filter(cloudOrderLive).length;
     if (A._ordersTotalCount && liveCount < A._ordersTotalCount) {
       setOrdersSync("waiting_pull");
       return Promise.resolve(false);
     }
-    var list = (A.orders || []).filter(function (o) {
-      return o && o.id && !(o.source === "demo" || o.demo === true);
-    }).slice(0, MAX).map(function (o) {
-      return {
-        id: String(o.id || ""),
-        at: o.at || "",
-        status: A.normalizeStatus(o.status),
-        name: o.name || "",
-        phone: o.phone || "",
-        area: o.area || "",
-        city: o.city || "",
-        address: o.address || "",
-        note: o.note || o.t || "",
-        total: o.total != null ? Number(o.total) : null,
-        payment: o.payment || o.pay || "",
-        paymentLabel: o.paymentLabel || "",
-        paid: !!o.paid,
-        source: o.source || "",
-        itemsText: o.itemsText || "",
-        items: Array.isArray(o.items) ? o.items.slice(0, 40) : [],
-        subtotal: o.subtotal != null ? Number(o.subtotal) : null,
-        delivery: o.delivery != null ? Number(o.delivery) : null,
-        codFee: o.codFee != null ? Number(o.codFee) : null,
-        shipping: o.shipping != null ? Number(o.shipping) : null,
-        vat: o.vat != null ? Number(o.vat) : null,
-        vatRate: o.vatRate != null ? Number(o.vatRate) : null,
-        stockDeducted: !!o.stockDeducted,
-        paymentStatus: o.paymentStatus || "",
-        updatedAt: o.updatedAt || o.at || new Date().toISOString()
-      };
-    }).filter(function (o) { return o.id; });
+    var list = (A.orders || []).filter(cloudOrderLive).slice(0, MAX).map(cloudOrderPayload).filter(function (o) { return o.id; });
     var payload = { list: list, updatedAt: Date.now(), updatedBy: id };
     var guard = A.bagGuard ? A.bagGuard("orders_private", payload) : { level: "ok" };
     if (guard.level === "block") {

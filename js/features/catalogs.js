@@ -352,48 +352,61 @@ function campaignProductHTML(p){
 }
 
 /** 15 campaigns: banner then product rail (Nice One style) */
-function getHomeCampaigns(){
-  var out = [];
-  /* a product appears once on the whole homepage — never in a banner and a rail, never in two rails */
+function homeBannerUsed(){
   var used = {};
   if(typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES){
     Object.keys(NAQA_BANNER_HEROES).forEach(function(k){
       (NAQA_BANNER_HEROES[k] || []).forEach(function(id){ used[id] = 1; });
     });
   }
+  return used;
+}
+function homeCampaignPool(c){
+  try{ return catalogList(c.id, 80) || []; }catch(e){ return []; }
+}
+function homeCampaignList(c, used){
+  var pool = homeCampaignPool(c);
+  var heroes = (typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES[c.id]) || [];
+  var onBanner = {};
+  heroes.forEach(function(id){ onBanner[id] = 1; });
+  var fresh = [];
+  var again = [];
+  pool.forEach(function(p){
+    if(!p || onBanner[p.id]) return;
+    if(used[p.id]) again.push(p);
+    else fresh.push(p);
+  });
+  var list = fresh.slice(0, 8);
+  list.forEach(function(p){ used[p.id] = 1; });
+  /* tiny brands (Olaplex) may have nothing left — fill without repeating this banner */
+  if(list.length < 6){
+    again.forEach(function(p){
+      if(list.length >= 8) return;
+      if(list.some(function(x){ return x.id === p.id; })) return;
+      list.push(p);
+    });
+  }
+  return list;
+}
+function homeCampaignArt(c, list){
+  var art = c.cover || "";
+  if(!art){
+    try{
+      var g0 = (typeof pimgs === "function") ? pimgs(list[0]) : (list[0].imgs||[]);
+      if(g0 && g0[0]) art = g0[0];
+    }catch(e){}
+  }
+  return art;
+}
+function getHomeCampaigns(){
+  var out = [];
+  /* a product appears once on the whole homepage — never in a banner and a rail, never in two rails */
+  var used = homeBannerUsed();
   getNaqaCatalogs().forEach(function(c){
     if(!c.home) return;
-    var pool = [];
-    try{ pool = catalogList(c.id, 80) || []; }catch(e){ pool = []; }
-    var heroes = (typeof NAQA_BANNER_HEROES !== "undefined" && NAQA_BANNER_HEROES[c.id]) || [];
-    var onBanner = {};
-    heroes.forEach(function(id){ onBanner[id] = 1; });
-    var fresh = [];
-    var again = [];
-    pool.forEach(function(p){
-      if(!p || onBanner[p.id]) return;
-      if(used[p.id]) again.push(p);
-      else fresh.push(p);
-    });
-    var list = fresh.slice(0, 8);
-    list.forEach(function(p){ used[p.id] = 1; });
-    /* tiny brands (Olaplex) may have nothing left — fill without repeating this banner */
-    if(list.length < 6){
-      again.forEach(function(p){
-        if(list.length >= 8) return;
-        if(list.some(function(x){ return x.id === p.id; })) return;
-        list.push(p);
-      });
-    }
+    var list = homeCampaignList(c, used);
     if(!list.length) return;
-    /* banner art = designed cover (product shelf). Fallback to first product. */
-    var art = c.cover || "";
-    if(!art){
-      try{
-        var g0 = (typeof pimgs === "function") ? pimgs(list[0]) : (list[0].imgs||[]);
-        if(g0 && g0[0]) art = g0[0];
-      }catch(e){}
-    }
+    var art = homeCampaignArt(c, list);
     out.push({
       id: c.id,
       tone: c.tone || "all",
@@ -415,6 +428,46 @@ function getHomeCampaigns(){
    (loaded after the store bundle). Catalogs calls them via typeof guards so a
    missing hero script degrades safely; no local duplicate remains. */
 
+function homeProdSig(p){
+  if (!p || p.id == null) return "";
+  var img = (p.imgs && p.imgs[0]) || "";
+  return [p.id, p.price, p.was || "", p.stock, p.hidden ? 1 : 0, p.nameAr || "", p.nameEn || "", img].join(":");
+}
+function homeCampaignSigParts(parts){
+  if (typeof getHomeCampaigns !== "function") return;
+  getHomeCampaigns().forEach(function (c) {
+    var ids = (c.list || []).slice(0, 8).map(homeProdSig).join(",");
+    parts.push(String(c.id) + ":" + ids);
+  });
+}
+function homeBannerSigParts(parts){
+  getNaqaCatalogs().forEach(function (c) {
+    if (!c.home) return;
+    var lst = catalogList(c.id);
+    var best = 0;
+    lst.forEach(function (p) { var o = naqaOffPct(p); if (o > best) best = o; });
+    parts.push("sb:" + c.id + ":" + lst.length + ":" + Math.round(best * 100));
+  });
+}
+function homeHeroSigParts(parts){
+  if (typeof NAQA_HERO_SLIDES === "object" && NAQA_HERO_SLIDES) {
+    ["hot","korean","hair"].forEach(function (k) {
+      var segs = (NAQA_HERO_SLIDES[k] || []).map(function (id) {
+        var p = (typeof products !== "undefined" && products)
+          ? products.find(function (x) { return Number(x.id) === Number(id); })
+          : null;
+        return homeProdSig(p) || String(id);
+      }).join(",");
+      parts.push(k + ":" + segs);
+    });
+  }
+}
+function homeHiddenSig(){
+  if (typeof products === "undefined" || !products) return "";
+  var hid = 0;
+  for (var i = 0; i < products.length; i++) if (products[i] && products[i].hidden) hid++;
+  return "h" + hid;
+}
 function naqaHomeSurfaceSig(){
   /* Stable signature for home rails + hero — skip rebuild when unchanged (kills FOUC).
      Per-product segment carries everything a rail card paints (price, was,
@@ -422,47 +475,14 @@ function naqaHomeSurfaceSig(){
   try {
     var en = (typeof lang !== "undefined" && lang === "en") ? "1" : "0";
     var parts = [en];
-    var prodSig = function (p) {
-      if (!p || p.id == null) return "";
-      var img = (p.imgs && p.imgs[0]) || "";
-      return [p.id, p.price, p.was || "", p.stock, p.hidden ? 1 : 0, p.nameAr || "", p.nameEn || "", img].join(":");
-    };
-    if (typeof getHomeCampaigns === "function") {
-      getHomeCampaigns().forEach(function (c) {
-        var ids = (c.list || []).slice(0, 8).map(prodSig).join(",");
-        parts.push(String(c.id) + ":" + ids);
-      });
-    }
-    /* cinematic banner inputs: per-catalog count + best discount */
-    try {
-      getNaqaCatalogs().forEach(function (c) {
-        if (!c.home) return;
-        var lst = catalogList(c.id);
-        var best = 0;
-        lst.forEach(function (p) { var o = naqaOffPct(p); if (o > best) best = o; });
-        parts.push("sb:" + c.id + ":" + lst.length + ":" + Math.round(best * 100));
-      });
-    } catch (eSb) {}
-    if (typeof NAQA_HERO_SLIDES === "object" && NAQA_HERO_SLIDES) {
-      ["hot","korean","hair"].forEach(function (k) {
-        var segs = (NAQA_HERO_SLIDES[k] || []).map(function (id) {
-          var p = (typeof products !== "undefined" && products)
-            ? products.find(function (x) { return Number(x.id) === Number(id); })
-            : null;
-          return prodSig(p) || String(id);
-        }).join(",");
-        parts.push(k + ":" + segs);
-      });
-    }
+    homeCampaignSigParts(parts);
+    try { homeBannerSigParts(parts); } catch (eSb) {}
+    homeHeroSigParts(parts);
     if (typeof NAQA_BANNER_HEROES === "object" && NAQA_BANNER_HEROES) {
       parts.push("bh:" + JSON.stringify(NAQA_BANNER_HEROES));
     }
-    /* include hide flags of visible shelf products so real hide still updates */
-    if (typeof products !== "undefined" && products) {
-      var hid = 0;
-      for (var i = 0; i < products.length; i++) if (products[i] && products[i].hidden) hid++;
-      parts.push("h" + hid);
-    }
+    var hid = homeHiddenSig();
+    if (hid) parts.push(hid);
     return parts.join("|");
   } catch (e) { return String(Date.now()); }
 }

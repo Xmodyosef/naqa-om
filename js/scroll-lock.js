@@ -5,34 +5,40 @@
   var y = 0;
   var touchGuard = null;
 
+  function scrollPanelId(id) {
+    return id === "brandsPanel" || id === "catsPanel" || id === "sectionsPanel" ||
+      id === "brandsPanelGrid" || id === "catsPanelGrid" || id === "sectionsPanelGrid" ||
+      id === "brandsPanelBody" || id === "catsPanelBody";
+  }
+  function scrollPanelClass(node) {
+    if (!node.classList) return false;
+    return node.classList.contains("brands-panel") ||
+      node.classList.contains("brands-panel-body") ||
+      node.classList.contains("cats-panel") ||
+      node.classList.contains("sections-panel") ||
+      node.classList.contains("modal-card") ||
+      node.classList.contains("drawer-body") ||
+      node.classList.contains("sheet-card") ||
+      node.classList.contains("carousel-track") ||
+      node.classList.contains("hero-swipe-track") ||
+      node.classList.contains("campaign-products");
+  }
+  function scrollOverflows(node) {
+    var st = w.getComputedStyle(node);
+    var oy = st.overflowY;
+    return (oy === "auto" || oy === "scroll" || oy === "overlay") && node.scrollHeight > node.clientHeight + 1;
+  }
+  function scrollInnerId(id) {
+    return id === "sheetCard" || id === "cartBody" || id === "quizBody";
+  }
   function isScrollableTarget(el) {
     var node = el;
     while (node && node !== document.body && node !== document.documentElement) {
       if (node.nodeType === 1) {
-        /* Always allow scroll inside brands/cats panels */
-        if (node.id === "brandsPanel" || node.id === "catsPanel" || node.id === "sectionsPanel" ||
-            node.id === "brandsPanelGrid" || node.id === "catsPanelGrid" || node.id === "sectionsPanelGrid" ||
-            node.id === "brandsPanelBody" || node.id === "catsPanelBody") {
-          return true;
-        }
-        if (node.classList && (
-          node.classList.contains("brands-panel") ||
-          node.classList.contains("brands-panel-body") ||
-          node.classList.contains("cats-panel") ||
-          node.classList.contains("sections-panel") ||
-          node.classList.contains("modal-card") ||
-          node.classList.contains("drawer-body") ||
-          node.classList.contains("sheet-card") ||
-          node.classList.contains("carousel-track") ||
-          node.classList.contains("hero-swipe-track") ||
-          node.classList.contains("campaign-products")
-        )) return true;
-        var st = w.getComputedStyle(node);
-        var oy = st.overflowY;
-        if ((oy === "auto" || oy === "scroll" || oy === "overlay") && node.scrollHeight > node.clientHeight + 1) {
-          return true;
-        }
-        if (node.id === "sheetCard" || node.id === "cartBody" || node.id === "quizBody") return true;
+        if (scrollPanelId(node.id)) return true;
+        if (scrollPanelClass(node)) return true;
+        if (scrollOverflows(node)) return true;
+        if (scrollInnerId(node.id)) return true;
       }
       node = node.parentNode;
     }

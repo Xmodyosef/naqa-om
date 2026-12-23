@@ -333,93 +333,99 @@
     };
     fillStoredImgs(box);
   };
+  function imgGalPromote(i){
+    if(isNaN(i) || i <= 0 || i >= (A._editImgs || []).length) return;
+    var t = A._editImgs.splice(i, 1)[0];
+    A._editImgs.unshift(t);
+    A.paintImgGallery();
+  }
+  function imgGalRemove(ix){
+    if(isNaN(ix) || ix < 0 || ix >= (A._editImgs || []).length) return;
+    var gone = A._editImgs[ix];
+    A._editRemoved = A._editRemoved || {};
+    if(gone){
+      var gKey = A.normImgPath ? A.normImgPath(gone) : gone;
+      A._editRemoved[gKey] = 1;
+      A._editRemoved[gone] = 1;
+    }
+    A._editImgs.splice(ix, 1);
+    A.paintImgGallery();
+  }
+  function imgGalClick(e){
+    var main = e.target.closest("[data-img-main]");
+    var del = e.target.closest("[data-img-del]");
+    if(main){
+      imgGalPromote(+main.getAttribute("data-img-main"));
+      return;
+    }
+    if(del){
+      e.preventDefault();
+      e.stopPropagation();
+      imgGalRemove(+del.getAttribute("data-img-del"));
+    }
+  }
+  function imgFilesChosen(file){
+    var files = Array.prototype.slice.call(file.files || []);
+    file.value = "";
+    if(!files.length) return;
+    var left = MAX_IMGS - (A._editImgs || []).length;
+    if(left <= 0){
+      A.setMsg("status", A.t("p_imgsMax"));
+      return;
+    }
+    files = files.slice(0, left);
+    A.setMsg("status", A.t("p_imgsPrep"));
+    var chain = Promise.resolve();
+    var added = [];
+    files.forEach(function (one) {
+      chain = chain.then(function () {
+        return shrinkToB64(one).then(function (packed) { return saveFsImage(packed.b64).then(function (url) { A._fsPreview = A._fsPreview || {}; A._fsPreview[url] = URL.createObjectURL(packed.blob); return url; }); }).then(function (url) {
+          added.push(url);
+          A._editImgs = normImgs((A._editImgs || []).concat([url]));
+          A.paintImgGallery();
+        });
+      });
+    });
+    chain.then(function () {
+      A.setMsg("status", added.length ? A.t("p_imgsAdded") : A.t("p_imgsFail"));
+    }).catch(function (err) {
+      A.setMsg("status", imgUploadMsg(err));
+    });
+  }
+  function imgUrlAdd(){
+    var inp = document.getElementById("f_imgUrl");
+    var u = inp ? inp.value.trim() : "";
+    if(!u) return;
+    if(!/^https:\/\//i.test(u)){
+      A.setMsg("status", A.t("p_imgsUrlBad"));
+      return;
+    }
+    if((A._editImgs || []).length >= MAX_IMGS){
+      A.setMsg("status", A.t("p_imgsMax"));
+      return;
+    }
+    A._editImgs = normImgs((A._editImgs || []).concat([u]));
+    if(inp) inp.value = "";
+    A.paintImgGallery();
+  }
   function bindImgTools() {
     var gal = document.getElementById("imgGal");
-    if (gal && !gal._bound) {
+    if(gal && !gal._bound){
       gal._bound = true;
-      gal.addEventListener("click", function (e) {
-        var main = e.target.closest("[data-img-main]");
-        var del = e.target.closest("[data-img-del]");
-        if (main) {
-          var i = +main.getAttribute("data-img-main");
-          if (isNaN(i) || i <= 0 || i >= (A._editImgs || []).length) return;
-          var t = A._editImgs.splice(i, 1)[0];
-          A._editImgs.unshift(t);
-          A.paintImgGallery();
-          return;
-        }
-        if (del) {
-          e.preventDefault();
-          e.stopPropagation();
-          var ix = +del.getAttribute("data-img-del");
-          if (isNaN(ix) || ix < 0 || ix >= (A._editImgs || []).length) return;
-          var gone = A._editImgs[ix];
-          A._editRemoved = A._editRemoved || {};
-          if (gone) {
-            var gKey = A.normImgPath ? A.normImgPath(gone) : gone;
-            A._editRemoved[gKey] = 1;
-            A._editRemoved[gone] = 1;
-          }
-          A._editImgs.splice(ix, 1);
-          A.paintImgGallery();
-          return;
-        }
-      });
+      gal.addEventListener("click", imgGalClick);
     }
     var pick = document.getElementById("btnImgPick");
-    if (pick) pick.onclick = function () {
+    if(pick) pick.onclick = function () {
       var f = document.getElementById("f_imgFile");
-      if (f) f.click();
+      if(f) f.click();
     };
     var file = document.getElementById("f_imgFile");
-    if (file && !file._bound) {
+    if(file && !file._bound){
       file._bound = true;
-      file.addEventListener("change", function () {
-        var files = Array.prototype.slice.call(file.files || []);
-        file.value = "";
-        if (!files.length) return;
-        var left = MAX_IMGS - (A._editImgs || []).length;
-        if (left <= 0) {
-          A.setMsg("status", A.t("p_imgsMax"));
-          return;
-        }
-        files = files.slice(0, left);
-        A.setMsg("status", A.t("p_imgsPrep"));
-        var chain = Promise.resolve();
-        var added = [];
-        files.forEach(function (one) {
-          chain = chain.then(function () {
-            return shrinkToB64(one).then(function (packed) { return saveFsImage(packed.b64).then(function (url) { A._fsPreview = A._fsPreview || {}; A._fsPreview[url] = URL.createObjectURL(packed.blob); return url; }); }).then(function (url) {
-              added.push(url);
-              A._editImgs = normImgs((A._editImgs || []).concat([url]));
-              A.paintImgGallery();
-            });
-          });
-        });
-        chain.then(function () {
-          A.setMsg("status", added.length ? A.t("p_imgsAdded") : A.t("p_imgsFail"));
-        }).catch(function (err) {
-          A.setMsg("status", imgUploadMsg(err));
-        });
-      });
+      file.addEventListener("change", function () { imgFilesChosen(file); });
     }
     var addUrl = document.getElementById("btnImgUrl");
-    if (addUrl) addUrl.onclick = function () {
-      var inp = document.getElementById("f_imgUrl");
-      var u = inp ? inp.value.trim() : "";
-      if (!u) return;
-      if (!/^https:\/\//i.test(u)) {
-        A.setMsg("status", A.t("p_imgsUrlBad"));
-        return;
-      }
-      if ((A._editImgs || []).length >= MAX_IMGS) {
-        A.setMsg("status", A.t("p_imgsMax"));
-        return;
-      }
-      A._editImgs = normImgs((A._editImgs || []).concat([u]));
-      if (inp) inp.value = "";
-      A.paintImgGallery();
-    };
+    if(addUrl) addUrl.onclick = imgUrlAdd;
   }
 
   /* ---- products tools: search / sort / export / bulk / custom inject ---- */

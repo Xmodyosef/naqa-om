@@ -64,14 +64,17 @@
 
 
   A.ORDER_SUBS = ["new", "prep", "ship", "delivered", "cancel"];
-  A.currentTab = A.currentTab || "home";
-  A.customerQuery = A.customerQuery || "";
-  A.financeOpenArea = A.financeOpenArea || "";
-  A.financeOpenProd = A.financeOpenProd || "";
-  A.reviewQuery = A.reviewQuery || "";
-  A.currentSub = A.currentSub || "";
-  A.productView = A.productView || "all";
-  A.productPage = A.productPage || 1;
+  function bootAppState() {
+    A.currentTab = A.currentTab || "home";
+    A.customerQuery = A.customerQuery || "";
+    A.financeOpenArea = A.financeOpenArea || "";
+    A.financeOpenProd = A.financeOpenProd || "";
+    A.reviewQuery = A.reviewQuery || "";
+    A.currentSub = A.currentSub || "";
+    A.productView = A.productView || "all";
+    A.productPage = A.productPage || 1;
+  }
+  bootAppState();
 
   A.defaultSub = function (tab) {
     if (tab === "orders") return "all";
@@ -468,11 +471,11 @@
     if (A.paintOrders) A.paintOrders();
   };
 
-  var gBtn = document.getElementById("globalSearchBtn");
-  var gInput = document.getElementById("globalSearch");
-  var addBtn = document.getElementById("addProductBtn");
-  if (gBtn) gBtn.addEventListener("click", function () { A.runGlobalSearch(); });
-  if (gInput) {
+  function adminBindGlobalSearch() {
+    var gBtn = document.getElementById("globalSearchBtn");
+    var gInput = document.getElementById("globalSearch");
+    if (gBtn) gBtn.addEventListener("click", function () { A.runGlobalSearch(); });
+    if (!gInput) return;
     gInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); A.runGlobalSearch(); }
     });
@@ -498,13 +501,11 @@
       }, 220);
     });
   }
-  if (addBtn) addBtn.addEventListener("click", function () { A.addProduct(); });
 
-
-
-  /* Child pills clicks */
-  var childNav = document.getElementById("childNav");
-  if (childNav && childNav.getAttribute("data-sub-bound") !== "1") {
+  function adminBindChildNav() {
+    /* Child pills clicks */
+    var childNav = document.getElementById("childNav");
+    if (!(childNav && childNav.getAttribute("data-sub-bound") !== "1")) return;
     childNav.setAttribute("data-sub-bound", "1");
     childNav.addEventListener("click", function (e) {
       var subBtn = e.target.closest(".side-sub");
@@ -520,27 +521,19 @@
     });
   }
 
+  function adminBindPopstate() {
+    /* Browser back / edge-swipe: leave edit → list; else apply hash tab */
+    window.addEventListener("popstate", function () {
+      var editOpen = A.editingId != null || (document.getElementById("editView") && !document.getElementById("editView").hidden);
+      var hash = (location.hash || "").replace(/^#\/?/, "");
+      if (editOpen && hash.indexOf("products/edit/") !== 0) {
+        A._editNavPushed = false;
+        if (A.closeEdit) A.closeEdit(true);
+      }
+      A.applyRoute(hash);
+    });
+  }
 
-  /* Browser back / edge-swipe: leave edit → list; else apply hash tab */
-  window.addEventListener("popstate", function () {
-    var editOpen = A.editingId != null || (document.getElementById("editView") && !document.getElementById("editView").hidden);
-    var hash = (location.hash || "").replace(/^#\/?/, "");
-    if (editOpen && hash.indexOf("products/edit/") !== 0) {
-      A._editNavPushed = false;
-      if (A.closeEdit) A.closeEdit(true);
-    }
-    A.applyRoute(hash);
-  });
-
-  var langBtn = document.getElementById("adminLang");
-  if (langBtn) langBtn.onclick = function () { A.setLang(A.lang === "en" ? "ar" : "en"); };
-  if (A.applyChrome) A.applyChrome();
-  /* session heartbeat + idle lock */
-  ["click", "keydown", "touchstart"].forEach(function (ev) {
-    document.addEventListener(ev, function () {
-      if (document.getElementById("tools") && !document.getElementById("tools").hidden) A.touchSession();
-    }, { passive: true });
-  });
   function adminLockPanel() {
     A.clearSession && A.clearSession();
     document.getElementById("tools").hidden = true;
@@ -569,6 +562,24 @@
     }
     adminLockPanel();
   }
-  setInterval(adminSessionTick, 60000);
+
+  function adminBindUi() {
+    var addBtn = document.getElementById("addProductBtn");
+    adminBindGlobalSearch();
+    if (addBtn) addBtn.addEventListener("click", function () { A.addProduct(); });
+    adminBindChildNav();
+    adminBindPopstate();
+    var langBtn = document.getElementById("adminLang");
+    if (langBtn) langBtn.onclick = function () { A.setLang(A.lang === "en" ? "ar" : "en"); };
+    if (A.applyChrome) A.applyChrome();
+    /* session heartbeat + idle lock */
+    ["click", "keydown", "touchstart"].forEach(function (ev) {
+      document.addEventListener(ev, function () {
+        if (document.getElementById("tools") && !document.getElementById("tools").hidden) A.touchSession();
+      }, { passive: true });
+    });
+    setInterval(adminSessionTick, 60000);
+  }
+  adminBindUi();
 
 })(window);

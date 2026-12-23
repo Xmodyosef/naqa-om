@@ -9,7 +9,7 @@ JS source files: 63 · top-level functions: 583
 | data/oman-areas.js | 67 | — | OMAN_AREAS |
 | js/a11y.js | 266 | — | addToCart, applyLang, closeCart, closeCheckout, closeLightbox, closeSheet, naqaAnnounce, openCart, openCheckout, openLightbox, openSheet, refreshChromeA11y |
 | js/admin.js | 32 | — | — |
-| js/admin/app.js | 575 | — | — |
+| js/admin/app.js | 586 | — | — |
 | js/admin/buttons/bind.js | 26 | — | — |
 | js/admin/buttons/customers.js | 6 | — | — |
 | js/admin/buttons/finance.js | 6 | — | — |
@@ -19,7 +19,7 @@ JS source files: 63 · top-level functions: 583
 | js/admin/buttons/reviews.js | 6 | — | — |
 | js/admin/buttons/settings.js | 6 | — | — |
 | js/admin/cloud-orders.js | 417 | — | — |
-| js/admin/core.js | 786 | — | — |
+| js/admin/core.js | 802 | — | — |
 | js/admin/customers.js | 243 | — | — |
 | js/admin/dashboard.js | 195 | — | — |
 | js/admin/finance.js | 541 | paintProductDetail | — |

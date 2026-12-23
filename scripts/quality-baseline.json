@@ -1,5 +1,5 @@
 {
-  "total": 137,
+  "total": 135,
   "counts": {
     "css/admin/base.css :: no-duplicate-selectors": 2,
     "css/admin/login-gate.css :: no-duplicate-selectors": 3,
@@ -8,8 +8,6 @@
     "css/store/base.css :: no-duplicate-selectors": 89,
     "css/store/cart-chrome.css :: no-duplicate-selectors": 23,
     "css/store/features.css :: no-duplicate-selectors": 4,
-    "css/store/sheet.css :: no-duplicate-selectors": 6,
-    "js/admin/app.js :: complexity": 1,
-    "js/admin/core.js :: complexity": 1
+    "css/store/sheet.css :: no-duplicate-selectors": 6
   }
 }

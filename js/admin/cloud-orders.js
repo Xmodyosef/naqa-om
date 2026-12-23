@@ -241,69 +241,84 @@
     } catch (e) { return null; }
   };
 
-  /* Text path: fields, numbered item lines, and totals (grand total wins). */
-  A.parseWhatsAppOrderText = function (block) {
-    var num = function (re) {
-      var m = block.match(re);
-      return m ? Number(m[1]) : null;
+  function waNum(block, re) {
+    var m = block.match(re);
+    return m ? Number(m[1]) : null;
+  }
+  function waLineField(block, re, max) {
+    var m = block.match(re);
+    if (!m) return "";
+    return m[1].trim().split(/\n/)[0].slice(0, max);
+  }
+  function waPhone(block) {
+    var m = block.match(/(?:جوال|هاتف|phone|واتساب|wa)\s*[:：\-]\s*([+\d][\d\s\-]{6,})/i);
+    if (m) return m[1].replace(/\s+/g, "").slice(0, 20);
+    m = block.match(/(?:\+?968)?[79]\d{7,8}/);
+    if (m) return m[0].replace(/\s+/g, "");
+    return "";
+  }
+  function waOrderId(block) {
+    var m = block.match(/(?:رقم الطلب|Order)\s*[:：]?\s*(NQ-[\w-]+)/i);
+    return m ? m[1] : "";
+  }
+  function waAttachProduct(item, itemName) {
+    var prod = (A.products || []).find(function (p) {
+      return p && (p.nameAr === itemName || p.nameEn === itemName);
+    });
+    if (!prod) return;
+    item.id = prod.id;
+    item.sku = prod.sku || "";
+    item.nameAr = prod.nameAr || "";
+    item.nameEn = prod.nameEn || "";
+    item.taxMode = prod.taxMode || "vat5";
+    if (prod.taxMode === "custom") item.taxCustom = Number(prod.taxCustom);
+  }
+  function waItemFromLines(lines, li) {
+    var nm = lines[li].match(/^\s*\d+\.\s+(.+)$/);
+    if (!nm) return null;
+    var qm = (lines[li + 1] || "").match(/×\s*(\d+)\s*·\s*([\d.]+)/);
+    if (!qm) return null;
+    var qty = Number(qm[1]) || 1;
+    var lineTotal = Number(qm[2]) || 0;
+    var itemName = nm[1].trim();
+    var item = {
+      name: itemName, qty: qty,
+      price: qty > 0 ? Math.round(lineTotal / qty * 1000) / 1000 : lineTotal,
+      line: lineTotal
     };
-    var name = "", phone = "", area = "", note = "", m;
-    m = block.match(/(?:الاسم|اسم|name)\s*[:：\-]\s*(.+)/i);
-    if (m) name = m[1].trim().split(/\n/)[0].slice(0, 80);
-    m = block.match(/(?:جوال|هاتف|phone|واتساب|wa)\s*[:：\-]\s*([+\d][\d\s\-]{6,})/i);
-    if (m) phone = m[1].replace(/\s+/g, "").slice(0, 20);
-    if (!phone) {
-      m = block.match(/(?:\+?968)?[79]\d{7,8}/);
-      if (m) phone = m[0].replace(/\s+/g, "");
-    }
-    m = block.match(/(?:المنطقة|منطقة|area|الولاية)\s*[:：\-]\s*(.+)/i);
-    if (m) area = m[1].trim().split(/\n/)[0].slice(0, 80);
-    m = block.match(/(?:ملاحظة|note)\s*[:：\-]\s*(.+)/i);
-    if (m) note = m[1].trim().split(/\n/)[0].slice(0, 200);
-    var id = "";
-    m = block.match(/(?:رقم الطلب|Order)\s*[:：]?\s*(NQ-[\w-]+)/i);
-    if (m) id = m[1];
-
+    waAttachProduct(item, itemName);
+    return item;
+  }
+  function waItems(block) {
     var items = [];
     var lines = block.split(/\n/);
     for (var li = 0; li < lines.length; li++) {
-      var nm = lines[li].match(/^\s*\d+\.\s+(.+)$/);
-      if (!nm) continue;
-      var qm = (lines[li + 1] || "").match(/×\s*(\d+)\s*·\s*([\d.]+)/);
-      if (!qm) continue;
-      var qty = Number(qm[1]) || 1;
-      var lineTotal = Number(qm[2]) || 0;
-      var itemName = nm[1].trim();
-      var item = {
-        name: itemName, qty: qty,
-        price: qty > 0 ? Math.round(lineTotal / qty * 1000) / 1000 : lineTotal,
-        line: lineTotal
-      };
-      var prod = (A.products || []).find(function (p) {
-        return p && (p.nameAr === itemName || p.nameEn === itemName);
-      });
-      if (prod) {
-        item.id = prod.id;
-        item.sku = prod.sku || "";
-        item.nameAr = prod.nameAr || "";
-        item.nameEn = prod.nameEn || "";
-        item.taxMode = prod.taxMode || "vat5";
-        if (prod.taxMode === "custom") item.taxCustom = Number(prod.taxCustom);
-      }
-      items.push(item);
+      var item = waItemFromLines(lines, li);
+      if (item) items.push(item);
     }
-
-    var subtotal = num(/(?:المجموع|Subtotal)\s*[:：\-]\s*([\d.]+)/i);
-    var delivery = null;
-    m = block.match(/(?:التوصيل|Delivery)\s*[:：\-]\s*(مجاني|free|[\d.]+)/i);
-    if (m) delivery = /مجاني|free/i.test(m[1]) ? 0 : Number(m[1]);
-    var codFee = num(/(?:رسوم الاستلام|Cash on delivery)\s*[:：\-]\s*([\d.]+)/i);
-    var total = num(/(?:^|\n)\s*(?:الإجمالي|Total)\s*[:：\-]\s*([\d.]+)/i);
+    return items;
+  }
+  function waDelivery(block) {
+    var m = block.match(/(?:التوصيل|Delivery)\s*[:：\-]\s*(مجاني|free|[\d.]+)/i);
+    if (!m) return null;
+    return /مجاني|free/i.test(m[1]) ? 0 : Number(m[1]);
+  }
+  /* Text path: fields, numbered item lines, and totals (grand total wins). */
+  A.parseWhatsAppOrderText = function (block) {
+    var name = waLineField(block, /(?:الاسم|اسم|name)\s*[:：\-]\s*(.+)/i, 80);
+    var phone = waPhone(block);
+    var area = waLineField(block, /(?:المنطقة|منطقة|area|الولاية)\s*[:：\-]\s*(.+)/i, 80);
+    var note = waLineField(block, /(?:ملاحظة|note)\s*[:：\-]\s*(.+)/i, 200);
+    var id = waOrderId(block);
+    var items = waItems(block);
+    var subtotal = waNum(block, /(?:المجموع|Subtotal)\s*[:：\-]\s*([\d.]+)/i);
+    var delivery = waDelivery(block);
+    var codFee = waNum(block, /(?:رسوم الاستلام|Cash on delivery)\s*[:：\-]\s*([\d.]+)/i);
+    var total = waNum(block, /(?:^|\n)\s*(?:الإجمالي|Total)\s*[:：\-]\s*([\d.]+)/i);
     if (total == null && subtotal != null) total = subtotal + (delivery || 0) + (codFee || 0);
     if (total == null) total = subtotal;
-    var vat = num(/(?:ضريبة\s*٥٪|VAT)\s*\(([\d.]+)[^)]*\)/i);
+    var vat = waNum(block, /(?:ضريبة\s*٥٪|VAT)\s*\(([\d.]+)[^)]*\)/i);
     var transfer = /تحويل بنكي|Bank transfer/i.test(block);
-
     return {
       id: id,
       name: name, phone: phone, area: area, note: note,

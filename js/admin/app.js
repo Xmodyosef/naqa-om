@@ -123,11 +123,7 @@
     if (A.updateOrdersBadge) A.updateOrdersBadge();
   };
 
-  A.syncNav = function () {
-    try { document.body.classList.add("naqa-nav-pills"); document.body.classList.add("naqa-nav-dock"); } catch (e) {}
-    var tab = A.currentTab || "home";
-    var dockTab = tab;
-    if (tab === "customers" || tab === "reviews" || tab === "finance") dockTab = "settings";
+  function syncDockMains(dockTab) {
     document.querySelectorAll("#sideNav .side-main").forEach(function (b) {
       var bt = b.getAttribute("data-tab");
       var on = bt === dockTab;
@@ -135,45 +131,60 @@
       if (on) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    /* Children: separate row — show set for orders/products only */
+  }
+  function syncChildNav(tab) {
     var childNav = document.getElementById("childNav");
     var hasKids = (tab === "orders" || tab === "products");
-    if (childNav) {
-      childNav.hidden = !hasKids;
-      if (hasKids) childNav.removeAttribute("hidden");
-      childNav.classList.toggle("show", hasKids);
-      childNav.querySelectorAll(".child-set").forEach(function (set) {
-        var forTab = set.getAttribute("data-for") || "";
-        var open = forTab === tab;
-        set.hidden = !open;
-        if (open) set.removeAttribute("hidden");
-        set.classList.toggle("show", open);
-      });
+    if (!childNav) return;
+    childNav.hidden = !hasKids;
+    if (hasKids) childNav.removeAttribute("hidden");
+    childNav.classList.toggle("show", hasKids);
+    childNav.querySelectorAll(".child-set").forEach(function (set) {
+      var forTab = set.getAttribute("data-for") || "";
+      var open = forTab === tab;
+      set.hidden = !open;
+      if (open) set.removeAttribute("hidden");
+      set.classList.toggle("show", open);
+    });
+  }
+  function syncExcelWrap(tab) {
+    var excel = document.getElementById("excelWrap");
+    if (!excel) return;
+    excel.hidden = !(tab === "products" || tab === "reviews" || tab === "customers");
+    var imp = document.getElementById("excelImportBtn");
+    if (imp) imp.hidden = (tab === "reviews" || tab === "customers");
+    if (tab !== "products" && tab !== "reviews" && tab !== "customers") {
+      var em = document.getElementById("excelMenu");
+      var eb = document.getElementById("excelMenuBtn");
+      if (em) em.hidden = true;
+      if (eb) eb.setAttribute("aria-expanded", "false");
     }
-    if (A.refreshChildNav) A.refreshChildNav();
-    if (A.updateOrdersBadge) A.updateOrdersBadge();
+  }
+  function syncSearchChrome(tab) {
+    var show = (tab === "products" || tab === "orders" || tab === "reviews" || tab === "customers");
     var top = document.getElementById("topBar");
-    if (top) top.hidden = !(tab === "products" || tab === "orders" || tab === "reviews" || tab === "customers");
+    if (top) top.hidden = !show;
     var add = document.getElementById("addProductBtn");
     if (add) add.hidden = tab !== "products";
-    var excel = document.getElementById("excelWrap");
-    if (excel) {
-      excel.hidden = !(tab === "products" || tab === "reviews" || tab === "customers");
-      var imp = document.getElementById("excelImportBtn");
-      if (imp) imp.hidden = (tab === "reviews" || tab === "customers");
-      if (tab !== "products" && tab !== "reviews" && tab !== "customers") {
-        var em = document.getElementById("excelMenu");
-        var eb = document.getElementById("excelMenuBtn");
-        if (em) em.hidden = true;
-        if (eb) eb.setAttribute("aria-expanded", "false");
-      }
-    }
     var search = document.getElementById("ordersSearchWrap");
-    if (search) search.hidden = !(tab === "orders" || tab === "products" || tab === "reviews" || tab === "customers");
+    if (search) search.hidden = !show;
     var ot = document.getElementById("ordersTopTools");
-    if (ot) ot.hidden = !(tab === "orders" || tab === "products" || tab === "reviews" || tab === "customers");
+    if (ot) ot.hidden = !show;
     var otSlot = document.getElementById("ordersTools");
     if (otSlot) otSlot.hidden = tab !== "orders";
+  }
+  A.syncNav = function () {
+    try { document.body.classList.add("naqa-nav-pills"); document.body.classList.add("naqa-nav-dock"); } catch (e) {}
+    var tab = A.currentTab || "home";
+    var dockTab = tab;
+    if (tab === "customers" || tab === "reviews" || tab === "finance") dockTab = "settings";
+    syncDockMains(dockTab);
+    /* Children: separate row — show set for orders/products only */
+    syncChildNav(tab);
+    if (A.refreshChildNav) A.refreshChildNav();
+    if (A.updateOrdersBadge) A.updateOrdersBadge();
+    syncExcelWrap(tab);
+    syncSearchChrome(tab);
   };
 
   A.sectionHash = function () {
@@ -262,7 +273,7 @@
     A.go(tab, sub, { fromPop: true, page: page, keepPage: true });
   };
 
-  A.openAdmin = function () {
+  function adminSessionOk() {
     /* Accept gate-validated fbUser even if isAuthed races */
     var ok = false;
     try { ok = !!(A.fbUser && A.fbUser.uid); } catch (e) {}
@@ -272,8 +283,9 @@
         if (window.firebase && firebase.auth && firebase.auth().currentUser) ok = true;
       } catch (e) {}
     }
-    if (!ok) return;
-    A.touchSession();
+    return ok;
+  }
+  function adminRevealShell() {
     try {
       document.body.classList.remove("naqa-locked");
       document.body.classList.add("naqa-open");
@@ -288,26 +300,23 @@
       document.body.classList.remove("naqa-locked", "naqa-auth-pending");
       document.body.classList.add("naqa-open");
     } catch (e) {}
+  }
+  function adminWireWa() {
     var wa = document.getElementById("waOrders");
-    if (wa) { var n = A.storeWaNumber ? A.storeWaNumber() : ""; if (n) wa.href = "https://wa.me/" + n; }
-    /* Route/UI first so the shell feels instant */
-    try { A.applyRoute((location.hash || "").replace(/^#\/?/, "")); } catch (e) {}
-    /* Cloud + orders in background (do not block first paint) */
+    if (!wa) return;
+    var n = A.storeWaNumber ? A.storeWaNumber() : "";
+    if (n) wa.href = "https://wa.me/" + n;
+  }
+  function adminPullOrders() {
     try { if (A.pullOrdersCloud) A.pullOrdersCloud().then(function (ok) { if (ok && A.paintOrders && A.currentTab === "orders") A.paintOrders(); if (A.updateOrdersBadge) A.updateOrdersBadge(); }); } catch (e) {}
-    var afterData = function () {
-      try {
-        if (A.currentTab === "products" && A.paintList) A.paintList("");
-        if (A.currentTab === "home" && A.paintDashboard) A.paintDashboard();
-      } catch (e) {}
-    };
-    if (A.loadOverridesCloud) {
-      A.loadOverridesCloud().then(afterData).catch(afterData);
-    }
-    if (A.loadRemoteOrders) {
-      setTimeout(function () {
-        try { A.loadRemoteOrders(); } catch (e) {}
-      }, 0);
-    }
+  }
+  function adminAfterData() {
+    try {
+      if (A.currentTab === "products" && A.paintList) A.paintList("");
+      if (A.currentTab === "home" && A.paintDashboard) A.paintDashboard();
+    } catch (e) {}
+  }
+  function adminDropDemo() {
     /* Drop any demo fixtures that were merged into local storage historically */
     try {
       if (A.orders && A.orders.length) {
@@ -317,6 +326,25 @@
         if (A.updateOrdersBadge) A.updateOrdersBadge();
       }
     } catch (e) {}
+  }
+  A.openAdmin = function () {
+    if (!adminSessionOk()) return;
+    A.touchSession();
+    adminRevealShell();
+    adminWireWa();
+    /* Route/UI first so the shell feels instant */
+    try { A.applyRoute((location.hash || "").replace(/^#\/?/, "")); } catch (e) {}
+    /* Cloud + orders in background (do not block first paint) */
+    adminPullOrders();
+    if (A.loadOverridesCloud) {
+      A.loadOverridesCloud().then(adminAfterData).catch(adminAfterData);
+    }
+    if (A.loadRemoteOrders) {
+      setTimeout(function () {
+        try { A.loadRemoteOrders(); } catch (e) {}
+      }, 0);
+    }
+    adminDropDemo();
   };
 
 

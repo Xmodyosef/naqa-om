@@ -302,6 +302,37 @@
     return A._loadOverridesPromise;
   };
 
+  function cloudFailAr(ar, a, b) { return ar ? a : b; }
+  function cloudFailKnown(code, fcode, ar) {
+    if (code === "not-admin") return cloudFailAr(ar, "هذا الحساب غير مصرّح له بالكتابة.", "This account is not allowed to write.");
+    if (code === "not-signed-in" || (fcode === "permission-denied" && !currentUser())) return cloudFailAr(ar, "ادخلي بحسابك أولاً.", "Sign in first.");
+    if (code === "no-firestore" || code === "no-firebase") {
+      return cloudFailAr(ar, "انحفظ على الجهاز. فعّلي Firestore لاحقاً للمزامنة.", "Saved on device. Enable Firestore for sync.");
+    }
+    if (code.indexOf("too-large") === 0) {
+      return cloudFailAr(ar, "انحفظ على الجهاز. الصور المرفوعة كبيرة للمزامنة — استخدمي روابط صور (https) بدل الرفع المحلي.", "Saved on device. Local photos are too large for cloud — use https image URLs.");
+    }
+    return "";
+  }
+  function cloudFailNet(fcode, ar) {
+    if (fcode === "permission-denied") {
+      return cloudFailAr(ar, "انحفظ على الجهاز. Firestore رفض الكتابة (قواعد/صلاحية). تأكدي من نشر Rules وأنكِ مسجّلة دخول.", "Saved on device. Firestore permission denied — check Rules + sign-in.");
+    }
+    if (fcode === "unavailable" || fcode === "deadline-exceeded") {
+      return cloudFailAr(ar, "انحفظ على الجهاز. الشبكة أو Firestore غير متاحين مؤقتاً.", "Saved on device. Network/Firestore temporarily unavailable.");
+    }
+    return "";
+  }
+  function cloudFailOther(code, fcode, ar) {
+    var why = fcode || code || (ar ? "خطأ" : "error");
+    return ar
+      ? "انحفظ على الجهاز (المزامنة فشلت: " + why + ")."
+      : "Saved on device (cloud failed: " + why + ").";
+  }
+  function cloudFailMessage(code, fcode, ar) {
+    return cloudFailKnown(code, fcode, ar) || cloudFailNet(fcode, ar) || cloudFailOther(code, fcode, ar);
+  }
+
   A.syncOverridesCloud = function () {
     if (A.requireAuth && !A.requireAuth("status")) {
       return Promise.resolve(false);
@@ -340,31 +371,7 @@
       var detail = errText(err);
       try { console.warn("[naqa] cloud sync failed", err); } catch (e) {}
 
-      if (code === "not-admin") {
-        if (A.setMsg) A.setMsg("status", ar ? "هذا الحساب غير مصرّح له بالكتابة." : "This account is not allowed to write.");
-      } else if (code === "not-signed-in" || (fcode === "permission-denied" && !currentUser())) {
-        if (A.setMsg) A.setMsg("status", ar ? "ادخلي بحسابك أولاً." : "Sign in first.");
-      } else if (code === "no-firestore" || code === "no-firebase") {
-        if (A.setMsg) A.setMsg("status", ar
-          ? "انحفظ على الجهاز. فعّلي Firestore لاحقاً للمزامنة."
-          : "Saved on device. Enable Firestore for sync.");
-      } else if (code.indexOf("too-large") === 0) {
-        if (A.setMsg) A.setMsg("status", ar
-          ? "انحفظ على الجهاز. الصور المرفوعة كبيرة للمزامنة — استخدمي روابط صور (https) بدل الرفع المحلي."
-          : "Saved on device. Local photos are too large for cloud — use https image URLs.");
-      } else if (fcode === "permission-denied") {
-        if (A.setMsg) A.setMsg("status", ar
-          ? "انحفظ على الجهاز. Firestore رفض الكتابة (قواعد/صلاحية). تأكدي من نشر Rules وأنكِ مسجّلة دخول."
-          : "Saved on device. Firestore permission denied — check Rules + sign-in.");
-      } else if (fcode === "unavailable" || fcode === "deadline-exceeded") {
-        if (A.setMsg) A.setMsg("status", ar
-          ? "انحفظ على الجهاز. الشبكة أو Firestore غير متاحين مؤقتاً."
-          : "Saved on device. Network/Firestore temporarily unavailable.");
-      } else {
-        if (A.setMsg) A.setMsg("status", ar
-          ? "انحفظ على الجهاز (المزامنة فشلت: " + (fcode || code || "خطأ") + ")."
-          : "Saved on device (cloud failed: " + (fcode || code || "error") + ").");
-      }
+      if (A.setMsg) A.setMsg("status", cloudFailMessage(code, fcode, ar));
       try { if (A._lastCloudErr !== undefined) A._lastCloudErr = detail; } catch (e) {}
       return false;
     });

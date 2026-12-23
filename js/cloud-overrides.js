@@ -47,67 +47,83 @@
   var DEFAULT_STR_CAP = 2000;
 
   /** Keep only fields safe for public cloud doc (no data:image, no huge blobs). */
+    function sanitizeRemovedImgs(v) {
+    if (!Array.isArray(v)) return null;
+    var rm = v.filter(function (u) {
+      if (typeof u !== "string") return false;
+      u = u.trim();
+      if (!u || u.indexOf("..") >= 0) return false;
+      return /^media\//i.test(u) || /^p\//i.test(u);
+    }).slice(0, 20);
+    return rm.length ? rm : null;
+  }
+  function sanitizeImgList(v) {
+    if (!Array.isArray(v)) return null;
+    return v.filter(function (u) {
+      if (typeof u !== "string") return false;
+      u = u.trim();
+      if (!u || u.length > 800) return false;
+      if (/^data:/i.test(u)) return false; /* never cloud-store raw base64 */
+      if (/^https:\/\//i.test(u)) return true;
+      if (/^fs:[A-Za-z0-9_-]{6,}$/.test(u)) return true;
+      /* catalog / site paths — MUST keep or save wipes product photos */
+      if (u.indexOf("..") >= 0) return false;
+      if (/^\.?\/?media\//i.test(u)) return true;
+      if (/^p\//i.test(u)) return true;
+      return false;
+    }).map(function (u) { return u.trim(); }).slice(0, 6);
+  }
+  function sanitizeScalar(n, k, v) {
+    if (k === "updatedAt") {
+      var ts = Number(v);
+      if (isFinite(ts) && ts > 0) n.updatedAt = Math.floor(ts);
+      return true;
+    }
+    if (k === "_del") {
+      if (v === true) n._del = true;
+      return true;
+    }
+    if (typeof v === "number" && !isFinite(v)) return true;
+    if (typeof v === "string") {
+      var cap = FIELD_CAPS[k] || DEFAULT_STR_CAP;
+      n[k] = v.length > cap ? v.slice(0, cap) : v;
+      return true;
+    }
+    if (typeof v === "boolean" || typeof v === "number") {
+      n[k] = v;
+      return true;
+    }
+    return false;
+  }
+  function sanitizeEntry(o) {
+    var n = {};
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (v === undefined || v === null || v === "") return;
+      if (typeof v === "function") return;
+      if (k === "removedImgs") {
+        var rm = sanitizeRemovedImgs(v);
+        if (rm) n.removedImgs = rm;
+        return;
+      }
+      if (k === "imgs") {
+        var urls = sanitizeImgList(v);
+        if (urls == null) return;
+        /* always keep imgs key when provided (even empty = user cleared gallery) */
+        n.imgs = urls;
+        return;
+      }
+      sanitizeScalar(n, k, v);
+    });
+    return n;
+  }
   function sanitizeMap(map) {
     var out = {};
     if (!map || typeof map !== "object") return out;
     Object.keys(map).forEach(function (id) {
       var o = map[id];
       if (!o || typeof o !== "object") return;
-      var n = {};
-      Object.keys(o).forEach(function (k) {
-        var v = o[k];
-        if (v === undefined || v === null || v === "") return;
-        if (typeof v === "function") return;
-        if (k === "removedImgs") {
-          if (!Array.isArray(v)) return;
-          var rm = v.filter(function (u) {
-            if (typeof u !== "string") return false;
-            u = u.trim();
-            if (!u || u.indexOf("..") >= 0) return false;
-            return /^media\//i.test(u) || /^p\//i.test(u);
-          }).slice(0, 20);
-          if (rm.length) n.removedImgs = rm;
-          return;
-        }
-        if (k === "imgs") {
-          if (!Array.isArray(v)) return;
-          var urls = v.filter(function (u) {
-            if (typeof u !== "string") return false;
-            u = u.trim();
-            if (!u || u.length > 800) return false;
-            if (/^data:/i.test(u)) return false; /* never cloud-store raw base64 */
-            if (/^https:\/\//i.test(u)) return true;
-            if (/^fs:[A-Za-z0-9_-]{6,}$/.test(u)) return true;
-            /* catalog / site paths — MUST keep or save wipes product photos */
-            if (u.indexOf("..") >= 0) return false;
-            if (/^\.?\/?media\//i.test(u)) return true;
-            if (/^p\//i.test(u)) return true;
-            return false;
-          }).map(function (u) { return u.trim(); }).slice(0, 6);
-          /* always keep imgs key when provided (even empty = user cleared gallery) */
-          n.imgs = urls;
-          return;
-        }
-        if (k === "updatedAt") {
-          var ts = Number(v);
-          if (isFinite(ts) && ts > 0) n.updatedAt = Math.floor(ts);
-          return;
-        }
-        if (k === "_del") {
-          if (v === true) n._del = true;
-          return;
-        }
-        if (typeof v === "number" && !isFinite(v)) return;
-        if (typeof v === "string") {
-          var cap = FIELD_CAPS[k] || DEFAULT_STR_CAP;
-          n[k] = v.length > cap ? v.slice(0, cap) : v;
-          return;
-        }
-        if (typeof v === "boolean" || typeof v === "number") {
-          n[k] = v;
-          return;
-        }
-      });
+      var n = sanitizeEntry(o);
       if (Object.keys(n).length) out[String(id)] = n;
     });
     return out;

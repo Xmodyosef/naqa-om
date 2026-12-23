@@ -250,23 +250,22 @@
     });
   }
 
-  function paintProductDetail(key) {
-    var box = document.getElementById("financeBox");
-    if (!box) return;
-    var p = productByKey(key);
-    var title = productTitle(p, key);
+  function financeItemMatches(it, key, p) {
+    if (productKey(it) !== String(key) && String(it.sku || "") !== String(key) && String(it.id) !== String(key)) return false;
+    /* loose match on sku or stored key */
+    var same = productKey(it) === String(key)
+      || (it.sku && String(it.sku) === String(key))
+      || (it.id != null && String(it.id) === String(key));
+    if (!same && p && (String(it.sku) === String(p.sku) || String(it.id) === String(p.id))) same = true;
+    return !!same;
+  }
+  function financeProductHits(key, p) {
     var qty = 0, rev = 0;
     var orderHits = [];
     activeOrders().forEach(function (o) {
       var hit = false, q = 0, r = 0;
       (o.items || []).forEach(function (it) {
-        if (productKey(it) !== String(key) && String(it.sku || "") !== String(key) && String(it.id) !== String(key)) return;
-        /* loose match on sku or stored key */
-        var same = productKey(it) === String(key)
-          || (it.sku && String(it.sku) === String(key))
-          || (it.id != null && String(it.id) === String(key));
-        if (!same && p && (String(it.sku) === String(p.sku) || String(it.id) === String(p.id))) same = true;
-        if (!same) return;
+        if (!financeItemMatches(it, key, p)) return;
         hit = true;
         q += Number(it.qty) || 0;
         r += lineRev(it);
@@ -277,36 +276,60 @@
         orderHits.push({ o: o, qty: q, rev: r });
       }
     });
-    var back = ar() ? "رجوع" : "Back";
-    var labOrder = ar() ? "الطلب" : "Order";
-    var labDate = ar() ? "التاريخ" : "Date";
-    var labQty = ar() ? "الكمية" : "Qty";
-    var labRev = ar() ? "الإيراد" : "Revenue";
-    var cards = orderHits.map(function (h) {
-      var o = h.o;
-      var oid = o.id || "—";
-      return '<button type="button" class="row rv-hit fin-order-hit" data-fin-order="' + A.esc(String(oid)) + '">'
-        + '<div><strong>' + A.esc(labOrder + " " + oid) + '</strong>'
-        + '<small>' + A.esc(labDate + ": " + whenOf(o)) + " · " + statusText(o.status) + '</small>'
-        + '<small>' + A.esc(labQty + ": " + h.qty) + '</small></div>'
-        + '<strong>' + h.rev.toFixed(3) + " " + omr() + '</strong></button>';
-    }).join("");
-    if (!cards) cards = '<p class="note">' + (ar() ? "ما في طلبات لهذا المنتج في المدى." : "No orders for this product in range.") + '</p>';
-    var editBtn = p
-      ? ('<button type="button" class="export-one" id="finOpenProduct">' + A.esc(A.t("p_editProduct") || (ar() ? "تعديل المنتج" : "Edit product")) + '</button>')
-      : "";
-    box.innerHTML = toolsHtml()
+    return { qty: qty, rev: rev, orderHits: orderHits };
+  }
+  function financeOrderCard(h, labOrder, labDate, labQty) {
+    var o = h.o;
+    var oid = o.id || "—";
+    return '<button type="button" class="row rv-hit fin-order-hit" data-fin-order="' + A.esc(String(oid)) + '">'
+      + '<div><strong>' + A.esc(labOrder + " " + oid) + '</strong>'
+      + '<small>' + A.esc(labDate + ": " + whenOf(o)) + " · " + statusText(o.status) + '</small>'
+      + '<small>' + A.esc(labQty + ": " + h.qty) + '</small></div>'
+      + '<strong>' + h.rev.toFixed(3) + " " + omr() + '</strong></button>';
+  }
+    function financeDetailLabels() {
+    return {
+      back: ar() ? "رجوع" : "Back",
+      labOrder: ar() ? "الطلب" : "Order",
+      labDate: ar() ? "التاريخ" : "Date",
+      labQty: ar() ? "الكمية" : "Qty",
+      labRev: ar() ? "الإيراد" : "Revenue"
+    };
+  }
+  function financeDetailCards(orderHits, labels) {
+    var cards = orderHits.map(function (h) { return financeOrderCard(h, labels.labOrder, labels.labDate, labels.labQty); }).join("");
+    if (!cards) return '<p class="note">' + (ar() ? "ما في طلبات لهذا المنتج في المدى." : "No orders for this product in range.") + '</p>';
+    return cards;
+  }
+  function financeEditButton(p) {
+    if (!p) return "";
+    return '<button type="button" class="export-one" id="finOpenProduct">' + A.esc(A.t("p_editProduct") || (ar() ? "تعديل المنتج" : "Edit product")) + '</button>';
+  }
+  function financeDetailHtml(p, title, qty, rev, cards, labels) {
+    var editBtn = financeEditButton(p);
+    return toolsHtml()
       + '<div class="panel">'
-      + '<button type="button" class="mini" id="finBack">' + A.esc(back) + '</button>'
+      + '<button type="button" class="mini" id="finBack">' + A.esc(labels.back) + '</button>'
       + '<h2>' + A.esc(title) + '</h2>'
       + (p && p.sku ? ('<p class="rv-meta"><span>SKU</span> ' + A.esc(p.sku) + '</p>') : "")
-      + '<p class="rv-meta"><span>' + labQty + '</span> ' + qty
-      + ' · <span>' + labRev + '</span> <strong>' + rev.toFixed(3) + " " + omr() + '</strong></p>'
+      + '<p class="rv-meta"><span>' + labels.labQty + '</span> ' + qty
+      + ' · <span>' + labels.labRev + '</span> <strong>' + rev.toFixed(3) + " " + omr() + '</strong></p>'
       + (editBtn ? ('<div style="margin:10px 0">' + editBtn + '</div>') : "")
       + '<h3 class="cust-orders-h">' + (ar() ? "الطلبات التي تتضمن المنتج" : "Orders with this product") + '</h3>'
       + cards
       + '</div>'
       + '<p class="status" id="financeStatus"></p>';
+  }
+function paintProductDetail(key) {
+    var box = document.getElementById("financeBox");
+    if (!box) return;
+    var p = productByKey(key);
+    var title = productTitle(p, key);
+    var hits = financeProductHits(key, p);
+    var qty = hits.qty, rev = hits.rev, orderHits = hits.orderHits;
+    var labels = financeDetailLabels();
+    var cards = financeDetailCards(orderHits, labels);
+    box.innerHTML = financeDetailHtml(p, title, qty, rev, cards, labels);
     bindTools();
     var backBtn = document.getElementById("finBack");
     if (backBtn) {

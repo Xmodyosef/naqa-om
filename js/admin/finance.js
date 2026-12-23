@@ -73,19 +73,25 @@
     if (toShow) toShow.textContent = fmt(toEl && toEl.value, A.t("f_to") || (ar() ? "إلى" : "To"));
   }
 
+  function finLab(key, arText, enText) {
+    return A.t(key) || (ar() ? arText : enText);
+  }
   function toolsHtml() {
     var from = A.finDateFrom || "";
     var to = A.finDateTo || "";
+    var fromLab = finLab("f_from", "من", "From");
+    var toLab = finLab("f_to", "إلى", "To");
+    var expLab = A.t("exportCsv") || A.t("exportExcel") || finLab("exportExcel", "تصدير Excel", "Export Excel");
     return '<div class="orders-filter-inline finance-tools" id="financeToolsPanel">'
-      + '<label class="date-one-wrap" title="' + A.esc(A.t("f_from") || (ar() ? "من" : "From")) + '">'
-      + '<span class="date-one-show" id="finDateFromShow">' + A.esc(A.t("f_from") || (ar() ? "من" : "From")) + '</span>'
-      + '<input type="date" lang="en" dir="ltr" class="date-one" id="finDateFrom" value="' + A.esc(from) + '" aria-label="' + A.esc(A.t("f_from") || "من") + '">'
+      + '<label class="date-one-wrap" title="' + A.esc(fromLab) + '">'
+      + '<span class="date-one-show" id="finDateFromShow">' + A.esc(fromLab) + '</span>'
+      + '<input type="date" lang="en" dir="ltr" class="date-one" id="finDateFrom" value="' + A.esc(from) + '" aria-label="' + A.esc(fromLab) + '">'
       + '</label>'
-      + '<label class="date-one-wrap" title="' + A.esc(A.t("f_to") || (ar() ? "إلى" : "To")) + '">'
-      + '<span class="date-one-show" id="finDateToShow">' + A.esc(A.t("f_to") || (ar() ? "إلى" : "To")) + '</span>'
-      + '<input type="date" lang="en" dir="ltr" class="date-one" id="finDateTo" value="' + A.esc(to) + '" aria-label="' + A.esc(A.t("f_to") || "إلى") + '">'
+      + '<label class="date-one-wrap" title="' + A.esc(toLab) + '">'
+      + '<span class="date-one-show" id="finDateToShow">' + A.esc(toLab) + '</span>'
+      + '<input type="date" lang="en" dir="ltr" class="date-one" id="finDateTo" value="' + A.esc(to) + '" aria-label="' + A.esc(toLab) + '">'
       + '</label>'
-      + '<button type="button" class="export-one" id="exportFinanceCsv">' + A.esc(A.t("exportCsv") || A.t("exportExcel") || (ar() ? "تصدير Excel" : "Export Excel")) + '</button>'
+      + '<button type="button" class="export-one" id="exportFinanceCsv">' + A.esc(expLab) + '</button>'
       + '</div>';
   }
 
@@ -108,6 +114,61 @@
   }
 
   /** دفتر مبيعات محاسبي: صف لكل بند منتج + أعمدة المبالغ */
+  function finOrderTotals(o) {
+    var sub = Number(o.subtotal);
+    if (!isFinite(sub)) sub = 0;
+    var del = Number(o.delivery) || 0;
+    var cod = Number(o.codFee) || 0;
+    var tax = Number(o.vat != null ? o.vat : o.tax) || 0;
+    var disc = Number(o.discount) || 0;
+    var grand = Number(o.total) || 0;
+    if (!sub && grand) {
+      /* W-37: الأسعار شاملة الضريبة — الفرعي = الإجمالي - توصيل - COD + خصم
+         (الضريبة داخل الفرعي وتُعرض «منها»، لا تُطرح مرة ثانية) */
+      sub = grand - del - cod + disc;
+    }
+    return { sub: sub, del: del, cod: cod, tax: tax, disc: disc, grand: grand };
+  }
+  function finPayText(o) {
+    if (A.payText) {
+      try { return String(A.payText(o) || ""); } catch (e) { return o.payment || ""; }
+    }
+    return o.payment || o.pay || "";
+  }
+  function finItemName(it) {
+    return it.name || it.nameAr || it.nameEn || "";
+  }
+  function finFirstOnly(idx, n) {
+    return idx === 0 ? n.toFixed(3) : "";
+  }
+  function finPushItemRow(rows, o, it, idx, pay, totals) {
+    var q = Number(it.qty) || 0;
+    var line = lineRev(it);
+    var unit = q ? (line / q) : (Number(it.price) || 0);
+    rows.push([
+      whenOf(o),
+      o.id || "",
+      statusText(o.status),
+      pay,
+      o.name || "",
+      o.phone || "",
+      o.area || o.city || "",
+      finItemName(it),
+      it.sku || "",
+      q,
+      unit.toFixed(3),
+      line.toFixed(3),
+      /* مبالغ الطلب تظهر في أول صف فقط لتجنب تضخيم المجاميع في إكسل */
+      finFirstOnly(idx, totals.sub),
+      finFirstOnly(idx, totals.del),
+      finFirstOnly(idx, totals.cod),
+      finFirstOnly(idx, totals.tax),
+      finFirstOnly(idx, totals.disc),
+      finFirstOnly(idx, totals.grand)
+    ]);
+    return line;
+  }
+
   A.exportFinanceCsv = function () {
     var head = ar()
       ? [
@@ -125,55 +186,15 @@
     var rows = [head];
     var sumLines = 0, sumOrders = 0, orderSeen = {};
     activeOrders().forEach(function (o) {
-      var sub = Number(o.subtotal);
-      if (!isFinite(sub)) sub = 0;
-      var del = Number(o.delivery) || 0;
-      var cod = Number(o.codFee) || 0;
-      var tax = Number(o.vat != null ? o.vat : o.tax) || 0;
-      var disc = Number(o.discount) || 0;
-      var grand = Number(o.total) || 0;
-      if (!sub && grand) {
-        /* W-37: الأسعار شاملة الضريبة — الفرعي = الإجمالي - توصيل - COD + خصم
-           (الضريبة داخل الفرعي وتُعرض «منها»، لا تُطرح مرة ثانية) */
-        sub = grand - del - cod + disc;
-      }
-      var pay = "";
-      if (A.payText) {
-        try { pay = String(A.payText(o) || ""); } catch (e) { pay = o.payment || ""; }
-      } else {
-        pay = o.payment || o.pay || "";
-      }
-      var items = Array.isArray(o.items) && o.items.length ? o.items : [{ name: "—", qty: 1, price: grand, line: grand, sku: "" }];
+      var totals = finOrderTotals(o);
+      var pay = finPayText(o);
+      var items = Array.isArray(o.items) && o.items.length ? o.items : [{ name: "—", qty: 1, price: totals.grand, line: totals.grand, sku: "" }];
       items.forEach(function (it, idx) {
-        var q = Number(it.qty) || 0;
-        var line = lineRev(it);
-        var unit = q ? (line / q) : (Number(it.price) || 0);
-        sumLines += line;
-        rows.push([
-          whenOf(o),
-          o.id || "",
-          statusText(o.status),
-          pay,
-          o.name || "",
-          o.phone || "",
-          o.area || o.city || "",
-          it.name || it.nameAr || it.nameEn || "",
-          it.sku || "",
-          q,
-          unit.toFixed(3),
-          line.toFixed(3),
-          /* مبالغ الطلب تظهر في أول صف فقط لتجنب تضخيم المجاميع في إكسل */
-          idx === 0 ? sub.toFixed(3) : "",
-          idx === 0 ? del.toFixed(3) : "",
-          idx === 0 ? cod.toFixed(3) : "",
-          idx === 0 ? tax.toFixed(3) : "",
-          idx === 0 ? disc.toFixed(3) : "",
-          idx === 0 ? grand.toFixed(3) : ""
-        ]);
+        sumLines += finPushItemRow(rows, o, it, idx, pay, totals);
       });
       if (!orderSeen[o.id]) {
         orderSeen[o.id] = 1;
-        sumOrders += grand;
+        sumOrders += totals.grand;
       }
     });
     rows.push([]);
@@ -356,6 +377,55 @@ function paintProductDetail(key) {
     });
   }
 
+
+  function finTodayKey() {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+  function finHitProduct(byProduct, it) {
+    var k = productKey(it);
+    if (!byProduct[k]) byProduct[k] = { key: k, name: it.name || it.nameAr || k, sku: it.sku || "", id: it.id, qty: 0, rev: 0 };
+    byProduct[k].qty += Number(it.qty) || 0;
+    byProduct[k].rev += lineRev(it);
+    if (!byProduct[k].name && it.name) byProduct[k].name = it.name;
+  }
+  function finCountStatus(st, acc) {
+    if (st === "delivered") acc.delivered++;
+    else if (st === "ship") acc.ship++;
+    else if (st === "prep") acc.prep++;
+    else acc.neu++;
+  }
+  function finOrderVat(o, tot) {
+    var oSub = Number(o.subtotal);
+    if (!isFinite(oSub) || !oSub) oSub = tot - (Number(o.delivery) || 0) - (Number(o.codFee) || 0) + (Number(o.discount) || 0);
+    var oVat = Number(o.vat != null ? o.vat : o.tax);
+    if (!isFinite(oVat) || oVat < 0) oVat = oSub * 5 / 105;
+    return { oSub: oSub, oVat: oVat };
+  }
+  function finTallyOne(o, today, acc) {
+    if (!inFinRange(o.at)) return;
+    var st = A.normalizeStatus(o.status);
+    var day = A.dayKey(o.at);
+    if (st === "cancel") { acc.cancel++; return; }
+    acc.count++;
+    var tot = Number(o.total) || 0;
+    acc.sales += tot;
+    /* W-37: تعريفان معاً — إجمالي محصّل، وصافٍ بلا ضريبة/توصيل/استلام */
+    var vat = finOrderVat(o, tot);
+    acc.vatSum += vat.oVat;
+    acc.netSales += (vat.oSub - vat.oVat);
+    if (day === today) { acc.todaySales += tot; acc.todayCount++; }
+    finCountStatus(st, acc);
+    var area = o.area || o.city || "—";
+    if (!acc.byArea[area]) acc.byArea[area] = { n: 0, rev: 0 };
+    acc.byArea[area].n++;
+    acc.byArea[area].rev += tot;
+    (o.items || []).forEach(function (it) { finHitProduct(acc.byProduct, it); });
+  }
+
   A.paintFinance = function () {
     var box = document.getElementById("financeBox");
     if (!box) return;
@@ -369,50 +439,17 @@ function paintProductDetail(key) {
       return;
     }
 
-    var sales = 0, count = 0, cancel = 0, todaySales = 0, todayCount = 0;
-    var vatSum = 0, netSales = 0;
-    var delivered = 0, ship = 0, prep = 0, neu = 0;
-    var byArea = {}, byProduct = {};
-    var today = (function () {
-      try {
-        return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Muscat", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-      } catch (e) {
-        return new Date().toISOString().slice(0, 10);
-      }
-    })();
-
-    (A.orders || []).forEach(function (o) {
-      if (!inFinRange(o.at)) return;
-      var st = A.normalizeStatus(o.status);
-      var day = A.dayKey(o.at);
-      if (st === "cancel") { cancel++; return; }
-      count++;
-      var tot = Number(o.total) || 0;
-      sales += tot;
-      /* W-37: تعريفان معاً — إجمالي محصّل، وصافٍ بلا ضريبة/توصيل/استلام */
-      var oSub = Number(o.subtotal);
-      if (!isFinite(oSub) || !oSub) oSub = tot - (Number(o.delivery) || 0) - (Number(o.codFee) || 0) + (Number(o.discount) || 0);
-      var oVat = Number(o.vat != null ? o.vat : o.tax);
-      if (!isFinite(oVat) || oVat < 0) oVat = oSub * 5 / 105;
-      vatSum += oVat;
-      netSales += (oSub - oVat);
-      if (day === today) { todaySales += tot; todayCount++; }
-      if (st === "delivered") delivered++;
-      else if (st === "ship") ship++;
-      else if (st === "prep") prep++;
-      else neu++;
-      var area = o.area || o.city || "—";
-      if (!byArea[area]) byArea[area] = { n: 0, rev: 0 };
-      byArea[area].n++;
-      byArea[area].rev += tot;
-      (o.items || []).forEach(function (it) {
-        var k = productKey(it);
-        if (!byProduct[k]) byProduct[k] = { key: k, name: it.name || it.nameAr || k, sku: it.sku || "", id: it.id, qty: 0, rev: 0 };
-        byProduct[k].qty += Number(it.qty) || 0;
-        byProduct[k].rev += lineRev(it);
-        if (!byProduct[k].name && it.name) byProduct[k].name = it.name;
-      });
-    });
+    var today = finTodayKey();
+    var acc = {
+      sales: 0, count: 0, cancel: 0, todaySales: 0, todayCount: 0,
+      vatSum: 0, netSales: 0, delivered: 0, ship: 0, prep: 0, neu: 0,
+      byArea: {}, byProduct: {}
+    };
+    (A.orders || []).forEach(function (o) { finTallyOne(o, today, acc); });
+    var sales = acc.sales, count = acc.count, cancel = acc.cancel, todaySales = acc.todaySales, todayCount = acc.todayCount;
+    var vatSum = acc.vatSum, netSales = acc.netSales;
+    var delivered = acc.delivered, ship = acc.ship, prep = acc.prep, neu = acc.neu;
+    var byArea = acc.byArea, byProduct = acc.byProduct;
 
     var byDay = {};
     activeOrders().forEach(function (o) {

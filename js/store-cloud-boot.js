@@ -14,22 +14,29 @@
       window.naqaBootCloudOverridesForStore();
     }
   }
+  function refreshOpenSheetIfAny() {
+    try {
+      /* Only refresh open product sheet — never full home re-render (FOUC) */
+      if (typeof openProductId !== "undefined" && openProductId && typeof openSheet === "function") {
+        var mode = (typeof sheetMode !== "undefined") ? sheetMode : "full";
+        var sh = document.getElementById("sheet");
+        if (sh && sh.classList.contains("show") && mode !== "qv") openSheet(openProductId, mode, false);
+      }
+    } catch (e) {}
+  }
+  function applyCloudReviews(snap) {
+    if (!snap.exists) return;
+    var d = snap.data() || {};
+    var list = d.list || d.reviews || null;
+    if (!Array.isArray(list) || !list.length) return;
+    try { window.NAQA_REVIEWS = list; } catch (e) {}
+    refreshOpenSheetIfAny();
+  }
+
   function pullReviews() {
     if (!ensureFb() || !firebase.firestore) return;
     firebase.firestore().collection("naqa").doc("reviews").get().then(function (snap) {
-      if (!snap.exists) return;
-      var d = snap.data() || {};
-      var list = d.list || d.reviews || null;
-      if (!Array.isArray(list) || !list.length) return;
-      try { window.NAQA_REVIEWS = list; } catch (e) {}
-      try {
-        /* Only refresh open product sheet — never full home re-render (FOUC) */
-        if (typeof openProductId !== "undefined" && openProductId && typeof openSheet === "function") {
-          var mode = (typeof sheetMode !== "undefined") ? sheetMode : "full";
-          var sh = document.getElementById("sheet");
-          if (sh && sh.classList.contains("show") && mode !== "qv") openSheet(openProductId, mode, false);
-        }
-      } catch (e) {}
+      applyCloudReviews(snap);
     }).catch(function () {});
   }
 

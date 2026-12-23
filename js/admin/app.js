@@ -284,20 +284,16 @@
     goWriteHash(tab, sub, opts);
   };
 
-  A.applyRoute = function (raw) {
-    raw = String(raw || (location.hash || "").replace(/^#\/?/, "") || "");
-    var editMatch = raw.match(/^products\/edit\/([^/]+)/);
-    if (editMatch) {
-      var id = editMatch[1];
-      A.currentTab = "products";
-      A.syncNav();
-      TABS.forEach(function (name) {
-        var el = document.getElementById(name + "Tab");
-        if (el) el.hidden = name !== "products";
-      });
-      if (A.openEdit) A.openEdit(isNaN(+id) ? id : +id, { fromPop: true });
-      return;
-    }
+  function applyRouteEdit(id) {
+    A.currentTab = "products";
+    A.syncNav();
+    TABS.forEach(function (name) {
+      var el = document.getElementById(name + "Tab");
+      if (el) el.hidden = name !== "products";
+    });
+    if (A.openEdit) A.openEdit(isNaN(+id) ? id : +id, { fromPop: true });
+  }
+  function applyRouteParts(raw) {
     var parts = raw.split("/").filter(Boolean);
     var tab = parts[0] || "home";
     if (TABS.indexOf(tab) < 0) tab = "home";
@@ -308,6 +304,15 @@
       page = parseInt(parts[2], 10) || 1;
     }
     A.go(tab, sub, { fromPop: true, page: page, keepPage: true });
+  }
+  A.applyRoute = function (raw) {
+    raw = String(raw || (location.hash || "").replace(/^#\/?/, "") || "");
+    var editMatch = raw.match(/^products\/edit\/([^/]+)/);
+    if (editMatch) {
+      applyRouteEdit(editMatch[1]);
+      return;
+    }
+    applyRouteParts(raw);
   };
 
   function adminSessionOk() {
@@ -536,16 +541,7 @@
       if (document.getElementById("tools") && !document.getElementById("tools").hidden) A.touchSession();
     }, { passive: true });
   });
-  setInterval(function () {
-    if (!(document.getElementById("tools") && !document.getElementById("tools").hidden)) return;
-    if (A.sessionOk()) return;
-    /* Firebase still signed in → keep panel open */
-    var fbUser = null;
-    try { fbUser = window.firebase && firebase.auth && firebase.auth().currentUser; } catch (e) {}
-    if (fbUser) {
-      A.touchSession();
-      return;
-    }
+  function adminLockPanel() {
     A.clearSession && A.clearSession();
     document.getElementById("tools").hidden = true;
     try {
@@ -556,12 +552,23 @@
     if (pinEl) pinEl.hidden = false;
     var fbLogin = document.getElementById("fbLogin");
     var pinRow = document.getElementById("pinRow");
-    var fbOn = false;
-    try { fbOn = !!(window.naqaFirebaseEnabled && naqaFirebaseEnabled()); } catch (e2) {}
     if (fbLogin) fbLogin.hidden = false;
     if (pinRow) pinRow.hidden = true;
     var msg = document.getElementById("pinMsg");
     if (msg) msg.textContent = A.t("fb_signedOut") || A.t("pinLead");
-  }, 60000);
+  }
+  function adminSessionTick() {
+    if (!(document.getElementById("tools") && !document.getElementById("tools").hidden)) return;
+    if (A.sessionOk()) return;
+    /* Firebase still signed in → keep panel open */
+    var fbUser = null;
+    try { fbUser = window.firebase && firebase.auth && firebase.auth().currentUser; } catch (e) {}
+    if (fbUser) {
+      A.touchSession();
+      return;
+    }
+    adminLockPanel();
+  }
+  setInterval(adminSessionTick, 60000);
 
 })(window);

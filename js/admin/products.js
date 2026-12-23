@@ -433,6 +433,35 @@
   A.productSort = A.productSort || "name";
   A.productSel = A.productSel || {};
 
+  function customStr(v) {
+    return v || "";
+  }
+  function customNumOr(v, fallback) {
+    return v != null ? Number(v) : fallback;
+  }
+  function customProductFromOverride(id, o) {
+    return {
+      id: id,
+      brand: customStr(o.brand),
+      cat: o.cat || ((A.CATS && A.CATS[0]) || "عناية"),
+      sku: customStr(o.sku),
+      price: customNumOr(o.price, 0),
+      was: customNumOr(o.was, undefined),
+      stock: customNumOr(o.stock, 3),
+      imgs: Array.isArray(o.imgs) ? o.imgs.slice(0, 6) : [],
+      nameAr: customStr(o.nameAr),
+      nameEn: customStr(o.nameEn),
+      descAr: customStr(o.descAr),
+      descEn: customStr(o.descEn),
+      useAr: customStr(o.useAr),
+      useEn: customStr(o.useEn),
+      skinAr: customStr(o.skinAr),
+      skinEn: customStr(o.skinEn),
+      hot: !!o.hot,
+      hidden: !!o.hidden,
+      _new: true
+    };
+  }
   A.injectCustomProducts = function () {
     var map = A.overrides || {};
     Object.keys(map).forEach(function (id) {
@@ -440,27 +469,7 @@
       if (!o || !o._new) return;
       var exists = (A.products || []).some(function (x) { return String(x.id) === String(id); });
       if (exists) return;
-      A.products.unshift({
-        id: id,
-        brand: o.brand || "",
-        cat: o.cat || ((A.CATS && A.CATS[0]) || "عناية"),
-        sku: o.sku || "",
-        price: o.price != null ? Number(o.price) : 0,
-        was: o.was != null ? Number(o.was) : undefined,
-        stock: o.stock != null ? Number(o.stock) : 3,
-        imgs: Array.isArray(o.imgs) ? o.imgs.slice(0, 6) : [],
-        nameAr: o.nameAr || "",
-        nameEn: o.nameEn || "",
-        descAr: o.descAr || "",
-        descEn: o.descEn || "",
-        useAr: o.useAr || "",
-        useEn: o.useEn || "",
-        skinAr: o.skinAr || "",
-        skinEn: o.skinEn || "",
-        hot: !!o.hot,
-        hidden: !!o.hidden,
-        _new: true
-      });
+      A.products.unshift(customProductFromOverride(id, o));
     });
   };
 
@@ -474,17 +483,17 @@
     });
   };
 
-  A.persistOverridePatch = function (id, patch) {
-    if (A.requireAuth && !A.requireAuth("status")) return false;
-    var key = String(id);
-    var existing = A.overrides[id] || A.overrides[key] || {};
-    var next = Object.assign({}, existing, patch || {});
+  function patchClearEmpty(next) {
     Object.keys(next).forEach(function (k) {
       if (next[k] === "" || next[k] === undefined) delete next[k];
     });
+  }
+  function patchClearFlags(next, patch) {
     /* explicit false/clear for hidden/hot */
     if (patch && Object.prototype.hasOwnProperty.call(patch, "hidden") && !patch.hidden) delete next.hidden;
     if (patch && Object.prototype.hasOwnProperty.call(patch, "hot") && !patch.hot) delete next.hot;
+  }
+  function patchStoreOverride(id, key, next) {
     if (Object.keys(next).length) {
       A.overrides[key] = next;
       if (A.overrides[id] && String(id) !== key) delete A.overrides[id];
@@ -492,12 +501,30 @@
       delete A.overrides[key];
       delete A.overrides[id];
     }
-    try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {
+  }
+  function patchPersistLocal() {
+    try {
+      localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides));
+      return true;
+    } catch (e) {
       A.setMsg("status", A.t("p_imgsFull"));
       return false;
     }
+  }
+  function patchPublish() {
     if (A.syncOverridesCloud) A.syncOverridesCloud();
     else if (A.publishLive) A.publishLive();
+  }
+  A.persistOverridePatch = function (id, patch) {
+    if (A.requireAuth && !A.requireAuth("status")) return false;
+    var key = String(id);
+    var existing = A.overrides[id] || A.overrides[key] || {};
+    var next = Object.assign({}, existing, patch || {});
+    patchClearEmpty(next);
+    patchClearFlags(next, patch);
+    patchStoreOverride(id, key, next);
+    if (!patchPersistLocal()) return false;
+    patchPublish();
     return true;
   };
 
@@ -759,37 +786,58 @@
     reader.readAsText(file);
   };
 
-  A.bulkSetHidden = function (hide) {
-    if (A.requireAuth && !A.requireAuth("status")) return;
-    var ids = Object.keys(A.productSel || {}).filter(function (id) { return A.productSel[id]; });
-    if (!ids.length) {
-      A.setMsg("status", A.t("p_bulkNone") || (A.lang === "en" ? "Select products first." : "حددي منتجات أولاً."));
-      return;
-    }
-    ids.forEach(function (id) {
-      var existing = A.overrides[id] || A.overrides[String(id)] || {};
-      var next = Object.assign({}, existing);
-      if (hide) next.hidden = true;
-      else delete next.hidden;
-      if (Object.keys(next).length) A.overrides[String(id)] = next;
-      else { delete A.overrides[String(id)]; delete A.overrides[id]; }
-    });
+    function bulkSelectedIds() {
+    return Object.keys(A.productSel || {}).filter(function (id) { return A.productSel[id]; });
+  }
+  function bulkNeedSelection() {
+    var ids = bulkSelectedIds();
+    if (ids.length) return ids;
+    A.setMsg("status", A.t("p_bulkNone") || (A.lang === "en" ? "Select products first." : "حددي منتجات أولاً."));
+    return null;
+  }
+  function bulkWriteLocal() {
     try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {}
+  }
+  function bulkAfterPaint() {
     A.productSel = {};
     if (A.paintList) A.paintList(A.productQuery || "");
     if (A.syncOverridesCloud) A.syncOverridesCloud();
+  }
+  function bulkFlipHidden(id, hide) {
+    var existing = A.overrides[id] || A.overrides[String(id)] || {};
+    var next = Object.assign({}, existing);
+    if (hide) next.hidden = true;
+    else delete next.hidden;
+    if (Object.keys(next).length) A.overrides[String(id)] = next;
+    else { delete A.overrides[String(id)]; delete A.overrides[id]; }
+  }
+  A.bulkSetHidden = function (hide) {
+    if (A.requireAuth && !A.requireAuth("status")) return;
+    var ids = bulkNeedSelection();
+    if (!ids) return;
+    ids.forEach(function (id) { bulkFlipHidden(id, hide); });
+    bulkWriteLocal();
+    bulkAfterPaint();
     A.setMsg("status", hide
       ? (A.lang === "en" ? "Hidden selected on the store." : "انخفت المنتجات المحددة.")
       : (A.lang === "en" ? "Shown selected on the store." : "ظهرت المنتجات المحددة."));
   };
 
+  function bulkDiscountOne(id, pct) {
+    var p = (A.products || []).find(function (x) { return String(x.id) === String(id); });
+    if (!p) return;
+    var m = A.merged(p);
+    var base = Number(m.was != null && m.was > 0 ? m.was : m.price);
+    if (!isFinite(base) || base <= 0) return;
+    var price = Math.round(base * (1 - pct / 100) * 1000) / 1000;
+    var existing = A.overrides[id] || A.overrides[String(id)] || {};
+    var next = Object.assign({}, existing, { was: base, price: price });
+    A.overrides[String(id)] = next;
+  }
   A.bulkDiscountPct = function () {
     if (A.requireAuth && !A.requireAuth("status")) return;
-    var ids = Object.keys(A.productSel || {}).filter(function (id) { return A.productSel[id]; });
-    if (!ids.length) {
-      A.setMsg("status", A.t("p_bulkNone") || (A.lang === "en" ? "Select products first." : "حددي منتجات أولاً."));
-      return;
-    }
+    var ids = bulkNeedSelection();
+    if (!ids) return;
     var raw = window.prompt(A.t("p_bulkDiscAsk") || (A.lang === "en" ? "Discount % (e.g. 10):" : "نسبة الخصم % (مثال 10):"), "10");
     if (raw == null) return;
     var pct = Number(String(raw).replace(",", ".").replace("%", "").trim());
@@ -797,21 +845,9 @@
       A.setMsg("status", A.t("p_bulkDiscBad") || (A.lang === "en" ? "Invalid %." : "نسبة غير صالحة."));
       return;
     }
-    ids.forEach(function (id) {
-      var p = (A.products || []).find(function (x) { return String(x.id) === String(id); });
-      if (!p) return;
-      var m = A.merged(p);
-      var base = Number(m.was != null && m.was > 0 ? m.was : m.price);
-      if (!isFinite(base) || base <= 0) return;
-      var price = Math.round(base * (1 - pct / 100) * 1000) / 1000;
-      var existing = A.overrides[id] || A.overrides[String(id)] || {};
-      var next = Object.assign({}, existing, { was: base, price: price });
-      A.overrides[String(id)] = next;
-    });
-    try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {}
-    A.productSel = {};
-    if (A.paintList) A.paintList(A.productQuery || "");
-    if (A.syncOverridesCloud) A.syncOverridesCloud();
+    ids.forEach(function (id) { bulkDiscountOne(id, pct); });
+    bulkWriteLocal();
+    bulkAfterPaint();
     A.setMsg("status", A.lang === "en" ? ("Applied −" + pct + "%") : ("تم تطبيق −" + pct + "٪"));
   };
 
@@ -1465,74 +1501,79 @@
     if (list._naqaProdChange) {
       try { list.removeEventListener("change", list._naqaProdChange, true); } catch (e3) {}
     }
+    function listStop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    }
+    function onListHide(e, hide) {
+      listStop(e);
+      if (A.toggleHide) A.toggleHide(hide.getAttribute("data-hide"));
+    }
+    function onListHot(e, hot) {
+      listStop(e);
+      if (A.toggleHot) A.toggleHot(hot.getAttribute("data-hot"));
+    }
+    function onListPage(e, pg) {
+      e.preventDefault();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      var n = parseInt(pg.getAttribute("data-page"), 10);
+      if (!n || n < 1) return;
+      A.productPage = n;
+      A.paintList(A.productQuery || "");
+      try { history.pushState({ naqa: "sec", tab: "products", page: n }, "", A.sectionHash ? A.sectionHash() : "#/products"); } catch (err) {}
+    }
+    function onListOpen(e, open) {
+      e.preventDefault();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      if (A.openEdit) A.openEdit(open.getAttribute("data-open"));
+    }
     function onListClick(e) {
       var hide = e.target.closest("[data-hide]");
-      if (hide) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        if (A.toggleHide) A.toggleHide(hide.getAttribute("data-hide"));
-        return;
-      }
+      if (hide) return onListHide(e, hide);
       var hot = e.target.closest("[data-hot]");
-      if (hot) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        if (A.toggleHot) A.toggleHot(hot.getAttribute("data-hot"));
-        return;
-      }
+      if (hot) return onListHot(e, hot);
       var pg = e.target.closest("[data-page]");
-      if (pg && !pg.disabled) {
-        e.preventDefault();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        var n = parseInt(pg.getAttribute("data-page"), 10);
-        if (!n || n < 1) return;
-        A.productPage = n;
-        A.paintList(A.productQuery || "");
-        try { history.pushState({ naqa: "sec", tab: "products", page: n }, "", A.sectionHash ? A.sectionHash() : "#/products"); } catch (err) {}
-        return;
-      }
+      if (pg && !pg.disabled) return onListPage(e, pg);
       var open = e.target.closest("button[data-open], .edit-btn[data-open]");
-      if (open) {
-        e.preventDefault();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        if (A.openEdit) A.openEdit(open.getAttribute("data-open"));
+      if (open) onListOpen(e, open);
+    }
+    function onListPickChange(t) {
+      var pid = String(t.getAttribute("data-pick"));
+      A.productSel = A.productSel || {};
+      if (t.checked) A.productSel[pid] = true;
+      else delete A.productSel[pid];
+      var bulk = document.getElementById("prodBulk");
+      var n = Object.keys(A.productSel).filter(function (k) { return A.productSel[k]; }).length;
+      if (bulk) bulk.classList.add("on");
+      var sn = bulk && bulk.querySelector(".prod-sel-n");
+      if (sn) {
+        sn.textContent = String(n);
+        sn.classList.toggle("is-zero", n === 0);
+      }
+      /* show/hide clear without full repaint */
+      var clearBtn = document.getElementById("prodBulkClear");
+      if (n > 0 && !clearBtn && bulk) {
+        clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "mini prod-sel-clear";
+        clearBtn.id = "prodBulkClear";
+        clearBtn.textContent = A.t("clearSelected") || (A.lang === "en" ? "Clear" : "إلغاء التحديد");
+        clearBtn.onclick = function () { A.productSel = {}; A.paintList(A.productQuery || ""); };
+        bulk.appendChild(clearBtn);
+      } else if (n === 0 && clearBtn) {
+        clearBtn.remove();
+      }
+      var checkAll = document.getElementById("prodCheckAll");
+      if (checkAll) {
+        /* leave indeterminate/checked state light — full sync on next paint */
       }
     }
     function onListChange(e) {
       var t = e.target;
       if (!t) return;
       if (t.getAttribute && t.getAttribute("data-pick") != null) {
-        var pid = String(t.getAttribute("data-pick"));
-        A.productSel = A.productSel || {};
-        if (t.checked) A.productSel[pid] = true;
-        else delete A.productSel[pid];
-        var bulk = document.getElementById("prodBulk");
-        var n = Object.keys(A.productSel).filter(function (k) { return A.productSel[k]; }).length;
-        if (bulk) bulk.classList.add("on");
-        var sn = bulk && bulk.querySelector(".prod-sel-n");
-        if (sn) {
-          sn.textContent = String(n);
-          sn.classList.toggle("is-zero", n === 0);
-        }
-        /* show/hide clear without full repaint */
-        var clearBtn = document.getElementById("prodBulkClear");
-        if (n > 0 && !clearBtn && bulk) {
-          clearBtn = document.createElement("button");
-          clearBtn.type = "button";
-          clearBtn.className = "mini prod-sel-clear";
-          clearBtn.id = "prodBulkClear";
-          clearBtn.textContent = A.t("clearSelected") || (A.lang === "en" ? "Clear" : "إلغاء التحديد");
-          clearBtn.onclick = function () { A.productSel = {}; A.paintList(A.productQuery || ""); };
-          bulk.appendChild(clearBtn);
-        } else if (n === 0 && clearBtn) {
-          clearBtn.remove();
-        }
-        var checkAll = document.getElementById("prodCheckAll");
-        if (checkAll) {
-          /* leave indeterminate/checked state light — full sync on next paint */
-        }
+        onListPickChange(t);
         return;
       }
       if (t.getAttribute && t.getAttribute("data-qk-price") != null) {
@@ -1541,7 +1582,6 @@
       }
       if (t.getAttribute && t.getAttribute("data-qk-stock") != null) {
         A.quickSaveField(t.getAttribute("data-qk-stock"), "stock", t.value);
-        return;
       }
     }
     list._naqaProdHandler = onListClick;

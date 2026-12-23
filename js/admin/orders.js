@@ -553,6 +553,120 @@
     A.setMsg("orderStatus", hasSel ? (A.t("exportOkSel") || A.t("exportOk")) : A.t("exportOk"));
   };
 
+  function impHeaderIdx(header) {
+    return function () {
+      for (var i = 0; i < arguments.length; i++) {
+        var ix = header.indexOf(String(arguments[i]).toLowerCase());
+        if (ix >= 0) return ix;
+      }
+      return -1;
+    };
+  }
+
+  function impStatusMap() {
+    var stMap = { done: "ship" };
+    (A.STATUS_ORDER || []).forEach(function (k) {
+      stMap[k] = k;
+      var arL = A.I18N && A.I18N.ar && A.I18N.ar["st_" + k];
+      var enL = A.I18N && A.I18N.en && A.I18N.en["st_" + k];
+      if (arL) stMap[arL] = k;
+      if (enL) stMap[String(enL).toLowerCase()] = k;
+      if (A.STATUS && A.STATUS[k]) stMap[A.STATUS[k]] = k;
+    });
+    return stMap;
+  }
+
+  function impColMap(header) {
+    var idx = impHeaderIdx(header);
+    return {
+      idI: idx("id", "order id", "رقم الطلب"),
+      atI: idx("at", "date", "التاريخ"),
+      stI: idx("status", "الحالة"),
+      nameI: idx("name", "الاسم"),
+      phoneI: idx("phone", "الجوال", "رقم الجوال"),
+      areaI: idx("area", "المنطقة"),
+      totalI: idx("total", "الإجمالي")
+    };
+  }
+
+  function impBuildPlan(table, idI) {
+    var plan = [];
+    for (var r = 1; r < table.length; r++) {
+      var row = table[r] || [];
+      var id = String(row[idI] || "").trim();
+      if (!id) continue;
+      plan.push({ id: id, row: row });
+    }
+    return plan;
+  }
+
+  function impApplyField(cur, row, ix, key) {
+    if (ix >= 0) cur[key] = row[ix] || cur[key] || "";
+  }
+
+  function impApplyStatus(cur, row, stI, stMap, isNew) {
+    if (stI < 0 || !row[stI]) return;
+    var mapped = stMap[String(row[stI]).trim()] || stMap[String(row[stI]).trim().toLowerCase()];
+    if (mapped) cur.status = mapped;
+    else if (isNew) cur.status = "new";
+  }
+
+  function impApplyRow(pl, cols, stMap, by) {
+    var row = pl.row;
+    var isNew = !by[pl.id];
+    var cur = by[pl.id] || { id: pl.id };
+    if (cols.atI >= 0 && row[cols.atI]) cur.at = row[cols.atI];
+    impApplyStatus(cur, row, cols.stI, stMap, isNew);
+    impApplyField(cur, row, cols.nameI, "name");
+    impApplyField(cur, row, cols.phoneI, "phone");
+    impApplyField(cur, row, cols.areaI, "area");
+    if (cols.totalI >= 0 && row[cols.totalI] !== "" && row[cols.totalI] != null) cur.total = Number(row[cols.totalI]);
+    by[pl.id] = cur;
+  }
+
+  function impConfirmPlan(plan) {
+    var ask = (A.t("impConfirm") || (A.lang === "en" ? "Apply {n} row(s)? A backup file downloads first." : "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً."))
+      .split("{n}").join(String(plan.length));
+    if (!confirm(ask)) {
+      A.setMsg("orderStatus", A.t("impCancelled") || (A.lang === "en" ? "Import cancelled" : "أُلغي الاستيراد"));
+      return false;
+    }
+    if (A.downloadJson) {
+      var ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      A.downloadJson("naqa-orders-backup-" + ts + ".json", { orders: A.orders || [] });
+    }
+    return true;
+  }
+
+  function impRunTable(table) {
+    if (!table || !table.length) {
+      A.setMsg("orderStatus", A.t("importFail"));
+      return;
+    }
+    var header = (table[0] || []).map(function (h) { return String(h || "").toLowerCase().trim(); });
+    /* عناوين موحّدة: يقبل ملف التصدير نفسه (عربي/إنجليزي) والأسماء الآلية */
+    var cols = impColMap(header);
+    if (cols.idI < 0) {
+      A.setMsg("orderStatus", A.t("importFail"));
+      return;
+    }
+    /* تسميات الحالة المصدّرة تعود إلى مفاتيحها */
+    var stMap = impStatusMap();
+    var plan = impBuildPlan(table, cols.idI);
+    if (!plan.length) {
+      A.setMsg("orderStatus", A.t("importFail"));
+      return;
+    }
+    if (!impConfirmPlan(plan)) return;
+    var by = {};
+    (A.orders || []).forEach(function (o) { if (o && o.id) by[o.id] = o; });
+    plan.forEach(function (pl) { impApplyRow(pl, cols, stMap, by); });
+    A.orders = Object.keys(by).map(function (k) { return by[k]; });
+    if (A.saveOrders) A.saveOrders();
+    A.setMsg("orderStatus", A.t("importOk"));
+    A.paintOrders();
+  }
+
   A.importOrdersCsv = function (file) {
     if (!file) return;
     var reader = new FileReader();
@@ -560,80 +674,7 @@
       try {
         var text = String(reader.result || "");
         var table = A.parseCsv ? A.parseCsv(text) : null;
-        if (!table || !table.length) {
-          A.setMsg("orderStatus", A.t("importFail"));
-          return;
-        }
-        var header = (table[0] || []).map(function (h) { return String(h || "").toLowerCase().trim(); });
-        /* عناوين موحّدة: يقبل ملف التصدير نفسه (عربي/إنجليزي) والأسماء الآلية */
-        var idx = function () {
-          for (var i = 0; i < arguments.length; i++) {
-            var ix = header.indexOf(String(arguments[i]).toLowerCase());
-            if (ix >= 0) return ix;
-          }
-          return -1;
-        };
-        var idI = idx("id", "order id", "رقم الطلب"), atI = idx("at", "date", "التاريخ"),
-          stI = idx("status", "الحالة"), nameI = idx("name", "الاسم"),
-          phoneI = idx("phone", "الجوال", "رقم الجوال"), areaI = idx("area", "المنطقة"),
-          totalI = idx("total", "الإجمالي");
-        if (idI < 0) {
-          A.setMsg("orderStatus", A.t("importFail"));
-          return;
-        }
-        /* تسميات الحالة المصدّرة تعود إلى مفاتيحها */
-        var stMap = { done: "ship" };
-        (A.STATUS_ORDER || []).forEach(function (k) {
-          stMap[k] = k;
-          var arL = A.I18N && A.I18N.ar && A.I18N.ar["st_" + k];
-          var enL = A.I18N && A.I18N.en && A.I18N.en["st_" + k];
-          if (arL) stMap[arL] = k;
-          if (enL) stMap[String(enL).toLowerCase()] = k;
-          if (A.STATUS && A.STATUS[k]) stMap[A.STATUS[k]] = k;
-        });
-        var plan = [];
-        for (var r = 1; r < table.length; r++) {
-          var row = table[r] || [];
-          var id = String(row[idI] || "").trim();
-          if (!id) continue;
-          plan.push({ id: id, row: row });
-        }
-        if (!plan.length) {
-          A.setMsg("orderStatus", A.t("importFail"));
-          return;
-        }
-        var ask = (A.t("impConfirm") || (A.lang === "en" ? "Apply {n} row(s)? A backup file downloads first." : "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً."))
-          .split("{n}").join(String(plan.length));
-        if (!confirm(ask)) {
-          A.setMsg("orderStatus", A.t("impCancelled") || (A.lang === "en" ? "Import cancelled" : "أُلغي الاستيراد"));
-          return;
-        }
-        if (A.downloadJson) {
-          var ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-          A.downloadJson("naqa-orders-backup-" + ts + ".json", { orders: A.orders || [] });
-        }
-        var by = {};
-        (A.orders || []).forEach(function (o) { if (o && o.id) by[o.id] = o; });
-        plan.forEach(function (pl) {
-          var row = pl.row;
-          var isNew = !by[pl.id];
-          var cur = by[pl.id] || { id: pl.id };
-          if (atI >= 0 && row[atI]) cur.at = row[atI];
-          if (stI >= 0 && row[stI]) {
-            var mapped = stMap[String(row[stI]).trim()] || stMap[String(row[stI]).trim().toLowerCase()];
-            if (mapped) cur.status = mapped;
-            else if (isNew) cur.status = "new";
-          }
-          if (nameI >= 0) cur.name = row[nameI] || cur.name || "";
-          if (phoneI >= 0) cur.phone = row[phoneI] || cur.phone || "";
-          if (areaI >= 0) cur.area = row[areaI] || cur.area || "";
-          if (totalI >= 0 && row[totalI] !== "" && row[totalI] != null) cur.total = Number(row[totalI]);
-          by[pl.id] = cur;
-        });
-        A.orders = Object.keys(by).map(function (k) { return by[k]; });
-        if (A.saveOrders) A.saveOrders();
-        A.setMsg("orderStatus", A.t("importOk"));
-        A.paintOrders();
+        impRunTable(table);
       } catch (e) {
         A.setMsg("orderStatus", A.t("importFail"));
       }
@@ -766,85 +807,69 @@
     }
   };
 
-  A.ensureOrdersTools = function () {
-    var tools = document.getElementById("ordersTools");
-    if (!tools) return;
-    if (!tools._ready) {
-      tools._ready = true;
-      tools.addEventListener("change", function (e) {
-        var t = e.target;
-        if (!t) return;
-        if (t.id === "ordDateFrom" || t.id === "ordDateTo") {
-          A.orderDatePreset = "custom";
-          A.orderDateFrom = (document.getElementById("ordDateFrom") || {}).value || "";
-          A.orderDateTo = (document.getElementById("ordDateTo") || {}).value || "";
-          if (A.paintDateFaces) A.paintDateFaces();
-          /* لا نعيد بناء أدوات التاريخ — فقط نحدّث القائمة */
-          A.paintOrders({ skipTools: true });
-          return;
-        }
-        if (t.id === "ordSelectAll") {
-          var on = !!t.checked;
-          /* مسح التحديد السابق ثم تحديد الظاهر فقط — عشان ما يبقى «جديد» فقط */
-          A.selectedOrderIds = {};
-          document.querySelectorAll("#ordersList .order-pick").forEach(function (cb) {
-            var id = cb.getAttribute("data-oid");
-            cb.checked = on;
-            if (id) A.selectedOrderIds[id] = !!on;
-          });
-          A.syncExportLabel();
-          return;
-        }
-      });
-      tools.addEventListener("click", function (e) {
-        var t = e.target;
-        if (!t) return;
-        var pop = document.getElementById("exportPop");
-        if (t.id === "exportOrdersBtn" || (t.closest && t.closest("#exportOrdersBtn"))) {
-          if (pop) {
-            pop.hidden = !pop.hidden;
-            var b = document.getElementById("exportOrdersBtn");
-            if (b) b.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
-          }
-          return;
-        }
-        if (t.id === "exportPickExcel") {
-          if (pop) pop.hidden = true;
-          A.exportOrdersCsv({ format: "xlsx" });
-          return;
-        }
-        if (t.id === "exportPickCsv") {
-          if (pop) pop.hidden = true;
-          A.exportOrdersCsv({ format: "csv" });
-          return;
-        }
-        if (t.id === "exportPickPdf") {
-          if (pop) pop.hidden = true;
-          A.printOrdersPdf();
-        }
-      });
-    }
-      if (!A._exportPopBound) {
-        A._exportPopBound = true;
-        document.addEventListener("click", function (ev) {
-          var popEl = document.getElementById("exportPop");
-          if (!popEl || popEl.hidden) return;
-          if (ev.target && ev.target.closest && ev.target.closest(".export-menu")) return;
-          popEl.hidden = true;
-          var b = document.getElementById("exportOrdersBtn");
-          if (b) b.setAttribute("aria-expanded", "false");
-        });
-      }
-    /* ابني الأدوات مرة واحدة فقط — إلا إذا ناقص زر PDF (نسخة قديمة) */
-    /* لو كنا في المالية واستبدلنا الأدوات — أعد بناء أدوات الطلبات */
-    if (tools.querySelector("#ordersToolsPanel") && !tools.querySelector("#financeToolsPanel")) {
-      A.syncExportLabel();
+  function ordersToolsOnChange(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === "ordDateFrom" || t.id === "ordDateTo") {
+      A.orderDatePreset = "custom";
+      A.orderDateFrom = (document.getElementById("ordDateFrom") || {}).value || "";
+      A.orderDateTo = (document.getElementById("ordDateTo") || {}).value || "";
+      if (A.paintDateFaces) A.paintDateFaces();
+      /* لا نعيد بناء أدوات التاريخ — فقط نحدّث القائمة */
+      A.paintOrders({ skipTools: true });
       return;
     }
-    var from = A.orderDateFrom || "";
-    var to = A.orderDateTo || "";
-    tools.innerHTML =
-      '<div class="orders-filter-inline" id="ordersToolsPanel">'
+    if (t.id === "ordSelectAll") {
+      var on = !!t.checked;
+      /* مسح التحديد السابق ثم تحديد الظاهر فقط — عشان ما يبقى «جديد» فقط */
+      A.selectedOrderIds = {};
+      document.querySelectorAll("#ordersList .order-pick").forEach(function (cb) {
+        var id = cb.getAttribute("data-oid");
+        cb.checked = on;
+        if (id) A.selectedOrderIds[id] = !!on;
+      });
+      A.syncExportLabel();
+    }
+  }
+
+  function ordersExportPick(t, pop, format) {
+    if (pop) pop.hidden = true;
+    if (format === "pdf") A.printOrdersPdf();
+    else A.exportOrdersCsv({ format: format });
+  }
+
+  function ordersToolsOnClick(e) {
+    var t = e.target;
+    if (!t) return;
+    var pop = document.getElementById("exportPop");
+    if (t.id === "exportOrdersBtn" || (t.closest && t.closest("#exportOrdersBtn"))) {
+      if (pop) {
+        pop.hidden = !pop.hidden;
+        var b = document.getElementById("exportOrdersBtn");
+        if (b) b.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
+      }
+      return;
+    }
+    if (t.id === "exportPickExcel") return ordersExportPick(t, pop, "xlsx");
+    if (t.id === "exportPickCsv") return ordersExportPick(t, pop, "csv");
+    if (t.id === "exportPickPdf") return ordersExportPick(t, pop, "pdf");
+  }
+
+  function ordersBindExportPop() {
+    if (A._exportPopBound) return;
+    A._exportPopBound = true;
+    document.addEventListener("click", function (ev) {
+      var popEl = document.getElementById("exportPop");
+      if (!popEl || popEl.hidden) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".export-menu")) return;
+      popEl.hidden = true;
+      var b = document.getElementById("exportOrdersBtn");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function ordersToolsHtml(from, to) {
+    return '<div class="orders-filter-inline" id="ordersToolsPanel">'
       + '<label class="date-one-wrap" title="' + A.esc(A.t("f_from") || "من") + '">'
       + '<span class="date-one-show" id="ordDateFromShow">' + A.esc(A.t("f_from") || "من") + '</span>'
       + '<input type="date" lang="en" dir="ltr" class="date-one" id="ordDateFrom" value="' + A.esc(from) + '" aria-label="' + A.esc(A.t("f_from") || "من") + '">'
@@ -868,6 +893,24 @@
       + '<button type="button" class="export-one" id="waImportGo">' + A.esc(A.t("o_waImportGo") || "استيراد الطلبات") + '</button>'
       + '</div>'
       + '</div>';
+  }
+
+  A.ensureOrdersTools = function () {
+    var tools = document.getElementById("ordersTools");
+    if (!tools) return;
+    if (!tools._ready) {
+      tools._ready = true;
+      tools.addEventListener("change", ordersToolsOnChange);
+      tools.addEventListener("click", ordersToolsOnClick);
+    }
+    ordersBindExportPop();
+    /* ابني الأدوات مرة واحدة فقط — إلا إذا ناقص زر PDF (نسخة قديمة) */
+    /* لو كنا في المالية واستبدلنا الأدوات — أعد بناء أدوات الطلبات */
+    if (tools.querySelector("#ordersToolsPanel") && !tools.querySelector("#financeToolsPanel")) {
+      A.syncExportLabel();
+      return;
+    }
+    tools.innerHTML = ordersToolsHtml(A.orderDateFrom || "", A.orderDateTo || "");
     A.syncExportLabel();
     if (A.paintDateFaces) A.paintDateFaces();
   };

@@ -42,61 +42,69 @@
     els.forEach(function (el) { if (el) el.textContent = msg; });
   };
 
+  function cloudMergeOrder(by, o) {
+    if (!o || !o.id) return;
+    if (o.source === "demo" || o.demo === true) return;
+    var cur = by[o.id];
+    if (!cur) { by[o.id] = o; return; }
+    var a = String(cur.updatedAt || cur.at || "");
+    var b = String(o.updatedAt || o.at || "");
+    var merged = b >= a ? Object.assign({}, cur, o) : Object.assign({}, o, cur);
+    if (cur.stockDeducted || o.stockDeducted) merged.stockDeducted = true;
+    if (cur.note && !merged.note) merged.note = cur.note;
+    by[o.id] = merged;
+  }
+
+  function pullOrdersSeedLocal() {
+    /* First admin device: seed Firestore from local live orders (no demo). */
+    var local = (A.liveOrders ? A.liveOrders() : (A.orders || [])).filter(function (o) { return o && o.id; });
+    if (local.length && A.pushOrdersCloud) {
+      setOrdersSync("seeding");
+      return A.pushOrdersCloud().then(function (ok) {
+        setOrdersSync(ok ? "synced" : "local_only");
+        A._ordersFromCloud = !!ok;
+        return ok;
+      });
+    }
+    setOrdersSync("empty");
+    return false;
+  }
+  function pullOrdersApplyList(list) {
+    var by = {};
+    (A.orders || []).forEach(function (o) {
+      if (cloudOrderLive(o)) by[o.id] = o;
+    });
+    list.forEach(function (o) { cloudMergeOrder(by, o); });
+    A.orders = Object.keys(by).map(function (k) { return by[k]; });
+    A.orders.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });
+    A.orders.forEach(function (o) { o.status = A.normalizeStatus(o.status); });
+    A._ordersFromCloud = true;
+    setOrdersSync("synced");
+    A._ordersTotalCount = A.orders.length;
+    if (A.settleOrderStock) A.settleOrderStock();
+    if (A._snapshotOrders) A._snapshotOrders();
+    if (A.saveOrders) {
+      /* save local only without re-push loop: call underlying if needed */
+      try {
+        localStorage.setItem(A.ORDERS_KEY || "naqa_orders", JSON.stringify((A.orders || []).slice(0, MAX)));
+      } catch (e) {}
+    }
+    if (A.updateOrdersBadge) A.updateOrdersBadge();
+    return true;
+  }
+  function pullOrdersFromSnap(snap) {
+    if (!snap.exists) return pullOrdersSeedLocal();
+    var d = snap.data() || {};
+    var list = d.list;
+    if (!Array.isArray(list)) return false;
+    return pullOrdersApplyList(list);
+  }
+
   A.pullOrdersCloud = function () {
     var database = db();
     if (!database || !uid()) return Promise.resolve(false);
     return database.collection(DOC.col).doc(DOC.id).get().then(function (snap) {
-      if (!snap.exists) {
-        /* First admin device: seed Firestore from local live orders (no demo). */
-        var local = (A.liveOrders ? A.liveOrders() : (A.orders || [])).filter(function (o) { return o && o.id; });
-        if (local.length && A.pushOrdersCloud) {
-          setOrdersSync("seeding");
-          return A.pushOrdersCloud().then(function (ok) {
-            setOrdersSync(ok ? "synced" : "local_only");
-            A._ordersFromCloud = !!ok;
-            return ok;
-          });
-        }
-        setOrdersSync("empty");
-        return false;
-      }
-      var d = snap.data() || {};
-      var list = d.list;
-      if (!Array.isArray(list)) return false;
-      var by = {};
-      (A.orders || []).forEach(function (o) {
-        if (o && o.id && !(o.source === "demo" || o.demo === true)) by[o.id] = o;
-      });
-      list.forEach(function (o) {
-        if (!o || !o.id) return;
-        if (o.source === "demo" || o.demo === true) return;
-        var cur = by[o.id];
-        if (!cur) by[o.id] = o;
-        else {
-          var a = String(cur.updatedAt || cur.at || "");
-          var b = String(o.updatedAt || o.at || "");
-          var merged = b >= a ? Object.assign({}, cur, o) : Object.assign({}, o, cur);
-          if (cur.stockDeducted || o.stockDeducted) merged.stockDeducted = true;
-          if (cur.note && !merged.note) merged.note = cur.note;
-          by[o.id] = merged;
-        }
-      });
-      A.orders = Object.keys(by).map(function (k) { return by[k]; });
-      A.orders.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });
-      A.orders.forEach(function (o) { o.status = A.normalizeStatus(o.status); });
-      A._ordersFromCloud = true;
-      setOrdersSync("synced");
-      A._ordersTotalCount = A.orders.length;
-      if (A.settleOrderStock) A.settleOrderStock();
-      if (A._snapshotOrders) A._snapshotOrders();
-      if (A.saveOrders) {
-        /* save local only without re-push loop: call underlying if needed */
-        try {
-          localStorage.setItem(A.ORDERS_KEY || "naqa_orders", JSON.stringify((A.orders || []).slice(0, MAX)));
-        } catch (e) {}
-      }
-      if (A.updateOrdersBadge) A.updateOrdersBadge();
-      return true;
+      return pullOrdersFromSnap(snap);
     }).catch(function (err) {
       try { console.warn("[naqa] pullOrdersCloud", err && err.message ? err.message : err); } catch (e) {}
       setOrdersSync("error", err);
@@ -155,29 +163,37 @@
     };
   }
 
-  A.pushOrdersCloud = function () {
-    var database = db();
-    var id = uid();
-    if (!database || !id) { setOrdersSync("local_only", "not-signed-in"); return Promise.resolve(false); }
-    if (w.naqaIsAdminUid && !naqaIsAdminUid(id)) { setOrdersSync("local_only", "not-admin"); return Promise.resolve(false); }
+  function pushOrdersReady(id) {
+    if (!id) { setOrdersSync("local_only", "not-signed-in"); return false; }
+    if (w.naqaIsAdminUid && !naqaIsAdminUid(id)) { setOrdersSync("local_only", "not-admin"); return false; }
     /* Never overwrite the cloud list with a partial local one: orders are
        never deleted, so a shorter local list means pull has not merged yet. */
     if (!A._ordersFromCloud && A._ordersCloudStatus !== "seeding") {
       setOrdersSync("waiting_pull");
-      return Promise.resolve(false);
+      return false;
     }
     var liveCount = (A.orders || []).filter(cloudOrderLive).length;
     if (A._ordersTotalCount && liveCount < A._ordersTotalCount) {
       setOrdersSync("waiting_pull");
-      return Promise.resolve(false);
+      return false;
     }
+    return true;
+  }
+  function pushOrdersBlocked(guard) {
+    setOrdersSync("too_large", guard.bytes != null ? String(guard.bytes) : "bag");
+    if (A.setMsg) A.setMsg("orderStatus", A.bagGuardMsg(guard));
+    try { console.warn("[naqa] orders bag blocked", guard.bytes); } catch (e) {}
+  }
+  A.pushOrdersCloud = function () {
+    var database = db();
+    var id = uid();
+    if (!database) { setOrdersSync("local_only", "not-signed-in"); return Promise.resolve(false); }
+    if (!pushOrdersReady(id)) return Promise.resolve(false);
     var list = (A.orders || []).filter(cloudOrderLive).slice(0, MAX).map(cloudOrderPayload).filter(function (o) { return o.id; });
     var payload = { list: list, updatedAt: Date.now(), updatedBy: id };
     var guard = A.bagGuard ? A.bagGuard("orders_private", payload) : { level: "ok" };
     if (guard.level === "block") {
-      setOrdersSync("too_large", guard.bytes != null ? String(guard.bytes) : "bag");
-      if (A.setMsg) A.setMsg("orderStatus", A.bagGuardMsg(guard));
-      try { console.warn("[naqa] orders bag blocked", guard.bytes); } catch (e) {}
+      pushOrdersBlocked(guard);
       return Promise.resolve(false);
     }
     if (guard.level === "warn" && A.setMsg) A.setMsg("orderStatus", A.bagGuardMsg(guard));
@@ -227,38 +243,52 @@
   };
 
   /* Structured path: decode the order.html# payload the store appends. */
+  function saveLinkStr(v) {
+    return v || "";
+  }
+  function saveLinkNumOrNull(v) {
+    return v != null ? Number(v) : null;
+  }
+  function saveLinkItem(x) {
+    var pr = Number(x.pr) || 0, q = Number(x.q) || 0;
+    return {
+      id: x.i, qty: q, price: pr, sku: saveLinkStr(x.s),
+      nameAr: saveLinkStr(x.na), nameEn: saveLinkStr(x.ne),
+      name: x.na || x.ne || "", line: pr * q
+    };
+  }
+  function saveLinkOrder(compact) {
+    var pay = compact.pay || "cod";
+    var del = Number(compact.del) || 0;
+    var cod = Number(compact.cod) || 0;
+    return {
+      id: String(compact.id),
+      at: compact.at || new Date().toISOString(),
+      status: "new",
+      name: saveLinkStr(compact.n),
+      phone: saveLinkStr(compact.p),
+      area: saveLinkStr(compact.a),
+      note: saveLinkStr(compact.t),
+      payment: pay,
+      paid: false,
+      paymentStatus: pay === "transfer" ? "pending" : "cod",
+      subtotal: saveLinkNumOrNull(compact.sub),
+      delivery: del,
+      codFee: cod,
+      shipping: compact.ship != null ? Number(compact.ship) : del + cod,
+      total: saveLinkNumOrNull(compact.tot),
+      vat: saveLinkNumOrNull(compact.vat),
+      items: (compact.its || []).map(saveLinkItem),
+      source: "whatsapp-paste"
+    };
+  }
   A.orderFromSaveLink = function (block) {
     var m = String(block || "").match(/order\.html#([A-Za-z0-9+/=]+)/);
     if (!m) return null;
     try {
       var compact = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
       if (!compact || !compact.id) return null;
-      var pay = compact.pay || "cod";
-      var del = Number(compact.del) || 0;
-      var cod = Number(compact.cod) || 0;
-      return {
-        id: String(compact.id),
-        at: compact.at || new Date().toISOString(),
-        status: "new",
-        name: compact.n || "",
-        phone: compact.p || "",
-        area: compact.a || "",
-        note: compact.t || "",
-        payment: pay,
-        paid: false,
-        paymentStatus: pay === "transfer" ? "pending" : "cod",
-        subtotal: compact.sub != null ? Number(compact.sub) : null,
-        delivery: del,
-        codFee: cod,
-        shipping: compact.ship != null ? Number(compact.ship) : del + cod,
-        total: compact.tot != null ? Number(compact.tot) : null,
-        vat: compact.vat != null ? Number(compact.vat) : null,
-        items: (compact.its || []).map(function (x) {
-          var pr = Number(x.pr) || 0, q = Number(x.q) || 0;
-          return { id: x.i, qty: q, price: pr, sku: x.s || "", nameAr: x.na || "", nameEn: x.ne || "", name: x.na || x.ne || "", line: pr * q };
-        }),
-        source: "whatsapp-paste"
-      };
+      return saveLinkOrder(compact);
     } catch (e) { return null; }
   };
 

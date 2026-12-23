@@ -1,5 +1,5 @@
 {
-  "total": 179,
+  "total": 137,
   "counts": {
     "css/admin/base.css :: no-duplicate-selectors": 2,
     "css/admin/login-gate.css :: no-duplicate-selectors": 3,
@@ -9,26 +9,7 @@
     "css/store/cart-chrome.css :: no-duplicate-selectors": 23,
     "css/store/features.css :: no-duplicate-selectors": 4,
     "css/store/sheet.css :: no-duplicate-selectors": 6,
-    "js/a11y.js :: complexity": 1,
-    "js/admin/app.js :: complexity": 3,
-    "js/admin/buttons/orders.js :: complexity": 2,
-    "js/admin/cloud-orders.js :: complexity": 3,
-    "js/admin/core.js :: complexity": 2,
-    "js/admin/customers.js :: complexity": 1,
-    "js/admin/finance.js :: complexity": 4,
-    "js/admin/firebase-gate.js :: complexity": 1,
-    "js/admin/orders.js :: complexity": 3,
-    "js/admin/products.js :: complexity": 5,
-    "js/admin/reviews.js :: complexity": 1,
-    "js/app.js :: complexity": 3,
-    "js/cart.js :: complexity": 1,
-    "js/cloud-overrides.js :: complexity": 1,
-    "js/core.js :: complexity": 3,
-    "js/features/catalogs.js :: complexity": 2,
-    "js/render/cards.js :: complexity": 2,
-    "js/render/main.js :: complexity": 2,
-    "js/store-cloud-boot.js :: complexity": 1,
-    "js/theme.js :: complexity": 1,
-    "scripts/build-seo-pages.js :: complexity": 2
+    "js/admin/app.js :: complexity": 1,
+    "js/admin/core.js :: complexity": 1
   }
 }

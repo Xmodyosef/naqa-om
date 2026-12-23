@@ -458,6 +458,75 @@
   };
 
   A.selectedOrderIds = A.selectedOrderIds || {};
+  function exportOrderSkip(o, hasSel, sel) {
+    if (!o || !o.id) return true;
+    if (hasSel) return !sel[o.id];
+    if (A.ordersInRange && !A.ordersInRange(o.at)) return true;
+    if (!(A.orderFilter === "all" || A.normalizeStatus(o.status) === A.orderFilter)) return true;
+    var q = String(A.orderQuery || "").trim().toLowerCase();
+    if (q) {
+      var bits = [o.id, o.name, o.phone, o.city, o.area, o.address, o.note];
+      (o.items || []).forEach(function (it) { bits.push(it.name, it.nameAr, it.sku); });
+      if (bits.join(" ").toLowerCase().indexOf(q) < 0) return true;
+    }
+    return false;
+  }
+  function exportItemPiece(it, ar) {
+    var n = ar ? (it.nameAr || it.name || it.nameEn) : (it.nameEn || it.name || it.nameAr);
+    var qty = it.qty != null ? it.qty : 1;
+    var sku = it.sku ? String(it.sku) : "";
+    var piece = String(n || "").replace(/[\r\n|;,]+/g, " ").replace(/\s+/g, " ").trim();
+    if (sku) piece += " [" + sku.replace(/[\r\n|;,]+/g, " ") + "]";
+    piece += " ×" + qty;
+    return piece;
+  }
+  function exportItemsText(o, ar) {
+    if (Array.isArray(o.items) && o.items.length) {
+      return o.items.map(function (it) { return exportItemPiece(it, ar); }).join(" · ");
+    }
+    return String(o.itemsText || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function exportWhen(o) {
+    try { return o.at ? A.fmtDateTimeNum(o.at) : (o.at || ""); } catch (e) { return o.at || ""; }
+  }
+  function exportTotal(o) {
+    if (o.total != null && o.total !== "") {
+      var nTot = Number(o.total);
+      return isFinite(nTot) ? nTot : String(o.total);
+    }
+    return "";
+  }
+  function exportPay(o) {
+    return String(A.paidLabel ? A.paidLabel(o) : (A.payText ? A.payText(o) : ""));
+  }
+  function exportOrderRow(o, ar, hasSel, sel) {
+    if (exportOrderSkip(o, hasSel, sel)) return null;
+    var st = A.normalizeStatus(o.status);
+    var stLabel = A.statusLabel ? A.statusLabel(st) : st;
+    return [
+      String(o.id || ""),
+      String(exportWhen(o) || ""),
+      String(stLabel || st || ""),
+      String(o.name || ""),
+      String(o.phone || ""),
+      String(o.area || ""),
+      exportTotal(o),
+      exportPay(o),
+      String(exportItemsText(o, ar) || "")
+    ];
+  }
+  function exportOrdersFile(rows, fmt, ar) {
+    if (fmt === "csv") {
+      if (A.downloadCsv) A.downloadCsv("naqa-orders.csv", rows);
+      return;
+    }
+    if (A.downloadXlsx) {
+      A.downloadXlsx("naqa-orders.xlsx", rows, ar ? "الطلبات" : "Orders");
+      return;
+    }
+    if (A.downloadCsv) A.downloadCsv("naqa-orders.csv", rows);
+  }
+
   A.exportOrdersCsv = function (opts) {
     opts = opts || {};
     var ar = A.lang !== "en";
@@ -469,53 +538,9 @@
     var hasSel = Object.keys(sel).some(function (k) { return !!sel[k]; });
     var count = 0;
     (A.orders || []).forEach(function (o) {
-      if (!o || !o.id) return;
-      if (hasSel) {
-        if (!sel[o.id]) return;
-      } else {
-        if (A.ordersInRange && !A.ordersInRange(o.at)) return;
-        if (!(A.orderFilter === "all" || A.normalizeStatus(o.status) === A.orderFilter)) return;
-        var q = String(A.orderQuery || "").trim().toLowerCase();
-        if (q) {
-          var bits = [o.id, o.name, o.phone, o.city, o.area, o.address, o.note];
-          (o.items || []).forEach(function (it) { bits.push(it.name, it.nameAr, it.sku); });
-          if (bits.join(" ").toLowerCase().indexOf(q) < 0) return;
-        }
-      }
-      var st = A.normalizeStatus(o.status);
-      var stLabel = A.statusLabel ? A.statusLabel(st) : st;
-      var items = "";
-      if (Array.isArray(o.items) && o.items.length) {
-        items = o.items.map(function (it) {
-          var n = ar ? (it.nameAr || it.name || it.nameEn) : (it.nameEn || it.name || it.nameAr);
-          var qty = it.qty != null ? it.qty : 1;
-          var sku = it.sku ? String(it.sku) : "";
-          var piece = String(n || "").replace(/[\r\n|;,]+/g, " ").replace(/\s+/g, " ").trim();
-          if (sku) piece += " [" + sku.replace(/[\r\n|;,]+/g, " ") + "]";
-          piece += " ×" + qty;
-          return piece;
-        }).join(" · ");
-      } else {
-        items = String(o.itemsText || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
-      }
-      var when = "";
-      try { when = o.at ? A.fmtDateTimeNum(o.at) : (o.at || ""); } catch (e) { when = o.at || ""; }
-      var totalVal = "";
-      if (o.total != null && o.total !== "") {
-        var nTot = Number(o.total);
-        totalVal = isFinite(nTot) ? nTot : String(o.total);
-      }
-      rows.push([
-        String(o.id || ""),
-        String(when || ""),
-        String(stLabel || st || ""),
-        String(o.name || ""),
-        String(o.phone || ""),
-        String(o.area || ""),
-        totalVal,
-        String(A.paidLabel ? A.paidLabel(o) : (A.payText ? A.payText(o) : "")),
-        String(items || "")
-      ]);
+      var row = exportOrderRow(o, ar, hasSel, sel);
+      if (!row) return;
+      rows.push(row);
       count++;
     });
     if (count === 0) {
@@ -524,13 +549,7 @@
     }
     /* تنزيل واحد بالصيغة التي يختارها المستخدم */
     var fmt = (opts && opts.format) || "xlsx";
-    if (fmt === "csv") {
-      if (A.downloadCsv) A.downloadCsv("naqa-orders.csv", rows);
-    } else if (A.downloadXlsx) {
-      A.downloadXlsx("naqa-orders.xlsx", rows, ar ? "الطلبات" : "Orders");
-    } else if (A.downloadCsv) {
-      A.downloadCsv("naqa-orders.csv", rows);
-    }
+    exportOrdersFile(rows, fmt, ar);
     A.setMsg("orderStatus", hasSel ? (A.t("exportOkSel") || A.t("exportOk")) : A.t("exportOk"));
   };
 

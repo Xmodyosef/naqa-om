@@ -30,7 +30,7 @@ JS source files: 63 · top-level functions: 452
 | js/admin/load-modules.js | 90 | — | — |
 | js/admin/orders.js | 1127 | — | — |
 | js/admin/products.js | 1463 | — | __naqaExcelMenuBound |
-| js/admin/reviews.js | 326 | — | — |
+| js/admin/reviews.js | 345 | — | — |
 | js/admin/settings.js | 561 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |
 | js/app.js | 972 | adjustCardQty, boot, bootApplyCachedOverrides, bootFetchDetails, bootFetchOverrides, bootFirstPaint, bootMarkReady, bootRequireCatalog, bootScrollContain, bootShowError, bootWireWaAndYear, closeBrandsPanel, closeCatsPanel, naqaApplyOverrides, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaProductPushes, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |

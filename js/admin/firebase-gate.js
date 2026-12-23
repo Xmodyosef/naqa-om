@@ -71,6 +71,55 @@
     return "https://naqa-om.firebaseapp.com";
   }
 
+  function renderAuthBoot(body, boot, pin, tools, tabs) {
+    try { body.classList.add("naqa-locked", "naqa-auth-pending"); } catch (e) {}
+    if (boot) {
+      boot.hidden = false;
+      var tx = $("authBootText");
+      if (tx) tx.textContent = t("fb_booting", "جاري فتح اللوحة…");
+    }
+    if (pin) pin.hidden = true;
+    if (tools) tools.hidden = true;
+    if (tabs) tabs.hidden = true;
+  }
+
+  function authRecallEmail() {
+    try {
+      var last = localStorage.getItem(EMAIL_KEY) || "";
+      if (last && $("fbEmail") && !$("fbEmail").value) $("fbEmail").value = last;
+    } catch (e) {}
+  }
+
+  function renderAuthGuest(body, boot, pin, tools, tabs, msgText, msgKind) {
+    clearAuthed();
+    try {
+      body.classList.remove("naqa-optimistic");
+      body.classList.add("naqa-locked");
+    } catch (e) {}
+    if (boot) boot.hidden = true;
+    if (pin) pin.hidden = false;
+    if (tools) tools.hidden = true;
+    if (tabs) tabs.hidden = true;
+    if ($("fbLogin")) $("fbLogin").hidden = false;
+    if ($("pinRow")) $("pinRow").hidden = true;
+    authRecallEmail();
+    applyAuthLang();
+    if (msgText) setMsg(msgText, msgKind || "err");
+  }
+
+  function renderAuthOpen(body, boot, pin, tools, tabs) {
+    markAuthed();
+    try {
+      body.classList.remove("naqa-optimistic");
+      body.classList.add("naqa-open");
+    } catch (e) {}
+    if (boot) boot.hidden = true;
+    if (pin) pin.hidden = true;
+    if (tools) tools.hidden = false; /* critical: attribute + CSS */
+    if (tabs) tabs.hidden = false;
+    setMsg("");
+  }
+
   /**
    * Single UI renderer — only entry that mutates gate/shell visibility.
    * booting: boot text only
@@ -90,50 +139,17 @@
     } catch (e) {}
 
     if (state === "booting") {
-      try { body.classList.add("naqa-locked", "naqa-auth-pending"); } catch (e) {}
-      if (boot) {
-        boot.hidden = false;
-        var tx = $("authBootText");
-        if (tx) tx.textContent = t("fb_booting", "جاري فتح اللوحة…");
-      }
-      if (pin) pin.hidden = true;
-      if (tools) tools.hidden = true;
-      if (tabs) tabs.hidden = true;
+      renderAuthBoot(body, boot, pin, tools, tabs);
       return;
     }
 
     if (state === "guest") {
-      clearAuthed();
-      try {
-        body.classList.remove("naqa-optimistic");
-        body.classList.add("naqa-locked");
-      } catch (e) {}
-      if (boot) boot.hidden = true;
-      if (pin) pin.hidden = false;
-      if (tools) tools.hidden = true;
-      if (tabs) tabs.hidden = true;
-      if ($("fbLogin")) $("fbLogin").hidden = false;
-      if ($("pinRow")) $("pinRow").hidden = true;
-      try {
-        var last = localStorage.getItem(EMAIL_KEY) || "";
-        if (last && $("fbEmail") && !$("fbEmail").value) $("fbEmail").value = last;
-      } catch (e) {}
-      applyAuthLang();
-      if (msgText) setMsg(msgText, msgKind || "err");
+      renderAuthGuest(body, boot, pin, tools, tabs, msgText, msgKind);
       return;
     }
 
     /* open */
-    markAuthed();
-    try {
-      body.classList.remove("naqa-optimistic");
-      body.classList.add("naqa-open");
-    } catch (e) {}
-    if (boot) boot.hidden = true;
-    if (pin) pin.hidden = true;
-    if (tools) tools.hidden = false; /* critical: attribute + CSS */
-    if (tabs) tabs.hidden = false;
-    setMsg("");
+    renderAuthOpen(body, boot, pin, tools, tabs);
   }
 
   function applyAuthLangPin(en) {

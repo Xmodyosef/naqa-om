@@ -23,12 +23,12 @@ JS source files: 63 · top-level functions: 535
 | js/admin/customers.js | 237 | — | — |
 | js/admin/dashboard.js | 142 | — | — |
 | js/admin/finance.js | 504 | paintProductDetail | — |
-| js/admin/firebase-gate.js | 539 | — | — |
+| js/admin/firebase-gate.js | 555 | — | — |
 | js/admin/i18n.js | 255 | — | — |
 | js/admin/i18n/dict-ar.js | 7 | — | — |
 | js/admin/i18n/dict-en.js | 7 | — | — |
 | js/admin/load-modules.js | 90 | — | — |
-| js/admin/orders.js | 1215 | — | — |
+| js/admin/orders.js | 1256 | — | — |
 | js/admin/products.js | 1598 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 345 | — | — |
 | js/admin/settings.js | 561 | — | — |

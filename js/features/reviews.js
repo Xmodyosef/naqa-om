@@ -159,6 +159,55 @@ function openReviewForm(id) {
   el.hidden = false;
 }
 
+function reviewSubmitError(en, name, text, stars){
+  if (name.length < 2) return en ? "Add a nickname." : "اكتبي لقباً.";
+  if (text.length < 8) return en ? "Write a little more about the product." : "اكتبي أكثر عن المنتج.";
+  if (stars < 1) return en ? "Choose the stars." : "اختاري النجوم.";
+  return "";
+}
+function reviewPayload(p, en, name, text, stars, photo){
+  return {
+    kind: "review",
+    pid: Number(p.id),
+    sku: String(p.sku || ""),
+    name: name.slice(0, 24),
+    stars: stars,
+    text: text.slice(0, 600),
+    lang: en ? "en" : "ar",
+    photo: photo && photo.length < 650000 ? photo : "",
+    at: Date.now()
+  };
+}
+function reviewThanks(sendBtn, el, en, stars){
+  if (sendBtn) sendBtn.disabled = false;
+  el.hidden = true;
+  if (typeof toast === "function") {
+    toast(en
+      ? ("Thank you · " + stars + " stars sent")
+      : ("شكراً لكِ · تم إرسال " + stars + " نجوم"));
+  }
+}
+function reviewOpenWa(p, en, stars, name, text){
+  var n = (typeof WA_NUMBER !== "undefined") ? WA_NUMBER : "96879088349";
+  var body = (en ? "Naqa review" : "تقييم نقاء") + "\n"
+    + (p.sku || "") + " · " + pname(p) + "\n"
+    + "★".repeat(stars) + " " + stars + "/5\n"
+    + name + "\n" + text;
+  window.open("https://wa.me/" + n + "?text=" + encodeURIComponent(body), "_blank");
+}
+function reviewDeliver(id, data, p, en, stars, name, text, sendBtn, el){
+  reviewThanks(sendBtn, el, en, stars);
+  try {
+    if (window.NAQA_FIREBASE && window.firebase && firebase.apps && !firebase.apps.length && firebase.initializeApp) {
+      firebase.initializeApp(window.NAQA_FIREBASE);
+    }
+    if (window.firebase && firebase.firestore) {
+      firebase.firestore().collection("naqa_inbox").doc(id).set(data).catch(function () { reviewOpenWa(p, en, stars, name, text); });
+      return;
+    }
+  } catch (err) {}
+  reviewOpenWa(p, en, stars, name, text);
+}
 function submitReview(e) {
   e.preventDefault();
   var el = document.getElementById("reviewOverlay");
@@ -169,57 +218,16 @@ function submitReview(e) {
   var text = document.getElementById("rvText").value.trim();
   var stars = Number(el.dataset.stars || 0);
   var msg = document.getElementById("rvMsg");
-  if (name.length < 2) { msg.textContent = en ? "Add a nickname." : "اكتبي لقباً."; return; }
-  if (text.length < 8) { msg.textContent = en ? "Write a little more about the product." : "اكتبي أكثر عن المنتج."; return; }
-  if (stars < 1) { msg.textContent = en ? "Choose the stars." : "اختاري النجوم."; return; }
+  var bad = reviewSubmitError(en, name, text, stars);
+  if (bad) { msg.textContent = bad; return; }
   var fileInput = document.getElementById("rvPhoto");
   var file = fileInput.files && fileInput.files[0];
   var sendBtn = document.getElementById("rvSend");
   if (sendBtn) sendBtn.disabled = true;
   shrinkReviewPhoto(file).then(function (photo) {
     var id = "rv" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var data = {
-      kind: "review",
-      pid: Number(p.id),
-      sku: String(p.sku || ""),
-      name: name.slice(0, 24),
-      stars: stars,
-      text: text.slice(0, 600),
-      lang: en ? "en" : "ar",
-      photo: photo && photo.length < 650000 ? photo : "",
-      at: Date.now()
-    };
-    function thanks() {
-      if (sendBtn) sendBtn.disabled = false;
-      el.hidden = true;
-      if (typeof toast === "function") {
-        toast(en
-          ? ("Thank you · " + stars + " stars sent")
-          : ("شكراً لكِ · تم إرسال " + stars + " نجوم"));
-      }
-    }
-    function openWa() {
-      var n = (typeof WA_NUMBER !== "undefined") ? WA_NUMBER : "96879088349";
-      var body = (en ? "Naqa review" : "تقييم نقاء") + "\n"
-        + (p.sku || "") + " · " + pname(p) + "\n"
-        + "★".repeat(stars) + " " + stars + "/5\n"
-        + name + "\n" + text;
-      window.open("https://wa.me/" + n + "?text=" + encodeURIComponent(body), "_blank");
-    }
-    function deliver() {
-      thanks();
-      try {
-        if (window.NAQA_FIREBASE && window.firebase && firebase.apps && !firebase.apps.length && firebase.initializeApp) {
-          firebase.initializeApp(window.NAQA_FIREBASE);
-        }
-        if (window.firebase && firebase.firestore) {
-          firebase.firestore().collection("naqa_inbox").doc(id).set(data).catch(function () { openWa(); });
-          return;
-        }
-      } catch (err) {}
-      openWa();
-    }
-    deliver();
+    var data = reviewPayload(p, en, name, text, stars, photo);
+    reviewDeliver(id, data, p, en, stars, name, text, sendBtn, el);
   });
 }
 

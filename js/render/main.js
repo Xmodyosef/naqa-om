@@ -251,33 +251,47 @@ function productMatchesQuery(p, rawQ){
 }
 
 
-function productSearchScore(p, rawQ){
-  if(!rawQ) return 0;
-  var q = String(rawQ).trim();
-  var nq = naqaNorm(q);
+function searchSkuScore(p, q, nq){
   var sku = String(p.sku||"");
   var digits = naqaDigits(q).replace(/\D/g,"");
   var score = 0;
-  // W-26 exact / prefix SKU only
   if(sku){
     if(sku === q || naqaNorm(sku) === nq) score += 1000;
     else if(sku.indexOf(q) === 0 || (digits.length>=4 && sku.indexOf(digits)===0)) score += 800;
   }
+  return score;
+}
+function searchBrandScore(p, nq){
   var brandN = naqaNorm(p.brand);
-  if(brandN && nq){
-    if(brandN === nq) score += 500;
-    else if(brandN.indexOf(nq) === 0 || nq.indexOf(brandN) === 0) score += 350;
-    else if(brandN.indexOf(nq) >= 0 || nq.indexOf(brandN) >= 0) score += 200;
-  }
+  if(!(brandN && nq)) return 0;
+  if(brandN === nq) return 500;
+  if(brandN.indexOf(nq) === 0 || nq.indexOf(brandN) === 0) return 350;
+  if(brandN.indexOf(nq) >= 0 || nq.indexOf(brandN) >= 0) return 200;
+  return 0;
+}
+function searchNameScore(p, nq){
   var nameN = naqaNorm((lang==="en"? (p.nameEn||p.nameAr) : (p.nameAr||p.nameEn))||"");
-  if(nameN && nq){
-    if(nameN === nq) score += 450;
-    else if(nameN.indexOf(nq) === 0) score += 300;
-    else if(nameN.indexOf(nq) >= 0) score += 180;
-  }
+  if(!(nameN && nq)) return 0;
+  if(nameN === nq) return 450;
+  if(nameN.indexOf(nq) === 0) return 300;
+  if(nameN.indexOf(nq) >= 0) return 180;
+  return 0;
+}
+function searchTermScore(p, q){
   var terms = naqaExpandQuery(q);
   var blob = naqaNorm([p.nameAr,p.nameEn,p.brand,p.sku,p.cat,p.descAr,p.descEn,p.useAr,p.useEn,p.skinAr,p.skinEn].join(" "));
+  var score = 0;
   terms.forEach(function(t){ if(t.length>=2 && blob.indexOf(t)>=0) score += 20; });
+  return score;
+}
+function productSearchScore(p, rawQ){
+  if(!rawQ) return 0;
+  var q = String(rawQ).trim();
+  var nq = naqaNorm(q);
+  var score = searchSkuScore(p, q, nq);
+  score += searchBrandScore(p, nq);
+  score += searchNameScore(p, nq);
+  score += searchTermScore(p, q);
   if(p.hot) score += 8;
   if(p.was && p.was > p.price) score += 5;
   return score;

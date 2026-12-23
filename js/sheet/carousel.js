@@ -163,127 +163,131 @@ function naqaBindSheetCardClicks(p){
 }
 
 
+function carouselRealToDom(loop, i){
+  return loop ? (i + 1) : i;
+}
+function carouselSyncUI(n, i){
+  galleryIndex = ((i % n) + n) % n;
+  document.querySelectorAll("#carDots button, #carThumbs button").forEach(function (b, idx) {
+    b.classList.toggle("on", idx === galleryIndex);
+  });
+  var el = $("#carIdx");
+  if (el) el.textContent = String(galleryIndex + 1);
+}
+function carouselGoDom(track, domIdx, smooth){
+  var slide = track.children[domIdx];
+  if (!slide) return;
+  track.style.direction = "ltr";
+  if (smooth) track.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+  else track.scrollLeft = slide.offsetLeft;
+}
+function carouselSetIdx(track, n, loop, i, smooth){
+  var real = ((i % n) + n) % n;
+  carouselSyncUI(n, real);
+  carouselGoDom(track, carouselRealToDom(loop, real), smooth !== false);
+}
+function carouselSettleLoop(st){
+  var track = st.track, n = st.n, dom = st.dom;
+  if (dom >= n + 1) {
+    st.jumping = true;
+    st.goDom(st.realToDom(0), false);
+    st.syncUI(0);
+    requestAnimationFrame(function () { st.jumping = false; });
+    return;
+  }
+  if (dom <= 0) {
+    st.jumping = true;
+    st.goDom(st.realToDom(n - 1), false);
+    st.syncUI(n - 1);
+    requestAnimationFrame(function () { st.jumping = false; });
+    return;
+  }
+  var target = track.children[dom];
+  if (target) {
+    var left = target.offsetLeft;
+    if (Math.abs(track.scrollLeft - left) > 1) {
+      st.jumping = true;
+      track.scrollLeft = left;
+      requestAnimationFrame(function () { st.jumping = false; });
+    }
+  }
+  st.syncUI(dom - 1);
+}
+function carouselSettle(st){
+  if (st.jumping) return;
+  var track = st.track;
+  var w = track.clientWidth || 1;
+  if (w < 2) return;
+  var n = st.n;
+  var dom = Math.round(track.scrollLeft / w);
+  if (!st.loop) {
+    dom = Math.max(0, Math.min(n - 1, dom));
+    var target = track.children[dom];
+    if (target) {
+      var left = target.offsetLeft;
+      if (Math.abs(track.scrollLeft - left) > 1) track.scrollLeft = left;
+    }
+    st.syncUI(dom);
+    return;
+  }
+  st.dom = dom;
+  carouselSettleLoop(st);
+}
+function carouselKeyDir(key){
+  if (key !== "ArrowLeft" && key !== "ArrowRight") return 0;
+  var rtl = document.documentElement.dir !== "ltr";
+  if (key === "ArrowLeft") return rtl ? 1 : -1;
+  return rtl ? -1 : 1;
+}
+function bindCarouselKeys(car, setIdx){
+  if (!car) return;
+  car.setAttribute("tabindex", "0");
+  car.setAttribute("role", "group");
+  car.setAttribute("aria-label", (typeof lang !== "undefined" && lang === "en") ? "Product photos — use arrow keys" : "صور المنتج — استخدمي الأسهم");
+  car.onkeydown = function (e) {
+    var d = carouselKeyDir(e.key);
+    if (!d) return;
+    e.preventDefault();
+    setIdx(galleryIndex + d, true);
+  };
+}
 function bindCarousel(p){
-  const track=$("#carTrack");
-  const car=$("#car");
+  var track = $("#carTrack");
+  var car = $("#car");
   /* Always bind sheet card clicks first — add-to-cart must not depend on carousel track */
   naqaBindSheetCardClicks(p);
-  if(!track) return;
-  const n=+(car && car.dataset.count) || 1;
-  const loop=n>1;
-  // DOM order when loop: [cloneLast=0, real0=1, real1=2, ..., realN-1=n, cloneFirst=n+1]
-  const realToDom=i=> loop ? (i+1) : i;
-  const domToReal=dom=>{
-    if(!loop) return Math.max(0, Math.min(n-1, dom));
-    if(dom<=0) return n-1; // clone of last
-    if(dom>=n+1) return 0; // clone of first
-    return dom-1;
+  if (!track) return;
+  var n = +(car && car.dataset.count) || 1;
+  var loop = n > 1;
+  var st = {
+    jumping: false,
+    track: track,
+    n: n,
+    loop: loop,
+    realToDom: function (i) { return carouselRealToDom(loop, i); },
+    syncUI: function (i) { carouselSyncUI(n, i); },
+    goDom: function (dom, smooth) { carouselGoDom(track, dom, smooth); }
   };
-  let jumping=false;
-
-  const syncUI=(i)=>{
-    galleryIndex=((i%n)+n)%n;
-    document.querySelectorAll("#carDots button, #carThumbs button").forEach((b,idx)=>{
-      b.classList.toggle("on", idx===galleryIndex);
-    });
-    const el=$("#carIdx"); if(el) el.textContent=String(galleryIndex+1);
-  };
-
-  const goDom=(domIdx, smooth)=>{
-    const slide=track.children[domIdx];
-    if(!slide) return;
-    track.style.direction="ltr";
-    if(smooth) track.scrollTo({left: slide.offsetLeft, behavior:"smooth"});
-    else track.scrollLeft=slide.offsetLeft;
-  };
-
-  const setIdx=(i, smooth)=>{
-    const real=((i%n)+n)%n;
-    syncUI(real);
-    goDom(realToDom(real), smooth!==false);
-  };
-
-  track.style.direction="ltr";
-  // land on real start (not clone)
-  requestAnimationFrame(()=>{
-    goDom(realToDom(galleryIndex||0), false);
+  track.style.direction = "ltr";
+  requestAnimationFrame(function () {
+    carouselGoDom(track, carouselRealToDom(loop, galleryIndex || 0), false);
   });
-
-  let scrollEndTimer=null;
-  function settleCarousel(){
-    if(jumping) return;
-    const w=track.clientWidth||1;
-    if(w < 2) return;
-    let dom=Math.round(track.scrollLeft/w);
-    if(!loop){
-      dom=Math.max(0, Math.min(n-1, dom));
-      // snap hard — no half-slide / empty gap
-      const target = track.children[dom];
-      if(target){
-        const left = target.offsetLeft;
-        if(Math.abs(track.scrollLeft - left) > 1) track.scrollLeft = left;
-      }
-      syncUI(dom);
-      return;
-    }
-    // hit clone of first (past last real) → jump to real first
-    if(dom >= n+1){
-      jumping=true;
-      goDom(realToDom(0), false);
-      syncUI(0);
-      requestAnimationFrame(function(){ jumping=false; });
-      return;
-    }
-    // hit clone of last (before first real) → jump to real last
-    if(dom <= 0){
-      jumping=true;
-      goDom(realToDom(n-1), false);
-      syncUI(n-1);
-      requestAnimationFrame(function(){ jumping=false; });
-      return;
-    }
-    // snap to real slide center
-    const target = track.children[dom];
-    if(target){
-      const left = target.offsetLeft;
-      if(Math.abs(track.scrollLeft - left) > 1){
-        jumping=true;
-        track.scrollLeft = left;
-        requestAnimationFrame(function(){ jumping=false; });
-      }
-    }
-    syncUI(dom-1);
-  }
-  track.addEventListener("scroll", ()=>{
-    if(jumping) return;
+  var scrollEndTimer = null;
+  function settle(){ carouselSettle(st); }
+  track.addEventListener("scroll", function () {
+    if (st.jumping) return;
     clearTimeout(scrollEndTimer);
-    scrollEndTimer=setTimeout(settleCarousel, 32);
-  }, {passive:true});
-  track.addEventListener("scrollend", settleCarousel, {passive:true});
-  // block rubber-band chain into the sheet while finger is on the gallery
-  track.addEventListener("touchmove", function(e){
-    if(e.touches && e.touches.length > 1) return;
+    scrollEndTimer = setTimeout(settle, 32);
+  }, { passive: true });
+  track.addEventListener("scrollend", settle, { passive: true });
+  track.addEventListener("touchmove", function (e) {
+    if (e.touches && e.touches.length > 1) return;
     e.stopPropagation();
-  }, {passive:true});
-
-  // sheet clicks bound via naqaBindSheetCardClicks at start
-  window.__naqaSetImg=setIdx;
-  window.__naqaGoImg=function(i){ setIdx(i, true); };
-  window.__naqaNavImg=function(d){ setIdx(galleryIndex + (+d||0), true); };
+  }, { passive: true });
+  window.__naqaSetImg = function (i, smooth) { carouselSetIdx(track, n, loop, i, smooth); };
+  window.__naqaGoImg = function (i) { carouselSetIdx(track, n, loop, i, true); };
+  window.__naqaNavImg = function (d) { carouselSetIdx(track, n, loop, galleryIndex + (+d || 0), true); };
   /* W-67: arrow keys move the gallery while the sheet is open
      (RTL: ArrowLeft = next, ArrowRight = previous). */
-  if(car){
-    car.setAttribute("tabindex", "0");
-    car.setAttribute("role", "group");
-    car.setAttribute("aria-label", (typeof lang !== "undefined" && lang === "en") ? "Product photos — use arrow keys" : "صور المنتج — استخدمي الأسهم");
-    car.onkeydown = function(e){
-      if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      e.preventDefault();
-      var rtl = document.documentElement.dir !== "ltr";
-      var d = (e.key === "ArrowLeft") ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
-      setIdx(galleryIndex + d, true);
-    };
-  }
-
+  bindCarouselKeys(car, function (i, smooth) { carouselSetIdx(track, n, loop, i, smooth); });
 }
-

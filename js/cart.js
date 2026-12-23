@@ -129,49 +129,68 @@ function syncBankOption(){
     if(cod) cod.checked=true;
   }
 }
-function updatePaySum(){
-  syncBankOption();
-  const el=$("#paySum"); if(!el) return;
-  const b=feeBreakdown();
-  const bank=b.pay==="transfer";
-  const freeLab=lang==="en"?"Free":"مجاني";
-  const zeroLab=lang==="en"?"0.000":"٠.٠٠٠";
-  const payLab=bank?(T("payPending")||""):(T("payStatusUnpaid")||"");
-  const vatAmt=(typeof cartVatFromLines==="function"?cartVatFromLines(cart.map(function(i){var p=(typeof products!=="undefined"?products.find(function(x){return x.id===i.id}):null)||i;return{price:p.price!=null?p.price:i.price,qty:i.qty,taxMode:p.taxMode,taxCustom:p.taxCustom}})):(typeof vatOf==="function"?vatOf(b.grand):0));
-  const shipCell=feeCell(b.deliveryList, b.delivery, b.deliveryWaived, freeLab);
-  const codCell=feeCell(b.codList, b.codFee, b.codWaived, zeroLab);
-  const shipNote=b.deliveryWaived?(' <span class="fee-tag">'+(lang==="en"?"30+ free":"٣٠+ مجاني")+'</span>'):"";
-  const codNote=b.codWaived?(' <span class="fee-tag">'+(lang==="en"?"waived (bank)":"ملغاة (حساب بنكي)")+'</span>'):"";
-  el.innerHTML=
-    "<div><span>"+(T("subTotal")||"المجموع الفرعي")+"</span><b>"+money(b.subtotal)+"</b></div>"+
+function paySumLabels(){
+  return {
+    freeLab: lang==="en"?"Free":"مجاني",
+    zeroLab: lang==="en"?"0.000":"٠.٠٠٠",
+    shipTag: lang==="en"?"30+ free":"٣٠+ مجاني",
+    codTag: lang==="en"?"waived (bank)":"ملغاة (حساب بنكي)"
+  };
+}
+function paySumVatAmt(b){
+  if(typeof cartVatFromLines==="function"){
+    return cartVatFromLines(cart.map(function(i){
+      var p=(typeof products!=="undefined"?products.find(function(x){return x.id===i.id}):null)||i;
+      return {price:p.price!=null?p.price:i.price,qty:i.qty,taxMode:p.taxMode,taxCustom:p.taxCustom};
+    }));
+  }
+  return (typeof vatOf==="function"?vatOf(b.grand):0);
+}
+function paySumHtml(b, bank, vatAmt, shipCell, codCell, shipNote, codNote, payLab){
+  return "<div><span>"+(T("subTotal")||"المجموع الفرعي")+"</span><b>"+money(b.subtotal)+"</b></div>"+
     "<div><span>"+(T("shipFee")||"رسوم التوصيل")+shipNote+"</span><b class=\"fee-line\">"+shipCell+"</b></div>"+
     "<div><span>"+(T("codFee")||"رسوم الدفع عند الاستلام")+codNote+"</span><b class=\"fee-line\">"+codCell+"</b></div>"+
     "<div class=\"grand\"><span>"+(T("grandTotal")||"الإجمالي")+"</span><b>"+money(b.grand)+"</b></div>"+
     "<div class=\"vat-line\"><span>"+(T("vatOf")||"منها ضريبة ٥٪")+"</span><b>"+money(vatAmt)+"</b></div>"+
     "<div class=\"pay-status\">"+payLab+" · "+(bank?(T("payPaid")||""):(T("payCod")||""))+" · "+(T("vatInc")||"")+"</div>";
+}
+function payHintBank(bn, bi){
+  if(bn||bi){
+    return (lang==="en"
+      ? ("Bank transfer · "+(bn||"Bank")+" · "+(bi||"IBAN pending")+" · no COD fee · free delivery at 30+.")
+      : ("تحويل بنكي · "+(bn||"البنك")+" · "+(bi||"الآيبان لاحقاً")+" · بدون رسوم استلام · توصيل مجاني من ٣٠."));
+  }
+  return (lang==="en"
+    ? ("Bank transfer selected · account number not published yet — the store will send it on WhatsApp · no COD fee.")
+    : ("اخترتِ التحويل · رقم الحساب غير منشور بعد — المتجر يرسله على واتساب · بدون رسوم استلام."));
+}
+function payHintCod(freeShip){
+  if(freeShip){
+    return lang==="en"
+      ? "Cash on delivery: delivery free (30+) · COD fee 1.500 OMR still applies. Example: 30 + 1.5 = 31.5"
+      : "دفع عند الاستلام: توصيل مجاني (٣٠+) · رسوم الاستلام ١.٥٠٠ ما زالت. مثال: ٣٠ + ١.٥ = ٣١.٥";
+  }
+  return lang==="en"
+    ? "Cash on delivery: delivery 2 + COD fee 1.5. Free delivery auto at 30+. Example: 25+2+1.5=28.5"
+    : "دفع عند الاستلام: توصيل ٢ + استلام ١.٥. التوصيل مجاني تلقائي من ٣٠. مثال: ٢٥+٢+١.٥=٢٨.٥";
+}
+function updatePaySum(){
+  syncBankOption();
+  const el=$("#paySum"); if(!el) return;
+  const b=feeBreakdown();
+  const bank=b.pay==="transfer";
+  const labs=paySumLabels();
+  const payLab=bank?(T("payPending")||""):(T("payStatusUnpaid")||"");
+  const vatAmt=paySumVatAmt(b);
+  const shipCell=feeCell(b.deliveryList, b.delivery, b.deliveryWaived, labs.freeLab);
+  const codCell=feeCell(b.codList, b.codFee, b.codWaived, labs.zeroLab);
+  const shipNote=b.deliveryWaived?(' <span class="fee-tag">'+labs.shipTag+'</span>'):"";
+  const codNote=b.codWaived?(' <span class="fee-tag">'+labs.codTag+'</span>'):"";
+  el.innerHTML=paySumHtml(b, bank, vatAmt, shipCell, codCell, shipNote, codNote, payLab);
   const hint=$("#payHint");
   if(hint){
-    if(bank){
-      var bn=bankNameVal();
-      var bi=bankIbanVal();
-      if(bn||bi){
-        hint.textContent = (lang==="en"
-          ? ("Bank transfer · "+(bn||"Bank")+" · "+(bi||"IBAN pending")+" · no COD fee · free delivery at 30+.")
-          : ("تحويل بنكي · "+(bn||"البنك")+" · "+(bi||"الآيبان لاحقاً")+" · بدون رسوم استلام · توصيل مجاني من ٣٠."));
-      } else {
-        hint.textContent = (lang==="en"
-          ? ("Bank transfer selected · account number not published yet — the store will send it on WhatsApp · no COD fee.")
-          : ("اخترتِ التحويل · رقم الحساب غير منشور بعد — المتجر يرسله على واتساب · بدون رسوم استلام."));
-      }
-    } else if(b.freeShip){
-      hint.textContent=lang==="en"
-        ? "Cash on delivery: delivery free (30+) · COD fee 1.500 OMR still applies. Example: 30 + 1.5 = 31.5"
-        : "دفع عند الاستلام: توصيل مجاني (٣٠+) · رسوم الاستلام ١.٥٠٠ ما زالت. مثال: ٣٠ + ١.٥ = ٣١.٥";
-    } else {
-      hint.textContent=lang==="en"
-        ? "Cash on delivery: delivery 2 + COD fee 1.5. Free delivery auto at 30+. Example: 25+2+1.5=28.5"
-        : "دفع عند الاستلام: توصيل ٢ + استلام ١.٥. التوصيل مجاني تلقائي من ٣٠. مثال: ٢٥+٢+١.٥=٢٨.٥";
-    }
+    if(bank) hint.textContent=payHintBank(bankNameVal(), bankIbanVal());
+    else hint.textContent=payHintCod(b.freeShip);
   }
 }
 function addToCart(id, qty, quiet){

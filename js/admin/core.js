@@ -1,7 +1,8 @@
 /* Products load: docs/ENGINEERING-RULES.md §3 — refreshProductsFromBundle must stay top-level */
 /* Shared state + helpers for Naqa admin modules */
 (function (w) {
-  var A = w.NaqaAdmin = w.NaqaAdmin || {};
+  var A = w.NaqaAdmin;
+  if (!A) { A = {}; w.NaqaAdmin = A; }
   A.products = [];
   A.refreshProductsFromBundle = function () {
     try {
@@ -12,9 +13,12 @@
     }
     return A.products;
   };
-  try {
-    if (w.NAQA_PRODUCTS && w.NAQA_PRODUCTS.length) A.refreshProductsFromBundle();
-  } catch (e) {}
+  function bootProductsFromBundle() {
+    try {
+      if (w.NAQA_PRODUCTS && w.NAQA_PRODUCTS.length) A.refreshProductsFromBundle();
+    } catch (e) {}
+  }
+  bootProductsFromBundle();
   A.KEY = "naqa_overrides";
   /* Legacy key cleared on logout only (never used for publish). */
   A.TOKEN = "naqa_gh_token";
@@ -43,10 +47,13 @@
   A.ORDERS_KEY = "naqa_orders";
   A.overrides = {};
   A.orders = [];
-  A.dateFrom = A.dateFrom || "";
-  A.dateTo = A.dateTo || "";
-  A.orderDateFrom = A.orderDateFrom || "";
-  A.orderDateTo = A.orderDateTo || "";
+  function bootDateDefaults() {
+    A.dateFrom = A.dateFrom || "";
+    A.dateTo = A.dateTo || "";
+    A.orderDateFrom = A.orderDateFrom || "";
+    A.orderDateTo = A.orderDateTo || "";
+  }
+  bootDateDefaults();
   A.dayKey = function (d) {
     if (!d) return "";
     try {
@@ -373,11 +380,17 @@
   };
   A.STATUS_ORDER = ["new", "prep", "ship", "delivered", "cancel"];
 
-  try { A.overrides = JSON.parse(localStorage.getItem(A.KEY) || "{}"); } catch (e) { A.overrides = {}; }
-  try {
-    A.orders = JSON.parse(localStorage.getItem(A.ORDERS_KEY) || "[]");
-    if (!Array.isArray(A.orders)) A.orders = [];
-  } catch (e) { A.orders = []; }
+  function bootOverridesLocal() {
+    try { A.overrides = JSON.parse(localStorage.getItem(A.KEY) || "{}"); } catch (e) { A.overrides = {}; }
+  }
+  function bootOrdersLocal() {
+    try {
+      A.orders = JSON.parse(localStorage.getItem(A.ORDERS_KEY) || "[]");
+      if (!Array.isArray(A.orders)) A.orders = [];
+    } catch (e) { A.orders = []; }
+  }
+  bootOverridesLocal();
+  bootOrdersLocal();
 
   /* Escape for HTML text + attribute context (incl. single quotes). */
   A.esc = function (v) {
@@ -558,8 +571,11 @@
     return Promise.reject(new Error("github-publish-disabled"));
   };
   A.REVIEWS_KEY = "naqa_reviews";
-  try { A.reviews = JSON.parse(localStorage.getItem(A.REVIEWS_KEY) || "[]"); } catch (e) { A.reviews = []; }
-  if (!Array.isArray(A.reviews)) A.reviews = [];
+  function bootReviewsLocal() {
+    try { A.reviews = JSON.parse(localStorage.getItem(A.REVIEWS_KEY) || "[]"); } catch (e) { A.reviews = []; }
+    if (!Array.isArray(A.reviews)) A.reviews = [];
+  }
+  bootReviewsLocal();
   A.ghPut = function () {
     return Promise.reject(new Error("github-publish-disabled"));
   };

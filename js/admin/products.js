@@ -505,46 +505,53 @@
   /* Excel menu: open → Export / Import */
   if (typeof document !== "undefined" && !window.__naqaExcelMenuBound) {
     window.__naqaExcelMenuBound = true;
+    function excelToggleMenu(e, menuBtn, menu) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!menu) return;
+      var open = menu.hidden;
+      menu.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function excelExportClick(e, menu) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (menu) menu.hidden = true;
+      if ((A.currentTab || "") === "reviews" && A.exportReviewsCsv) A.exportReviewsCsv();
+      else if ((A.currentTab || "") === "customers" && A.exportCustomersCsv) A.exportCustomersCsv();
+      else if ((A.currentTab || "") === "finance" && A.exportFinanceCsv) A.exportFinanceCsv();
+      else if (A.exportProductsCsv) A.exportProductsCsv();
+    }
+
+    function excelImportClick(e, menu) {
+      e.preventDefault();
+      e.stopPropagation();
+      if ((A.currentTab || "") === "reviews") return;
+      if (menu) menu.hidden = true;
+      var file = document.getElementById("excelImportFile");
+      if (file) file.click();
+    }
+
+    function excelOutsideClose(menu, wrap, t) {
+      if (menu && !menu.hidden && wrap && !wrap.contains(t)) {
+        menu.hidden = true;
+        var b = document.getElementById("excelMenuBtn");
+        if (b) b.setAttribute("aria-expanded", "false");
+      }
+    }
+
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
       var menuBtn = t.closest("#excelMenuBtn");
       var menu = document.getElementById("excelMenu");
       var wrap = document.getElementById("excelWrap");
-      if (menuBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!menu) return;
-        var open = menu.hidden;
-        menu.hidden = !open;
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        return;
-      }
-      if (t.closest("#excelExportBtn")) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (menu) menu.hidden = true;
-        if ((A.currentTab || "") === "reviews" && A.exportReviewsCsv) A.exportReviewsCsv();
-        else if ((A.currentTab || "") === "customers" && A.exportCustomersCsv) A.exportCustomersCsv();
-        else if ((A.currentTab || "") === "finance" && A.exportFinanceCsv) A.exportFinanceCsv();
-        else if (A.exportProductsCsv) A.exportProductsCsv();
-        return;
-      }
-      if (t.closest("#excelImportBtn")) {
-        e.preventDefault();
-        e.stopPropagation();
-        if ((A.currentTab || "") === "reviews") return;
-        if (menu) menu.hidden = true;
-        var file = document.getElementById("excelImportFile");
-        if (file) file.click();
-        return;
-      }
+      if (menuBtn) { excelToggleMenu(e, menuBtn, menu); return; }
+      if (t.closest("#excelExportBtn")) { excelExportClick(e, menu); return; }
+      if (t.closest("#excelImportBtn")) { excelImportClick(e, menu); return; }
       /* click outside closes menu */
-      if (menu && !menu.hidden && wrap && !wrap.contains(t)) {
-        menu.hidden = true;
-        var b = document.getElementById("excelMenuBtn");
-        if (b) b.setAttribute("aria-expanded", "false");
-      }
+      excelOutsideClose(menu, wrap, t);
     }, true);
     document.addEventListener("change", function (e) {
       var fileEl = e.target;

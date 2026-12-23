@@ -1,5 +1,5 @@
 {
-  "total": 189,
+  "total": 188,
   "counts": {
     "css/admin/base.css :: no-duplicate-selectors": 2,
     "css/admin/login-gate.css :: no-duplicate-selectors": 3,
@@ -20,7 +20,7 @@
     "js/admin/firebase-gate.js :: complexity": 1,
     "js/admin/i18n.js :: complexity": 1,
     "js/admin/orders.js :: complexity": 3,
-    "js/admin/products.js :: complexity": 7,
+    "js/admin/products.js :: complexity": 6,
     "js/admin/reviews.js :: complexity": 1,
     "js/app.js :: complexity": 3,
     "js/cart.js :: complexity": 2,

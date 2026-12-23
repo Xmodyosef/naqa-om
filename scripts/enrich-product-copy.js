@@ -469,7 +469,50 @@ function validateBanks() {
 }
 
 /** Build a full description with rotating sentence architecture */
-function buildDesc(p, kind, rng) {
+const CARE_TIPS_AR = [
+  "انتظمي أسبوعين قبل الحكم النهائي.",
+  "خزّنيها في مكان معتدل وأغلقي الغطاء.",
+  "أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
+  "الجمال الأهدأ يأتي من روتين قصير ثابت.",
+];
+const CARE_TIPS_EN = [
+  "Give it two steady weeks before you decide.",
+  "Keep it cool-ish and cap it tight.",
+  "Ongoing sting? Ease off or ask a pro.",
+  "Quiet beauty loves a short, steady routine.",
+];
+
+function tidyCopy(s) {
+  return s.replace(/\s+/g, " ").replace(/\s+\./g, ".").trim();
+}
+
+/* One index, then the legacy discarded draw, so AR/EN stay paired (W-59)
+   and the deterministic sequence for existing copy does not shift. */
+function pairedBank(bankA, bankE, rng) {
+  const idx = Math.floor(rng() * bankA.length) % bankA.length;
+  rng();
+  return [bankA[idx], bankE[idx % bankE.length]];
+}
+
+function descFeelSkin(kind, rng) {
+  const feelA = FEEL_AR[kind] || FEEL_AR.care;
+  const feelE = FEEL_EN[kind] || FEEL_EN.care;
+  const skinA = SKIN_AR[kind] || SKIN_AR.care;
+  const skinE = SKIN_EN[kind] || SKIN_EN.care;
+  const [feelAr, feelEn] = pairedBank(feelA, feelE, rng);
+  const [skinAr, skinEn] = pairedBank(skinA, skinE, rng);
+  return { feelAr, feelEn, skinAr, skinEn };
+}
+
+function descTips(kind, rng) {
+  const deviceKind = ["thermal", "hairtool", "brush", "tool"].includes(kind);
+  const tipBankA = deviceKind ? DEVICE_TIPS_AR : CARE_TIPS_AR;
+  const tipBankE = deviceKind ? DEVICE_TIPS_EN : CARE_TIPS_EN;
+  const [tipA, tipE] = pairedBank(tipBankA, tipBankE, rng);
+  return { tipA, tipE };
+}
+
+function descContext(p, kind, rng) {
   const brand = p.brand || "Naqa";
   const tAr = short(p.nameAr, 52);
   const tEn = short(p.nameEn, 56);
@@ -477,71 +520,75 @@ function buildDesc(p, kind, rng) {
   const szE = sizeEn(p);
   const ing = ingsOf(p);
   const primary = ing.length ? pick(rng, ing) : null;
-  // Paired AR/EN semantic keys (W-59): one index drives both languages.
-  // The legacy second draw is kept so the deterministic blueprint/tip
-  // sequence for existing copy does not shift.
-  const feelBankA = FEEL_AR[kind] || FEEL_AR.care;
-  const feelBankE = FEEL_EN[kind] || FEEL_EN.care;
-  const feelIdx = Math.floor(rng() * feelBankA.length) % feelBankA.length;
-  rng();
-  const feelA = feelBankA[feelIdx];
-  const feelE = feelBankE[feelIdx % feelBankE.length];
-  const skinBankA = SKIN_AR[kind] || SKIN_AR.care;
-  const skinBankE = SKIN_EN[kind] || SKIN_EN.care;
-  const skinIdx = Math.floor(rng() * skinBankA.length) % skinBankA.length;
-  rng();
-  const skA = skinBankA[skinIdx];
-  const skE = skinBankE[skinIdx % skinBankE.length];
+  const tone = descFeelSkin(kind, rng);
   const style = Math.floor(rng() * 7); // 0..6 different blueprints
-
-  // Arabic blueprints
-  let descAr, descEn;
   const sizeA = szA ? `الحجم ≈ ${szA}.` : "";
   const sizeE = szE ? `Size ≈ ${szE}.` : "";
-  const deviceKind = ["thermal", "hairtool", "brush", "tool"].includes(kind);
-  const tipBankA = deviceKind ? DEVICE_TIPS_AR : [
-    "انتظمي أسبوعين قبل الحكم النهائي.",
-    "خزّنيها في مكان معتدل وأغلقي الغطاء.",
-    "أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-    "الجمال الأهدأ يأتي من روتين قصير ثابت.",
-  ];
-  const tipBankE = deviceKind ? DEVICE_TIPS_EN : [
-    "Give it two steady weeks before you decide.",
-    "Keep it cool-ish and cap it tight.",
-    "Ongoing sting? Ease off or ask a pro.",
-    "Quiet beauty loves a short, steady routine.",
-  ];
-  const tipIdx = Math.floor(rng() * tipBankA.length) % tipBankA.length;
-  rng();
-  const tipA = tipBankA[tipIdx];
-  const tipE = tipBankE[tipIdx % tipBankE.length];
+  const tips = descTips(kind, rng);
+  return { brand, tAr, tEn, primary, style, sizeA, sizeE, ...tone, ...tips };
+}
 
-  if (style === 0) {
-    descAr = `${tAr} من ${brand}. ${feelA}${primary ? `، مع حضور ${primary.ar} لـ${primary.arB}` : ""}. ${sizeA} يناسب ${skA}. ${tipA}`;
-    descEn = `${tEn} by ${brand}. ${cap(feelE)}${primary ? `, with ${primary.en} for ${primary.enB}` : ""}. ${sizeE} Suits ${skE}. ${tipE}`;
-  } else if (style === 1) {
-    descAr = `لماذا ${brand} هنا؟ لأن ${tAr} يقدّم خطوة واحدة واضحة: ${feelA}. ${primary ? `المكوّن الأبرز: ${primary.ar} (${primary.arB}).` : "بدون ضجيج وعود طويلة."} ${sizeA} لـ${skA}. ${tipA}`;
-    descEn = `Why ${brand}? Because ${tEn} does one clear job: ${feelE}. ${primary ? `Standout: ${primary.en} (${primary.enB}).` : "No long promise list."} ${sizeE} For ${skE}. ${tipE}`;
-  } else if (style === 2) {
-    descAr = `رقيق في الإحساس، صادق في الدور — ${tAr}. علامة ${brand}${primary ? ` تعتمد لمسة ${primary.ar}` : ""}. ${feelA}. ${sizeA} يناسب ${skA}. ${tipA}`;
-    descEn = `Soft to the touch, honest in role — ${tEn}. ${brand}${primary ? ` leans on ${primary.en}` : ""}. ${cap(feelE)}. ${sizeE} Best with ${skE}. ${tipE}`;
-  } else if (style === 3) {
-    descAr = `${brand} × عناية يومية: ${tAr}. ${primary ? `يُبرز ${primary.ar} من أجل ${primary.arB}.` : "يُركّز على راحة الاستخدام."} الملمس: ${feelA}. ${sizeA} ${skA}. ${tipA}`;
-    descEn = `${brand} for daily care: ${tEn}. ${primary ? `It brings ${primary.en} for ${primary.enB}.` : "Comfort-first use."} Feel: ${feelE}. ${sizeE} ${cap(skE)}. ${tipE}`;
-  } else if (style === 4) {
-    descAr = `اختاري ${tAr} حين تريدين نتيجة بلا تعقيد. من ${brand}، ${feelA}${primary ? ` بفضل ${primary.ar}` : ""}. ${sizeA} مُخصص تقريباً لـ${skA}. ${tipA}`;
-    descEn = `Reach for ${tEn} when you want results without a maze. From ${brand}, ${feelE}${primary ? ` thanks to ${primary.en}` : ""}. ${sizeE} Aimed at ${skE}. ${tipE}`;
-  } else if (style === 5) {
-    descAr = `${tAr}. قصة قصيرة: تنظيف/عناية/حماية حسب نوعه، و${brand} هنا لتسهيل اليوم. ${feelA}. ${primary ? `${primary.ar} → ${primary.arB}.` : ""} ${sizeA} ${skA}. ${tipA}`;
-    descEn = `${tEn}. Short story: cleanse, treat, or protect as labeled — ${brand} keeps the day simple. ${cap(feelE)}. ${primary ? `${cap(primary.en)} → ${primary.enB}.` : ""} ${sizeE} ${cap(skE)}. ${tipE}`;
-  } else {
-    descAr = `لمسة ${brand} في ${tAr}: ${feelA}. ${primary ? `يُذكر فيه ${primary.ar} لدعم ${primary.arB}.` : "صيغة مباشرة تُحترم مع الوقت."} ${sizeA} يناسب ${skA}. ${tipA}`;
-    descEn = `${brand}'s touch in ${tEn}: ${feelE}. ${primary ? `Notes of ${primary.en} support ${primary.enB}.` : "A direct formula that earns trust over time."} ${sizeE} Fits ${skE}. ${tipE}`;
-  }
+function descStyle0(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `${tAr} من ${brand}. ${feelA}${primary ? `، مع حضور ${primary.ar} لـ${primary.arB}` : ""}. ${sizeA} يناسب ${skA}. ${tipA}`;
+  const descEn = `${tEn} by ${brand}. ${cap(feelE)}${primary ? `, with ${primary.en} for ${primary.enB}` : ""}. ${sizeE} Suits ${skE}. ${tipE}`;
+  return { descAr, descEn };
+}
 
-  descAr = descAr.replace(/\s+/g, " ").replace(/\s+\./g, ".").trim();
-  descEn = descEn.replace(/\s+/g, " ").replace(/\s+\./g, ".").trim();
-  return { descAr, descEn, skinAr: skA, skinEn: skE };
+function descStyle1(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `لماذا ${brand} هنا؟ لأن ${tAr} يقدّم خطوة واحدة واضحة: ${feelA}. ${primary ? `المكوّن الأبرز: ${primary.ar} (${primary.arB}).` : "بدون ضجيج وعود طويلة."} ${sizeA} لـ${skA}. ${tipA}`;
+  const descEn = `Why ${brand}? Because ${tEn} does one clear job: ${feelE}. ${primary ? `Standout: ${primary.en} (${primary.enB}).` : "No long promise list."} ${sizeE} For ${skE}. ${tipE}`;
+  return { descAr, descEn };
+}
+
+function descStyle2(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `رقيق في الإحساس، صادق في الدور — ${tAr}. علامة ${brand}${primary ? ` تعتمد لمسة ${primary.ar}` : ""}. ${feelA}. ${sizeA} يناسب ${skA}. ${tipA}`;
+  const descEn = `Soft to the touch, honest in role — ${tEn}. ${brand}${primary ? ` leans on ${primary.en}` : ""}. ${cap(feelE)}. ${sizeE} Best with ${skE}. ${tipE}`;
+  return { descAr, descEn };
+}
+
+function descStyle3(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `${brand} × عناية يومية: ${tAr}. ${primary ? `يُبرز ${primary.ar} من أجل ${primary.arB}.` : "يُركّز على راحة الاستخدام."} الملمس: ${feelA}. ${sizeA} ${skA}. ${tipA}`;
+  const descEn = `${brand} for daily care: ${tEn}. ${primary ? `It brings ${primary.en} for ${primary.enB}.` : "Comfort-first use."} Feel: ${feelE}. ${sizeE} ${cap(skE)}. ${tipE}`;
+  return { descAr, descEn };
+}
+
+function descStyle4(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `اختاري ${tAr} حين تريدين نتيجة بلا تعقيد. من ${brand}، ${feelA}${primary ? ` بفضل ${primary.ar}` : ""}. ${sizeA} مُخصص تقريباً لـ${skA}. ${tipA}`;
+  const descEn = `Reach for ${tEn} when you want results without a maze. From ${brand}, ${feelE}${primary ? ` thanks to ${primary.en}` : ""}. ${sizeE} Aimed at ${skE}. ${tipE}`;
+  return { descAr, descEn };
+}
+
+function descStyle5(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `${tAr}. قصة قصيرة: تنظيف/عناية/حماية حسب نوعه، و${brand} هنا لتسهيل اليوم. ${feelA}. ${primary ? `${primary.ar} → ${primary.arB}.` : ""} ${sizeA} ${skA}. ${tipA}`;
+  const descEn = `${tEn}. Short story: cleanse, treat, or protect as labeled — ${brand} keeps the day simple. ${cap(feelE)}. ${primary ? `${cap(primary.en)} → ${primary.enB}.` : ""} ${sizeE} ${cap(skE)}. ${tipE}`;
+  return { descAr, descEn };
+}
+
+function descStyle6(c) {
+  const { tAr, tEn, brand, feelAr: feelA, feelEn: feelE, skinAr: skA, skinEn: skE, primary, sizeA, sizeE, tipA, tipE } = c;
+  const descAr = `لمسة ${brand} في ${tAr}: ${feelA}. ${primary ? `يُذكر فيه ${primary.ar} لدعم ${primary.arB}.` : "صيغة مباشرة تُحترم مع الوقت."} ${sizeA} يناسب ${skA}. ${tipA}`;
+  const descEn = `${brand}'s touch in ${tEn}: ${feelE}. ${primary ? `Notes of ${primary.en} support ${primary.enB}.` : "A direct formula that earns trust over time."} ${sizeE} Fits ${skE}. ${tipE}`;
+  return { descAr, descEn };
+}
+
+const DESC_STYLES = [descStyle0, descStyle1, descStyle2, descStyle3, descStyle4, descStyle5, descStyle6];
+
+/** Build a full description with rotating sentence architecture */
+function buildDesc(p, kind, rng) {
+  const ctx = descContext(p, kind, rng);
+  const text = DESC_STYLES[ctx.style](ctx);
+  return {
+    descAr: tidyCopy(text.descAr),
+    descEn: tidyCopy(text.descEn),
+    skinAr: ctx.skinAr,
+    skinEn: ctx.skinEn,
+  };
 }
 
 function buildCopy(p) {

@@ -1,5 +1,5 @@
 {
-  "total": 192,
+  "total": 191,
   "counts": {
     "css/admin/base.css :: no-duplicate-selectors": 2,
     "css/admin/login-gate.css :: no-duplicate-selectors": 3,
@@ -31,7 +31,6 @@
     "js/render/main.js :: complexity": 2,
     "js/store-cloud-boot.js :: complexity": 1,
     "js/theme.js :: complexity": 1,
-    "scripts/build-seo-pages.js :: complexity": 2,
-    "scripts/enrich-product-copy.js :: complexity": 1
+    "scripts/build-seo-pages.js :: complexity": 2
   }
 }

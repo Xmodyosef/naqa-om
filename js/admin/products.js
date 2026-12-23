@@ -1261,16 +1261,17 @@
   };
 
 
-  A.toggleHide = function (id) {
-    if (A.requireAuth && !A.requireAuth("status")) return;
+  function hideEnsureProducts() {
     if (!A.products || !A.products.length) {
       if (A.refreshProductsFromBundle) A.refreshProductsFromBundle();
     }
-    var p = (A.products || []).find(function (x) { return String(x.id) === String(id); });
-    if (!p) {
-      A.setMsg("status", A.lang === "en" ? "Product not found." : "المنتج غير موجود.");
-      return;
-    }
+  }
+
+  function hideFindProduct(id) {
+    return (A.products || []).find(function (x) { return String(x.id) === String(id); });
+  }
+
+  function hideFlipOverride(id) {
     var key = String(id);
     var existing = A.overrides[id] || A.overrides[key] || {};
     var next = Object.assign({}, existing);
@@ -1284,17 +1285,42 @@
       delete A.overrides[key];
       delete A.overrides[id];
     }
-    try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {
+    return willHide;
+  }
+
+  function hidePersistLocal() {
+    try {
+      localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides));
+      return true;
+    } catch (e) {
       A.setMsg("status", A.t("p_imgsFull"));
-      return;
+      return false;
     }
-    if (A.paintList) A.paintList(A.productQuery || "");
-    var msg = willHide
+  }
+
+  function hideStatusMsg(willHide) {
+    return willHide
       ? (A.lang === "en" ? "Hidden on the store." : "صار مخفي في المتجر.")
       : (A.lang === "en" ? "Visible on the store." : "صار ظاهر في المتجر.");
-    A.setMsg("status", msg);
+  }
+
+  function hidePublish() {
     if (A.syncOverridesCloud) A.syncOverridesCloud();
     else if (A.publishLive) A.publishLive();
+  }
+
+  A.toggleHide = function (id) {
+    if (A.requireAuth && !A.requireAuth("status")) return;
+    hideEnsureProducts();
+    if (!hideFindProduct(id)) {
+      A.setMsg("status", A.lang === "en" ? "Product not found." : "المنتج غير موجود.");
+      return;
+    }
+    var willHide = hideFlipOverride(id);
+    if (!hidePersistLocal()) return;
+    if (A.paintList) A.paintList(A.productQuery || "");
+    A.setMsg("status", hideStatusMsg(willHide));
+    hidePublish();
   };
   function editReadForm() {
     var taxModeEl = document.getElementById("f_taxMode");

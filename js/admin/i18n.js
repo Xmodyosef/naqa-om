@@ -169,18 +169,22 @@
       }
     } catch (e) {}
   };
-  A.applyChrome = function () {
-    var en = A.lang === "en";
+  function chromeDoc(en) {
     document.documentElement.lang = en ? "en" : "ar";
     document.documentElement.dir = en ? "ltr" : "rtl";
     document.title = A.t("title");
     var h1 = document.querySelector(".admin-top h1");
     if (h1) h1.textContent = A.t("title");
+  }
+
+  function chromeDataI18n() {
     document.querySelectorAll("[data-i18n]").forEach(function (b) {
       var k = b.getAttribute("data-i18n");
       if (k) b.textContent = A.t(k);
     });
-    if (A.syncOrdersTab) A.syncOrdersTab();
+  }
+
+  function chromeAuthPin() {
     var lead = document.getElementById("pinLead");
     var note = document.getElementById("pinNote");
     if (lead) lead.textContent = A.t("fb_welcome");
@@ -190,11 +194,16 @@
     var store = document.querySelector(".admin-top a.store");
     if (store) store.textContent = A.t("storeLink");
     if (A.fbApplyLabels) A.fbApplyLabels();
+  }
+
+  function chromeSearch() {
     /* product search removed */
     var gBtn = document.getElementById("globalSearchBtn");
     if (gBtn) { gBtn.textContent = "⌕"; gBtn.setAttribute("aria-label", A.lang === "en" ? "Search" : "بحث"); }
     if (A.syncSearchPlaceholder) A.syncSearchPlaceholder();
+  }
 
+  function chromeListNotes() {
     var oLead = document.getElementById("ordersLead");
     if (oLead) {
       var lead = A.t("o_lead") || "";
@@ -215,7 +224,9 @@
     }
     var addBtn = document.getElementById("addProductBtn");
     if (addBtn) addBtn.textContent = A.t("p_add");
+  }
 
+  function chromeOrderTools() {
     var oTitle = document.querySelector("#ordersTab .wa-box strong");
     if (oTitle) oTitle.textContent = A.t("o_tab");
     // refresh order tool buttons if already built
@@ -225,11 +236,22 @@
     if (cn) cn.textContent = A.t("o_copyNew");
     var ow = document.getElementById("waOrdersReport");
     if (ow) ow.textContent = A.t("o_waSum");
+  }
+
+  A.applyChrome = function () {
+    var en = A.lang === "en";
+    chromeDoc(en);
+    chromeDataI18n();
+    if (A.syncOrdersTab) A.syncOrdersTab();
+    chromeAuthPin();
+    chromeSearch();
+    chromeListNotes();
+    chromeOrderTools();
   };
   A.ensureLang = function (lang, done) {
     if (A.I18N && A.I18N[lang]) { done(); return; }
     var s = document.createElement("script");
-    s.src = "js/admin/i18n/dict-" + lang + ".js?v=1.4.33";
+    s.src = "js/admin/i18n/dict-" + lang + ".js?v=1.4.34";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);

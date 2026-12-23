@@ -641,35 +641,76 @@
     reader.readAsText(file);
   };
 
-  A.itemTaxView = function (it) {
-    var qty = Math.max(1, Number(it && it.qty) || 1);
+  function taxQty(it) {
+    return Math.max(1, Number(it && it.qty) || 1);
+  }
+
+  function taxUnit(it, qty) {
     var unit = Number(it && it.price);
     if (!isFinite(unit)) {
       var line0 = Number(it && it.line);
       unit = isFinite(line0) ? line0 / qty : 0;
     }
-    var prod = null;
-    if (A.products && it && (it.id != null || it.sku)) {
-      prod = A.products.find(function (p) {
-        return (it.id != null && String(p.id) === String(it.id)) || (it.sku && p.sku && String(p.sku) === String(it.sku));
-      }) || null;
+    return unit;
+  }
+
+  function taxProductMatch(it, p) {
+    return (it.id != null && String(p.id) === String(it.id)) || (it.sku && p.sku && String(p.sku) === String(it.sku));
+  }
+
+  function taxFindProduct(it) {
+    if (!(A.products && it && (it.id != null || it.sku))) return null;
+    return A.products.find(function (p) {
+      return taxProductMatch(it, p);
+    }) || null;
+  }
+
+  function taxMerged(prod) {
+    return prod && A.merged ? A.merged(prod) : (prod || {});
+  }
+
+  function taxWas(it, merged) {
+    return Number(it && it.was != null ? it.was : merged.was);
+  }
+
+  function taxMode(it, merged) {
+    return (it && it.taxMode) || merged.taxMode || "vat5";
+  }
+
+  function taxCustom(it, merged) {
+    return it && it.taxCustom != null ? Number(it.taxCustom) : Number(merged.taxCustom);
+  }
+
+  function taxRateMark(mode, custom) {
+    if (mode === "exempt") return { rate: 0, mark: "0%" };
+    if (mode === "custom" && isFinite(custom) && custom >= 0) {
+      return {
+        rate: custom / 100,
+        mark: (Math.round(custom * 10) / 10).toString().replace(/\.0$/, "") + "%"
+      };
     }
-    var merged = prod && A.merged ? A.merged(prod) : (prod || {});
-    var was = Number(it && it.was != null ? it.was : merged.was);
-    var mode = (it && it.taxMode) || merged.taxMode || "vat5";
-    var custom = it && it.taxCustom != null ? Number(it.taxCustom) : Number(merged.taxCustom);
-    var rate = 0.05;
-    var mark = "5%";
-    if (mode === "exempt") { rate = 0; mark = "0%"; }
-    else if (mode === "custom" && isFinite(custom) && custom >= 0) {
-      rate = custom / 100;
-      mark = (Math.round(custom * 10) / 10).toString().replace(/\.0$/, "") + "%";
-    }
-    var off = 0;
-    if (isFinite(was) && was > unit + 0.0005) off = Math.round((was - unit) / was * 100);
+    return { rate: 0.05, mark: "5%" };
+  }
+
+  function taxOff(was, unit) {
+    if (isFinite(was) && was > unit + 0.0005) return Math.round((was - unit) / was * 100);
+    return 0;
+  }
+
+  function taxAmount(rate, paid) {
+    return rate <= 0 ? 0 : paid * rate / (1 + rate);
+  }
+
+  A.itemTaxView = function (it) {
+    var qty = taxQty(it);
+    var unit = taxUnit(it, qty);
+    var prod = taxFindProduct(it);
+    var merged = taxMerged(prod);
+    var was = taxWas(it, merged);
+    var rm = taxRateMark(taxMode(it, merged), taxCustom(it, merged));
+    var off = taxOff(was, unit);
     var paid = unit * qty;
-    var tax = rate <= 0 ? 0 : paid * rate / (1 + rate);
-    return { qty: qty, unit: unit, was: was, off: off, tax: tax, mark: mark };
+    return { qty: qty, unit: unit, was: was, off: off, tax: taxAmount(rm.rate, paid), mark: rm.mark };
   };
 
 

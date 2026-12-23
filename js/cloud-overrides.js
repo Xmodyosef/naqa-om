@@ -173,6 +173,38 @@
     return { map: out, deleted: deleted };
   }
   /* دمج محلي × سحابي لكل منتج. يعيد { map, tombstones } بدون شواهد داخل map */
+  function ovEntry(map, id) {
+    return map[id] && typeof map[id] === "object" ? map[id] : null;
+  }
+  function ovApplyDel(entry, ts, tsT) {
+    if (entry && entry._del === true) return { entry: null, ts: 0, tsT: Math.max(tsT, ts) };
+    return { entry: entry, ts: ts, tsT: tsT };
+  }
+  function ovPickWinner(L, C, tsL, tsC, tsT, now) {
+    if (L && ovHasLocalImgs(L)) {
+      var winner = Object.assign({}, L);
+      var wts = Math.max(tsL, tsC, tsT, now || 0);
+      winner.updatedAt = wts;
+      return { winner: winner, wts: wts, tomb: false };
+    }
+    if (L && tsL >= tsC && tsL >= tsT) return { winner: L, wts: tsL, tomb: false };
+    if (C && tsC >= tsT) return { winner: C, wts: tsC, tomb: false };
+    if (tsT > 0) return { winner: null, wts: tsT, tomb: true };
+    if (L) return { winner: L, wts: tsL, tomb: false };
+    if (C) return { winner: C, wts: tsC, tomb: false };
+    return { winner: null, wts: 0, tomb: false };
+  }
+  function ovMergeOne(id, local, cloud, tombstones, now, map, tomb) {
+    var L = ovEntry(local, id);
+    var C = ovEntry(cloud, id);
+    var tsL = ovTs(L), tsC = ovTs(C), tsT = Number(tombstones[id]) || 0;
+    var dC = ovApplyDel(C, tsC, tsT); C = dC.entry; tsC = dC.ts; tsT = dC.tsT;
+    var dL = ovApplyDel(L, tsL, tsT); L = dL.entry; tsL = dL.ts; tsT = dL.tsT;
+    var pick = ovPickWinner(L, C, tsL, tsC, tsT, now);
+    if (pick.tomb) { tomb[id] = pick.wts; return; }
+    if (pick.winner) map[id] = pick.winner;
+  }
+
   function ovMerge(local, cloud, tombstones, now) {
     local = local || {}; cloud = cloud || {}; tombstones = tombstones || {};
     var map = {};
@@ -182,22 +214,7 @@
       Object.keys(m).forEach(function (id) { ids[id] = true; });
     });
     Object.keys(ids).forEach(function (id) {
-      var L = local[id] && typeof local[id] === "object" ? local[id] : null;
-      var C = cloud[id] && typeof cloud[id] === "object" ? cloud[id] : null;
-      var tsL = ovTs(L), tsC = ovTs(C), tsT = Number(tombstones[id]) || 0;
-      if (C && C._del === true) { tsT = Math.max(tsT, tsC); C = null; tsC = 0; }
-      if (L && L._del === true) { tsT = Math.max(tsT, tsL); L = null; tsL = 0; }
-      var winner = null, wts = 0;
-      if (L && ovHasLocalImgs(L)) {
-        winner = Object.assign({}, L);
-        wts = Math.max(tsL, tsC, tsT, now || 0);
-        winner.updatedAt = wts;
-      } else if (L && tsL >= tsC && tsL >= tsT) { winner = L; wts = tsL; }
-      else if (C && tsC >= tsT) { winner = C; wts = tsC; }
-      else if (tsT > 0) { tomb[id] = tsT; return; }
-      else if (L) { winner = L; wts = tsL; }
-      else if (C) { winner = C; wts = tsC; }
-      if (winner) map[id] = winner;
+      ovMergeOne(id, local, cloud, tombstones, now, map, tomb);
     });
     return { map: map, tombstones: tomb };
   }

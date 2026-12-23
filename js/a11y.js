@@ -160,33 +160,35 @@
   };
 
   // Escape + focus trap
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      if ($("#lightbox") && $("#lightbox").classList.contains("show")) {
+  function a11yEscapeClose(e) {
+    var layers = [
+      ["#lightbox", closeLightbox],
+      ["#checkoutModal", closeCheckout],
+      ["#sheet", closeSheet],
+      ["#drawer", closeCart]
+    ];
+    for (var i = 0; i < layers.length; i++) {
+      var el = $(layers[i][0]);
+      if (el && el.classList.contains("show")) {
         e.preventDefault();
-        closeLightbox();
-        return;
-      }
-      if ($("#checkoutModal") && $("#checkoutModal").classList.contains("show")) {
-        e.preventDefault();
-        closeCheckout();
-        return;
-      }
-      if ($("#sheet") && $("#sheet").classList.contains("show")) {
-        e.preventDefault();
-        closeSheet();
-        return;
-      }
-      if ($("#drawer") && $("#drawer").classList.contains("show")) {
-        e.preventDefault();
-        closeCart();
-        return;
+        layers[i][1]();
+        return true;
       }
     }
-    if ($("#lightbox")?.classList.contains("show")) trapKey(e, $("#lightbox"));
-    else if ($("#checkoutModal")?.classList.contains("show")) trapKey(e, $("#checkoutModal"));
-    else if ($("#sheet")?.classList.contains("show")) trapKey(e, $("#sheet"));
-    else if ($("#drawer")?.classList.contains("show")) trapKey(e, $("#drawer"));
+    return false;
+  }
+  function a11yTrapOpen(e) {
+    var traps = ["#lightbox", "#checkoutModal", "#sheet", "#drawer"];
+    for (var i = 0; i < traps.length; i++) {
+      var el = $(traps[i]);
+      if (el && el.classList.contains("show")) { trapKey(e, el); return; }
+    }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (a11yEscapeClose(e)) return;
+    }
+    a11yTrapOpen(e);
   });
 
   // Static chrome labels (also refreshed on lang change)

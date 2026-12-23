@@ -34,44 +34,39 @@ let ovPriceChanged = 0;
 const mergedProducts = bundleProducts.map((p) => Object.assign({}, p));
 
 /* Inject admin-created products published in the static snapshot (_new). */
+function seoStr(v) { return v || ""; }
+function seoNumOr(v, fallback) { return v != null && v !== "" ? Number(v) : fallback; }
+function seoCustomProduct(id, o) {
+  return {
+    id: /^\d+$/.test(String(id)) ? Number(id) : id,
+    brand: seoStr(o.brand), cat: seoStr(o.cat), sku: seoStr(o.sku),
+    price: seoNumOr(o.price, 0), was: seoNumOr(o.was, undefined), stock: seoNumOr(o.stock, 3),
+    imgs: Array.isArray(o.imgs) ? o.imgs.filter(Boolean).slice(0, 6) : [],
+    nameAr: seoStr(o.nameAr), nameEn: seoStr(o.nameEn),
+    descAr: seoStr(o.descAr), descEn: seoStr(o.descEn),
+    hot: !!o.hot, hidden: !!o.hidden, _new: true
+  };
+}
 Object.keys(ovMap).forEach((id) => {
   const o = ovMap[id];
   if (!o || !o._new) return;
   if (mergedProducts.some((p) => String(p.id) === String(id))) return;
-  mergedProducts.push({
-    id: /^\d+$/.test(String(id)) ? Number(id) : id,
-    brand: o.brand || "",
-    cat: o.cat || "",
-    sku: o.sku || "",
-    price: o.price != null && o.price !== "" ? Number(o.price) : 0,
-    was: o.was != null && o.was !== "" ? Number(o.was) : undefined,
-    stock: o.stock != null && o.stock !== "" ? Number(o.stock) : 3,
-    imgs: Array.isArray(o.imgs) ? o.imgs.filter(Boolean).slice(0, 6) : [],
-    nameAr: o.nameAr || "",
-    nameEn: o.nameEn || "",
-    descAr: o.descAr || "",
-    descEn: o.descEn || "",
-    hot: !!o.hot,
-    hidden: !!o.hidden,
-    _new: true
-  });
+  mergedProducts.push(seoCustomProduct(id, o));
 });
 
-mergedProducts.forEach((p) => {
-  const o = ovMap[p.id] || ovMap[String(p.id)];
-  if (!o || typeof o !== "object") return;
-  ovApplied++;
+function seoApplyNums(p, o) {
   if (o.price != null && o.price !== "") {
     if (Number(o.price) !== Number(p.price)) ovPriceChanged++;
     p.price = Number(o.price);
   }
   if (o.was != null && o.was !== "") p.was = Number(o.was);
   if (o.stock != null && o.stock !== "") p.stock = Number(o.stock);
+}
+function seoApplyFlags(p, o) {
   if (Object.prototype.hasOwnProperty.call(o, "hidden")) p.hidden = !!o.hidden;
   if (Object.prototype.hasOwnProperty.call(o, "hot")) p.hot = !!o.hot;
-  ["nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "brand", "cat", "sku", "em"].forEach((k) => {
-    if (o[k] != null && o[k] !== "") p[k] = o[k];
-  });
+}
+function seoApplyImgs(p, o) {
   const rem = {};
   (o.removedImgs || []).forEach((u) => { rem[normImgPath(u)] = 1; });
   if (Array.isArray(o.imgs) && o.imgs.filter(Boolean).length) {
@@ -80,6 +75,20 @@ mergedProducts.forEach((p) => {
   } else if (o.removedImgs && o.removedImgs.length) {
     p.imgs = (p.imgs || []).filter((u) => u && !rem[normImgPath(u)]);
   }
+}
+function seoApplyOverride(p, o) {
+  seoApplyNums(p, o);
+  seoApplyFlags(p, o);
+  ["nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "brand", "cat", "sku", "em"].forEach((k) => {
+    if (o[k] != null && o[k] !== "") p[k] = o[k];
+  });
+  seoApplyImgs(p, o);
+}
+mergedProducts.forEach((p) => {
+  const o = ovMap[p.id] || ovMap[String(p.id)];
+  if (!o || typeof o !== "object") return;
+  ovApplied++;
+  seoApplyOverride(p, o);
 });
 
 const products = mergedProducts.filter((p) => p && !p.hidden);

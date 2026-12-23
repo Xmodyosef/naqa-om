@@ -67,19 +67,27 @@ document.addEventListener("click", function(e){
     setTimeout(function(){ try{ add.removeAttribute("data-busy"); }catch(err){} }, 280);
   }
 }, true);
-$("#cartBody").addEventListener("click", e=>{
-  const inc=e.target.closest("[data-inc]"); const dec=e.target.closest("[data-dec]"); const rm=e.target.closest("[data-rm]");
-  if(inc){
-    const it=cart.find(i=>i.id===+inc.dataset.inc);
-    if(it){
-      const p=products.find(x=>x.id===it.id);
-      if(typeof cartQtyAllowed==="function" && !cartQtyAllowed(p, it.qty + 1)){
-        if(typeof toast==="function") toast(p && p.stock!=null && it.qty>=Number(p.stock) ? T("stockLimit") : cartQtyLimitMessage());
-      } else { it.qty++; saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(e){} }
-    }
+function cartBodyInc(inc){
+  const it=cart.find(i=>i.id===+inc.dataset.inc);
+  if(!it) return;
+  const p=products.find(x=>x.id===it.id);
+  if(typeof cartQtyAllowed==="function" && !cartQtyAllowed(p, it.qty + 1)){
+    if(typeof toast==="function") toast(p && p.stock!=null && it.qty>=Number(p.stock) ? T("stockLimit") : cartQtyLimitMessage());
     return;
   }
-  if(dec){ const it=cart.find(i=>i.id===+dec.dataset.dec); if(it){ it.qty--; if(it.qty<=0) cart=cart.filter(x=>x.id!==it.id);} saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(e){} }
+  it.qty++; saveCart(); renderCart();
+  try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(e){}
+}
+function cartBodyDec(dec){
+  const it=cart.find(i=>i.id===+dec.dataset.dec);
+  if(it){ it.qty--; if(it.qty<=0) cart=cart.filter(x=>x.id!==it.id);}
+  saveCart(); renderCart();
+  try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(e){}
+}
+$("#cartBody").addEventListener("click", e=>{
+  const inc=e.target.closest("[data-inc]"); const dec=e.target.closest("[data-dec]"); const rm=e.target.closest("[data-rm]");
+  if(inc){ cartBodyInc(inc); return; }
+  if(dec){ cartBodyDec(dec); return; }
   if(rm){ cart=cart.filter(x=>x.id!==+rm.dataset.rm); saveCart(); renderCart(); }
 });
 $("#wishBtn").onclick=()=>{
@@ -333,16 +341,7 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
     if(sh && sh.classList.contains("show")) return "sheet";
     return "";
   }
-  function stepBack(){
-    if(busy) return;
-    busy=true;
-    setTimeout(function(){ busy=false; }, 450);
-    var layer=layerOpen();
-    if(layer==="light"){ closeLightbox(); return; }
-    if(layer==="check"){ closeCheckout(); return; }
-    if(layer==="quiz" && typeof closeQuiz==="function"){ closeQuiz(); return; }
-    if(layer==="cart"){ closeCart(); return; }
-    if(layer==="sheet"){
+  function stepBackSheet(){
       if(!((window.__naqaProductPushes||0)>0)){
         /* Deep entry: no in-session product push to step back to — close to shop. */
         if(typeof closeSheet==="function") closeSheet();
@@ -357,8 +356,17 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
         if(typeof naqaReleasePageScroll==="function") naqaReleasePageScroll();
         if(typeof naqaRestoreShopScroll==="function") naqaRestoreShopScroll();
       }
-      return;
-    }
+  }
+  function stepBack(){
+    if(busy) return;
+    busy=true;
+    setTimeout(function(){ busy=false; }, 450);
+    var layer=layerOpen();
+    if(layer==="light"){ closeLightbox(); return; }
+    if(layer==="check"){ closeCheckout(); return; }
+    if(layer==="quiz" && typeof closeQuiz==="function"){ closeQuiz(); return; }
+    if(layer==="cart"){ closeCart(); return; }
+    if(layer==="sheet"){ stepBackSheet(); return; }
     /* Catalog: leave alone. */
   }
   document.addEventListener("touchstart", function(e){
@@ -422,29 +430,36 @@ $("#lightbox").addEventListener("click", e=>{ if(e.target.id==="lightbox"||e.tar
       if(typeof applyRoute==="function") applyRoute();
     }, 0);
   }
-  window.addEventListener("popstate", function(){
-    /* P0: a cart/checkout layer entry closes its layer and keeps the route below. */
-    if(typeof naqaLayerPopstate==="function" && naqaLayerPopstate()) return;
-    /* Resync product-chain depth from the landed entry: a product entry
-       carries its exact depth; anything else means the chain is exited. */
+  function popstateResyncDepth(){
     try{
       var st=history.state;
       if(st && st.naqa==="product" && typeof st.depth==="number") window.__naqaProductPushes=st.depth;
       else if(!(st && st.naqa==="product")) window.__naqaProductPushes=0;
     }catch(e){}
+  }
+  function popstateAbsorb(){
     var now=Date.now();
     if(now < (window.__naqaAbsorbBackUntil||0) && (window.__naqaOurBackPending||0)>0){
       /* First pop after our history.back() — apply it (previous product or shop). */
       window.__naqaOurBackPending = Math.max(0, (window.__naqaOurBackPending||0) - 1);
       runRoute();
-      return;
+      return true;
     }
     if(now < (window.__naqaAbsorbBackUntil||0)){
       /* Extra browser back in the same gesture — undo one step only. */
       window.__naqaAbsorbBackUntil = 0;
       try{ history.go(1); }catch(err){}
-      return;
+      return true;
     }
+    return false;
+  }
+  window.addEventListener("popstate", function(){
+    /* P0: a cart/checkout layer entry closes its layer and keeps the route below. */
+    if(typeof naqaLayerPopstate==="function" && naqaLayerPopstate()) return;
+    /* Resync product-chain depth from the landed entry: a product entry
+       carries its exact depth; anything else means the chain is exited. */
+    popstateResyncDepth();
+    if(popstateAbsorb()) return;
     runRoute();
   });
   window.addEventListener("hashchange", function(){
@@ -573,7 +588,7 @@ function bootMarkReady(){
 }
 function bootFetchDetails(){
   /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-  fetch("data/products.detail.json?v=1.4.34").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+  fetch("data/products.detail.json?v=1.4.35").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
     if (!d || typeof naqaMergeProductDetails !== "function") return;
     naqaMergeProductDetails(d);
     try {
@@ -588,7 +603,7 @@ function bootFetchDetails(){
 function bootFetchOverrides(){
   /* Static overrides fallback — skip render if signature unchanged (FOUC) */
   /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-  fetch("data/overrides.json?v=1.4.34", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+  fetch("data/overrides.json?v=1.4.35", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
     if (!j || typeof j !== "object" || !Object.keys(j).length) return;
     var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
     if (sig && sig === window.__naqaLastOvSig) return;

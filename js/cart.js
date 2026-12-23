@@ -372,31 +372,42 @@ function naqaLayerRelease(layer){
     },0);
   }catch(e){}
 }
+function naqaLayerPopGuards(){
+  if(window.__naqaLayerConsumePending){ window.__naqaLayerConsumePending=false; return "consume"; }
+  if(window.__naqaLayerReleasedEntry){
+    clearTimeout(window.__naqaLayerReleaseTimer);
+    window.__naqaLayerReleasedEntry="";
+    return "released";
+  }
+  if(history.state && history.state.naqaLayer && !window.__naqaLayerEntry) return "stale";
+  if(!window.__naqaLayerEntry) return "none";
+  return "";
+}
+function naqaLayerCloseOpen(){
+  var lb=$("#lightbox"), qz=$("#quizModal"), co=$("#checkoutModal"), dr=$("#drawer");
+  if(lb && lb.classList.contains("show")){ closeLightbox(); return true; }
+  if(qz && qz.classList.contains("show")){ closeQuiz(); return true; }
+  if(co && co.classList.contains("show")){
+    /* Back from checkout returns to the cart layer it came from: reopen
+       the drawer and bind a fresh cart entry (push, not replace — the
+       entry Back just landed on may be the store base or a product
+       entry, and relabeling it would lose that step). */
+    var fromCart=window.__naqaCheckoutFromCart;
+    closeCheckout();
+    window.__naqaCheckoutFromCart=false;
+    if(fromCart) openCart();
+    return true;
+  }
+  if(dr && dr.classList.contains("show")){ closeCart(); return true; }
+  return true;
+}
 function naqaLayerPopstate(){
   try{
-    if(window.__naqaLayerConsumePending){ window.__naqaLayerConsumePending=false; return true; }
-    if(window.__naqaLayerReleasedEntry){
-      clearTimeout(window.__naqaLayerReleaseTimer);
-      window.__naqaLayerReleasedEntry="";
-      return true;
-    }
-    if(history.state && history.state.naqaLayer && !window.__naqaLayerEntry) return true;
-    if(!window.__naqaLayerEntry) return false;
+    var g=naqaLayerPopGuards();
+    if(g==="none") return false;
+    if(g) return true;
     window.__naqaLayerEntry="";
-    var lb=$("#lightbox"), qz=$("#quizModal"), co=$("#checkoutModal"), dr=$("#drawer");
-    if(lb && lb.classList.contains("show")){ closeLightbox(); return true; }
-    if(qz && qz.classList.contains("show")){ closeQuiz(); return true; }
-    if(co && co.classList.contains("show")){
-      /* Back from checkout returns to the cart layer it came from: reopen
-         the drawer and bind a fresh cart entry (push, not replace — the
-         entry Back just landed on may be the store base or a product
-         entry, and relabeling it would lose that step). */
-      var fromCart=window.__naqaCheckoutFromCart;
-      closeCheckout();
-      window.__naqaCheckoutFromCart=false;
-      if(fromCart) openCart();
-    } else if(dr && dr.classList.contains("show")) closeCart();
-    return true;
+    return naqaLayerCloseOpen();
   }catch(e){ return false; }
 }
 

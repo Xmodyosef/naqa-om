@@ -203,23 +203,34 @@
     A.fbApplyLabels = applyAuthLang;
   }
 
+  var AUTH_ERR_MAP = {
+    "auth/popup-blocked": ["fb_popup", "اسمحي بالنوافذ المنبثقة."],
+    "auth/popup-closed-by-user": ["fb_popupClosed", "أُغلقت نافذة Google."],
+    "auth/cancelled-popup-request": ["fb_popupClosed", "أُغلقت نافذة Google."],
+    "auth/operation-not-allowed": ["fb_providerOff", "فعّلي الطريقة في Firebase Authentication."],
+    "auth/unauthorized-domain": ["fb_domain", "أضيفي xmodyosef.github.io في Firebase → Authorized domains."],
+    "auth/unauthorized-continue-uri": ["fb_domain", "أضيفي xmodyosef.github.io في Firebase → Authorized domains."],
+    "auth/invalid-continue-uri": ["fb_domain", "أضيفي xmodyosef.github.io في Firebase → Authorized domains."],
+    "auth/user-not-found": ["fb_badOrCreate", "الإيميل أو كلمة السر غير صحيحة."],
+    "auth/wrong-password": ["fb_badOrCreate", "الإيميل أو كلمة السر غير صحيحة."],
+    "auth/invalid-credential": ["fb_badOrCreate", "الإيميل أو كلمة السر غير صحيحة."],
+    "auth/invalid-email": ["fb_badOrCreate", "الإيميل أو كلمة السر غير صحيحة."],
+    "auth/too-many-requests": ["fb_rate", "محاولات كثيرة. انتظري قليلاً."],
+    "auth/network-request-failed": ["fb_network", "مشكلة شبكة. تحققي من الإنترنت."]
+  };
+  var AUTH_CTX_FALLBACK = {
+    google: ["fb_googleOff", "تعذّر Google."],
+    reset: ["fb_resetFail", "تعذّر إرسال رابط الاستعادة."]
+  };
+  function authErrCodeTail(code) {
+    return code ? " (" + code.replace("auth/", "") + ")" : "";
+  }
   function mapAuthError(err, context) {
     var code = (err && err.code) || "";
-    if (code === "auth/popup-blocked") return t("fb_popup", "اسمحي بالنوافذ المنبثقة.");
-    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return t("fb_popupClosed", "أُغلقت نافذة Google.");
-    if (code === "auth/operation-not-allowed") return t("fb_providerOff", "فعّلي الطريقة في Firebase Authentication.");
-    if (code === "auth/unauthorized-domain" || code === "auth/unauthorized-continue-uri" || code === "auth/invalid-continue-uri") {
-      return t("fb_domain", "أضيفي xmodyosef.github.io في Firebase → Authorized domains.");
-    }
-    if (code === "auth/user-not-found") return t("fb_badOrCreate", "الإيميل أو كلمة السر غير صحيحة.");
-    if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-email") {
-      return t("fb_badOrCreate", "الإيميل أو كلمة السر غير صحيحة.");
-    }
-    if (code === "auth/too-many-requests") return t("fb_rate", "محاولات كثيرة. انتظري قليلاً.");
-    if (code === "auth/network-request-failed") return t("fb_network", "مشكلة شبكة. تحققي من الإنترنت.");
-    if (context === "google") return t("fb_googleOff", "تعذّر Google.") + (code ? " (" + code.replace("auth/", "") + ")" : "");
-    if (context === "reset") return t("fb_resetFail", "تعذّر إرسال رابط الاستعادة.") + (code ? " (" + code.replace("auth/", "") + ")" : "");
-    return t("fb_bad", "تعذّر تسجيل الدخول.") + (code ? " (" + code.replace("auth/", "") + ")" : "");
+    var mapped = AUTH_ERR_MAP[code];
+    if (mapped) return t(mapped[0], mapped[1]);
+    var fb = AUTH_CTX_FALLBACK[context] || ["fb_bad", "تعذّر تسجيل الدخول."];
+    return t(fb[0], fb[1]) + authErrCodeTail(code);
   }
 
   function needEmailPass() {

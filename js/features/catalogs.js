@@ -249,9 +249,7 @@ function naqaOpenPageTop(){
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 
-function openCatalog(id, opts){
-  opts = opts || {};
-  var c = catalogById(id) || { id: id || "all", sort: "new" };
+function openCatalogState(c, opts){
   currentCatalog = c.id === "all" ? "all" : c.id;
   currentBrand = "";
   currentConcern = "";
@@ -261,9 +259,17 @@ function openCatalog(id, opts){
   currentPrice = "all";
   currentSort = c.sort || "new";
   window.__naqaSectionChip = opts.section || "";
+}
+function openCatalogUI(){
   var s = document.getElementById("search"); if(s) s.value = "";
   var clr = document.getElementById("searchClear"); if(clr) clr.hidden = true;
   var sel = document.getElementById("sortSel"); if(sel) sel.value = currentSort;
+}
+function openCatalog(id, opts){
+  opts = opts || {};
+  var c = catalogById(id) || { id: id || "all", sort: "new" };
+  openCatalogState(c, opts);
+  openCatalogUI();
   try{ naqaNav({ naqa: "catalog", section: window.__naqaSectionChip }, "", "#cat/"+encodeURIComponent(currentCatalog)); }catch(e){}
   if(typeof closeSheet === "function") closeSheet(true);
   if(typeof render === "function") render();
@@ -315,6 +321,23 @@ function backToCatalogs(){
 }
 
 /** Mosaic cover: 1 big + up to 3 small, or single if few images */
+function campCartBtn(p, en){
+  if (typeof productCartControls === "function") {
+    return productCartControls(p.id, { short: true });
+  }
+  return '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">' + (typeof naqaIcoPlus === "function" ? naqaIcoPlus() : "") + (en?"Add":"أضف")+'</button>';
+}
+function campPriceOld(p){
+  if(!(p.was > p.price)) return "";
+  return (typeof money === "function") ? money(p.was) : (p.was + "");
+}
+function campMedia(p, src, name){
+  return '<a class="camp-product-media" href="'+esc(productHref(p))+'" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
+    + (src
+        ? '<img src="'+esc(src)+'" srcset="'+naqaSrcset(src)+'" sizes="180px" alt="" loading="lazy" decoding="async" width="180" height="180">'
+        : '<span class="camp-product-em">'+(p.em||"✨")+'</span>')
+    + '</a>';
+}
 function campaignProductHTML(p){
   if(!p) return "";
   var imgs = (typeof pimgs === "function") ? pimgs(p) : (p.imgs || []);
@@ -322,23 +345,11 @@ function campaignProductHTML(p){
   var name = (typeof pname === "function") ? pname(p) : (p.nameAr || p.nameEn || "");
   var brand = p.brand || "";
   var price = (typeof money === "function") ? money(p.price) : (p.price + "");
-  var old = "";
-  if(p.was > p.price){
-    old = (typeof money === "function") ? money(p.was) : (p.was + "");
-  }
+  var old = campPriceOld(p);
   var en = (typeof lang !== "undefined" && lang === "en");
-  var cartBtn;
-  if (typeof productCartControls === "function") {
-    cartBtn = productCartControls(p.id, { short: true });
-  } else {
-    cartBtn = '<button class="btn-add card-add-cta" data-add="'+p.id+'" type="button">' + (typeof naqaIcoPlus === "function" ? naqaIcoPlus() : "") + (en?"Add":"أضف")+'</button>';
-  }
+  var cartBtn = campCartBtn(p, en);
   return '<article class="camp-product" data-id="'+p.id+'">'
-    + '<a class="camp-product-media" href="'+esc(productHref(p))+'" data-open="'+p.id+'" aria-label="'+esc(name)+'">'
-    + (src
-        ? '<img src="'+esc(src)+'" srcset="'+naqaSrcset(src)+'" sizes="180px" alt="" loading="lazy" decoding="async" width="180" height="180">'
-        : '<span class="camp-product-em">'+(p.em||"✨")+'</span>')
-    + '</a>'
+    + campMedia(p, src, name)
     + '<div class="camp-product-body">'
     + (brand ? '<small>'+esc(brand)+'</small>' : '')
     + '<a class="camp-product-name" href="'+esc(productHref(p))+'" data-open="'+p.id+'">'+esc(name)+'</a>'

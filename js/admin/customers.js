@@ -18,35 +18,41 @@
     return "n:" + String((o && (o.name || o.id)) || "");
   }
   /** All non-cancelled orders grouped by customer phone (or name). */
+  function custInit(key, o) {
+    return {
+      key: key,
+      name: o.name || "—",
+      phone: o.phone || "—",
+      area: o.area || o.city || "—",
+      count: 0,
+      total: 0,
+      last: o.at || "",
+      orderList: []
+    };
+  }
+  function custBump(c, o) {
+    c.count += 1;
+    c.total += Number(o.total) || 0;
+    c.orderList.push(o);
+    if ((o.at || "") > (c.last || "")) {
+      c.last = o.at || "";
+      c.area = o.area || o.city || c.area;
+      c.name = o.name || c.name;
+      c.phone = o.phone || c.phone;
+    }
+  }
+  function custAddOrder(map, o) {
+    if (!o) return;
+    var st = A.normalizeStatus ? A.normalizeStatus(o.status) : String(o.status || "");
+    if (st === "cancel") return;
+    var key = customerKey(o);
+    if (!map[key]) map[key] = custInit(key, o);
+    custBump(map[key], o);
+  }
   function buildMap() {
     var map = {};
     (A.liveOrders ? A.liveOrders() : (A.orders || [])).forEach(function (o) {
-      if (!o) return;
-      var st = A.normalizeStatus ? A.normalizeStatus(o.status) : String(o.status || "");
-      if (st === "cancel") return;
-      var key = customerKey(o);
-      if (!map[key]) {
-        map[key] = {
-          key: key,
-          name: o.name || "—",
-          phone: o.phone || "—",
-          area: o.area || o.city || "—",
-          count: 0,
-          total: 0,
-          last: o.at || "",
-          orderList: []
-        };
-      }
-      var c = map[key];
-      c.count += 1;
-      c.total += Number(o.total) || 0;
-      c.orderList.push(o);
-      if ((o.at || "") > (c.last || "")) {
-        c.last = o.at || "";
-        c.area = o.area || o.city || c.area;
-        c.name = o.name || c.name;
-        c.phone = o.phone || c.phone;
-      }
+      custAddOrder(map, o);
     });
     Object.keys(map).forEach(function (k) {
       map[k].orderList.sort(function (a, b) {

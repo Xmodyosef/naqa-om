@@ -23,6 +23,36 @@
     return (h >= 6 && h < 18) ? "day" : "night";
   }
 
+  function themeIsEn() {
+    // Theme IIFE boots BEFORE let lang / const T in store.min.js — never touch them (TDZ crash).
+    var isEn = false;
+    try { isEn = (localStorage.getItem("naqa_lang") === "en"); } catch (e) {}
+    try {
+      if (!isEn && document.documentElement && document.documentElement.lang === "en") isEn = true;
+    } catch (e2) {}
+    return isEn;
+  }
+  function themeModeLabel(mode, isEn) {
+    var en = mode === "night" ? "Night" : (mode === "day" ? "Day" : "Auto");
+    var ar = mode === "night" ? "مسائي" : (mode === "day" ? "صباحي" : "تلقائي");
+    return isEn ? en : ar;
+  }
+  function themeIcon(resolved) {
+    return resolved === "night"
+      ? '<svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+      : '<svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  }
+  function themePaintBtn(mode, resolved) {
+    var btn = document.getElementById("themeBtn");
+    if (!btn) return;
+    var isEn = themeIsEn();
+    var label = themeModeLabel(mode, isEn);
+    btn.innerHTML = themeIcon(resolved);
+    btn.setAttribute("aria-label", isEn
+      ? ("Theme: " + label + " (tap to cycle day / night / auto)")
+      : ("الثيم: " + label + " (اضغطي: صباحي / مسائي / تلقائي)"));
+    btn.title = label;
+  }
   function apply(m) {
     mode = m || mode;
     var resolved = resolve(mode);
@@ -31,23 +61,7 @@
     root.setAttribute("data-theme-mode", mode);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", resolved === "night" ? "#1a1412" : "#8d3048");
-    var btn = document.getElementById("themeBtn");
-    if (btn) {
-      // Theme IIFE boots BEFORE let lang / const T in store.min.js — never touch them (TDZ crash).
-      var isEn = false;
-      try { isEn = (localStorage.getItem("naqa_lang") === "en"); } catch (e) {}
-      try {
-        if (!isEn && document.documentElement && document.documentElement.lang === "en") isEn = true;
-      } catch (e2) {}
-      var en = mode === "night" ? "Night" : (mode === "day" ? "Day" : "Auto");
-      var ar = mode === "night" ? "مسائي" : (mode === "day" ? "صباحي" : "تلقائي");
-      var icon = resolved === "night" ? '<svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' : '<svg class="naqa-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-      btn.innerHTML = icon;
-      btn.setAttribute("aria-label", isEn
-        ? ("Theme: " + en + " (tap to cycle day / night / auto)")
-        : ("الثيم: " + ar + " (اضغطي: صباحي / مسائي / تلقائي)"));
-      btn.title = isEn ? en : ar;
-    }
+    themePaintBtn(mode, resolved);
   }
 
   function load() {

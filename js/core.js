@@ -34,23 +34,36 @@ function naqaIco(paths, size){
 }
 function naqaIcoPlus(){ return naqaIco('<path d="M12 5v14M5 12h14"/>', 16); }
 function naqaIcoMinus(){ return naqaIco('<path d="M5 12h14"/>', 16); }
-function brandMark(brand, opts){
-  opts = opts || {};
-  const initials=String(brand||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase()||"•";
-  const local=(typeof resolveBrandLogo==="function")
+function brandMarkInitials(brand){
+  return String(brand||"?").replace(/[^A-Za-z\u0600-\u06FF0-9]/g,"").slice(0,2).toUpperCase()||"•";
+}
+function brandMarkLocal(brand){
+  return (typeof resolveBrandLogo==="function")
     ? resolveBrandLogo(brand)
     : ((typeof BRAND_LOGO!=="undefined" && BRAND_LOGO[brand])?BRAND_LOGO[brand]:"");
-  const d=(typeof resolveBrandDomain==="function")
+}
+function brandMarkDomain(brand){
+  return (typeof resolveBrandDomain==="function")
     ? resolveBrandDomain(brand)
     : ((typeof BRAND_DOMAIN!=="undefined" && BRAND_DOMAIN[brand])?BRAND_DOMAIN[brand]:"");
+}
+function brandMarkSrc(brand){
+  const local=brandMarkLocal(brand);
+  const d=brandMarkDomain(brand);
+  return (local ? brandAssetUrl(local) : "") || (d?("https://www.google.com/s2/favicons?domain="+encodeURIComponent(d)+String.fromCharCode(38)+"sz=256"):"");
+}
+function brandMarkImg(brand, initials){
   const q=String.fromCharCode(39);
-  let mark;
-  const src=(local ? brandAssetUrl(local) : "") || (d?("https://www.google.com/s2/favicons?domain="+encodeURIComponent(d)+String.fromCharCode(38)+"sz=256"):"");
+  const src=brandMarkSrc(brand);
   if(src){
-    mark='<img class="brand-logo" alt="'+esc(brand)+'" width="56" height="56" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" data-brand-name="'+esc(brand)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))">';
-  } else {
-    mark='<span class="brand-mono" aria-hidden="true" title="'+esc(brand)+'">'+esc(initials)+'</span>';
+    return '<img class="brand-logo" alt="'+esc(brand)+'" width="56" height="56" loading="lazy" decoding="async" src="'+src+'" data-i="'+esc(initials)+'" data-brand-name="'+esc(brand)+'" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('+q+'span'+q+'),{className:'+q+'brand-mono'+q+',textContent:this.dataset.i}))">';
   }
+  return '<span class="brand-mono" aria-hidden="true" title="'+esc(brand)+'">'+esc(initials)+'</span>';
+}
+function brandMark(brand, opts){
+  opts = opts || {};
+  const initials=brandMarkInitials(brand);
+  const mark=brandMarkImg(brand, initials);
   /* iconOnly: logo/initials only — used on product sheet once; still filters by brand */
   if(opts.iconOnly){
     return '<button type="button" class="brand-link brand-icon-only" data-brand="'+esc(brand)+'" aria-label="'+(typeof lang!=="undefined"&&lang==="en"?("All from "+brand):("كل منتجات "+brand))+'">'+mark+'</button>';
@@ -84,9 +97,7 @@ function naqaScrollChipIntoRow(cat){
   }catch(e){}
 }
 /* W-27: single category-selection path for chips, cats panel and section fallback. */
-function naqaSelectCategory(cat, opts){
-  opts = opts || {};
-  cat = cat || "all";
+function naqaSelectCatClear(opts, cat){
   currentCat = cat;
   currentBrand = "";
   currentCatalog = "";
@@ -96,21 +107,32 @@ function naqaSelectCategory(cat, opts){
   if(opts.browse != null) catalogBrowse = !!opts.browse;
   window.__naqaShelfFilter = "";
   if(opts.sectionChip) window.__naqaSectionChip = cat;
+}
+function naqaSelectCatUI(cat){
   var s = document.getElementById("search"); if(s) s.value = "";
   var clr = document.getElementById("searchClear"); if(clr) clr.hidden = true;
   document.querySelectorAll("#cats [data-cat]").forEach(function(x){
     x.classList.toggle("on", x.dataset.cat === cat);
   });
   naqaScrollChipIntoRow(cat);
-  naqaNav({naqa:"cat"}, cat === "all" ? "#shop" : "#c/" + encodeURIComponent(cat));
-  if(opts.closeSheet && typeof closeSheet === "function") closeSheet(true);
-  if(typeof render === "function") render();
+}
+function naqaSelectCatScroll(opts){
   if(opts.scroll === "products"){
     var p = document.getElementById("products");
     if(p) p.scrollIntoView({behavior:"smooth", block:"start"});
   } else if(opts.scroll === "top"){
     if(typeof naqaOpenPageTop === "function") naqaOpenPageTop(); else window.scrollTo(0,0);
   }
+}
+function naqaSelectCategory(cat, opts){
+  opts = opts || {};
+  cat = cat || "all";
+  naqaSelectCatClear(opts, cat);
+  naqaSelectCatUI(cat);
+  naqaNav({naqa:"cat"}, cat === "all" ? "#shop" : "#c/" + encodeURIComponent(cat));
+  if(opts.closeSheet && typeof closeSheet === "function") closeSheet(true);
+  if(typeof render === "function") render();
+  naqaSelectCatScroll(opts);
   if(opts.dock && typeof naqaSetDockOn === "function") naqaSetDockOn("home");
 }
 function routeHash(){ return naqaSafeDecode((location.hash||"").replace(/^#/,"")); }
@@ -150,30 +172,36 @@ var NAQA_SKU_ALIAS={
   "B0105":"8809447256221",
   "b0105":"8809447256221"
 };
-function findProductByRoute(key){
+function routeKeyNormalize(key){
   key=String(key==null?"":key).trim();
-  if(!key) return null;
+  if(!key) return "";
   try{ key=decodeURIComponent(key); }catch(e){}
   key=String(key||"").trim();
-  if(!key) return null;
+  if(!key) return "";
   if(key.indexOf("p/")===0) key=key.slice(2);
   if(key.indexOf("sku/")===0) key=key.slice(4);
   if(key.indexOf("product/")===0) key=key.slice(8);
   key=String(key||"").trim();
-  if(!key) return null;
+  if(!key) return "";
   if(NAQA_SKU_ALIAS[key]) key=NAQA_SKU_ALIAS[key];
-  var list=(typeof products!=="undefined" && products)?products:[];
+  return key;
+}
+function findProductBySku(list, key){
   var hit=list.find(function(x){ return String(x.sku||"")===key; });
   if(hit) return hit;
   var kl=key.toLowerCase();
-  hit=list.find(function(x){ return String(x.sku||"").toLowerCase()===kl; });
-  if(hit) return hit;
-  if(/^[0-9]{1,4}$/.test(key)){
-    var id=+key;
-    hit=list.find(function(x){ return Number(x.id)===id; });
-    if(hit) return hit;
-  }
-  return null;
+  return list.find(function(x){ return String(x.sku||"").toLowerCase()===kl; }) || null;
+}
+function findProductByIdKey(list, key){
+  if(!/^[0-9]{1,4}$/.test(key)) return null;
+  var id=+key;
+  return list.find(function(x){ return Number(x.id)===id; }) || null;
+}
+function findProductByRoute(key){
+  key=routeKeyNormalize(key);
+  if(!key) return null;
+  var list=(typeof products!=="undefined" && products)?products:[];
+  return findProductBySku(list, key) || findProductByIdKey(list, key);
 }
 /** Path segment after base: /naqa-om/8800…/ → "8800…" */
 function productKeyFromPath(){

@@ -663,6 +663,40 @@
     A.toast(A.lang === "en" ? "Deleting orders is disabled" : "حذف الطلبات غير متاح — استخدمي الإلغاء", "warn");
     A.setMsg("orderStatus", A.lang === "en" ? "Order delete disabled" : "حذف الطلب غير متاح");
   };
+  function repItemName(it) {
+    if (A.lang === "en") return it.nameEn || it.name || it.nameAr || "";
+    return it.nameAr || it.name || it.nameEn || "";
+  }
+  function repOrderVat(o) {
+    return o.vat != null ? Number(o.vat) : (o.total != null ? Number(o.total) * 0.05 / 1.05 : null);
+  }
+  function repFeesLine(o, omr) {
+    if (o.delivery == null && o.codFee == null && o.shipping == null) return null;
+    return "   " + A.t("rep_fees") + " " + Number(o.delivery != null ? o.delivery : 0).toFixed(3)
+      + " · " + A.t("rep_cod") + " " + Number(o.codFee != null ? o.codFee : 0).toFixed(3)
+      + " · " + A.t("rep_netFee") + " " + Number(o.shipping != null ? o.shipping : 0).toFixed(3) + " " + omr;
+  }
+  function repPushItems(lines, o) {
+    if (Array.isArray(o.items) && o.items.length) {
+      o.items.forEach(function (it) {
+        lines.push("   - " + repItemName(it) + " ×" + (it.qty || 1) + " (" + (it.sku || "") + ")");
+      });
+    } else if (o.itemsText) lines.push("   " + o.itemsText);
+  }
+  function repPushOrder(lines, o, i, omr) {
+    var st = A.statusLabel(A.normalizeStatus(o.status)) || o.status;
+    lines.push((i + 1) + ") " + (o.id || "") + " · " + st);
+    lines.push("   " + (o.name || "—") + " · " + (o.phone || "—") + " · " + (o.area || "—"));
+    lines.push("   " + A.t("rep_total") + ": " + (o.total != null ? Number(o.total).toFixed(3) : "—") + " " + A.t("rep_vat"));
+    var vatN = repOrderVat(o);
+    if (vatN != null && !isNaN(vatN)) lines.push("   " + A.t("rep_vatOf") + ": " + vatN.toFixed(3) + " " + omr);
+    lines.push("   " + A.t("payLine") + ": " + A.payText(o));
+    var fees = repFeesLine(o, omr);
+    if (fees) lines.push(fees);
+    repPushItems(lines, o);
+    lines.push("");
+  }
+
   A.buildOrdersReport = function (filter) {
     var omr = A.t("omr");
     var lines = [A.t("rep_title"), "—"];
@@ -672,30 +706,7 @@
       return A.normalizeStatus(o.status) === filter;
     });
     if (!list.length) return A.t("rep_empty");
-    list.forEach(function (o, i) {
-      var st = A.statusLabel(A.normalizeStatus(o.status)) || o.status;
-      var itemName = function (it) {
-        if (A.lang === "en") return it.nameEn || it.name || it.nameAr || "";
-        return it.nameAr || it.name || it.nameEn || "";
-      };
-      lines.push((i + 1) + ") " + (o.id || "") + " · " + st);
-      lines.push("   " + (o.name || "—") + " · " + (o.phone || "—") + " · " + (o.area || "—"));
-      lines.push("   " + A.t("rep_total") + ": " + (o.total != null ? Number(o.total).toFixed(3) : "—") + " " + A.t("rep_vat"));
-      var vatN = o.vat != null ? Number(o.vat) : (o.total != null ? Number(o.total) * 0.05 / 1.05 : null);
-      if (vatN != null && !isNaN(vatN)) lines.push("   " + A.t("rep_vatOf") + ": " + vatN.toFixed(3) + " " + omr);
-      lines.push("   " + A.t("payLine") + ": " + A.payText(o));
-      if (o.delivery != null || o.codFee != null || o.shipping != null) {
-        lines.push("   " + A.t("rep_fees") + " " + Number(o.delivery != null ? o.delivery : 0).toFixed(3)
-          + " · " + A.t("rep_cod") + " " + Number(o.codFee != null ? o.codFee : 0).toFixed(3)
-          + " · " + A.t("rep_netFee") + " " + Number(o.shipping != null ? o.shipping : 0).toFixed(3) + " " + omr);
-      }
-      if (Array.isArray(o.items) && o.items.length) {
-        o.items.forEach(function (it) {
-          lines.push("   - " + itemName(it) + " ×" + (it.qty || 1) + " (" + (it.sku || "") + ")");
-        });
-      } else if (o.itemsText) lines.push("   " + o.itemsText);
-      lines.push("");
-    });
+    list.forEach(function (o, i) { repPushOrder(lines, o, i, omr); });
     lines.push(A.t("rep_count") + ": " + list.length + " " + A.t("rep_orderUnit"));
     return lines.join("\n");
   };

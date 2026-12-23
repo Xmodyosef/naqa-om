@@ -74,26 +74,30 @@
     if (guard.level === "warn" && A.setMsg) A.setMsg("reviewStatus", A.bagGuardMsg(guard));
     return doc.set(payload, { merge: false }).then(function () { return true; });
   };
+  function reviewPublishErr(err) {
+    var code = (err && (err.code || err.message)) || "";
+    var msg = A.t("r_publishFail") || (A.lang === "en" ? "Could not publish reviews." : "ما قدرنا ننشر التقييمات.");
+    var c = String(code);
+    if (c.indexOf("too-large") >= 0) {
+      return A.t("bag_block").replace("{bag}", "reviews").replace("{kb}", String(Math.round((Number(c.split(":")[1]) || 0) / 1024)));
+    }
+    if (c.indexOf("not-signed-in") >= 0) return A.lang === "en" ? "Sign in first." : "سجّلي الدخول أولاً.";
+    if (c.indexOf("permission") >= 0 || c.indexOf("Permission") >= 0) {
+      return A.lang === "en"
+        ? "Permission denied. Publish firestore.rules once in Firebase Console (reviews path)."
+        : "مرفوض. انشري ملف firestore.rules مرة في Firebase (مسار التقييمات).";
+    }
+    if (c.indexOf("no-firestore") >= 0) return A.lang === "en" ? "Firestore not ready. Check network." : "Firestore غير جاهز. تحقق من الشبكة.";
+    return msg;
+  }
+
   A.publishReviews = function () {
     return A.syncReviewsCloud().then(function () {
       if (A.setMsg) A.setMsg("reviewStatus", A.t("r_published") || (A.lang === "en" ? "Reviews published to the store ✓" : "انشرت التقييمات على المتجر ✓"));
       try { if (A.activity && A.activity.log) A.activity.log(A.lang === "en" ? "Publish reviews" : "نشر تقييمات", ""); } catch (e) {}
       return true;
     }).catch(function (err) {
-      var code = (err && (err.code || err.message)) || "";
-      var msg = A.t("r_publishFail") || (A.lang === "en" ? "Could not publish reviews." : "ما قدرنا ننشر التقييمات.");
-      if (String(code).indexOf("too-large") >= 0) {
-        msg = A.t("bag_block").replace("{bag}", "reviews").replace("{kb}", String(Math.round((Number(String(code).split(":")[1]) || 0) / 1024)));
-      } else if (String(code).indexOf("not-signed-in") >= 0) {
-        msg = A.lang === "en" ? "Sign in first." : "سجّلي الدخول أولاً.";
-      } else if (String(code).indexOf("permission") >= 0 || String(code).indexOf("Permission") >= 0) {
-        msg = A.lang === "en"
-          ? "Permission denied. Publish firestore.rules once in Firebase Console (reviews path)."
-          : "مرفوض. انشري ملف firestore.rules مرة في Firebase (مسار التقييمات).";
-      } else if (String(code).indexOf("no-firestore") >= 0) {
-        msg = A.lang === "en" ? "Firestore not ready. Check network." : "Firestore غير جاهز. تحقق من الشبكة.";
-      }
-      if (A.setMsg) A.setMsg("reviewStatus", msg);
+      if (A.setMsg) A.setMsg("reviewStatus", reviewPublishErr(err));
       return false;
     });
   };

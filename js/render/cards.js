@@ -53,6 +53,25 @@ function productCartControls(id, opts){
   }
   return cartControlsAddBtn(id, cartControlsAddLabel(opts, en), sheet);
 }
+function sheetReplaceCart(box, html){
+  var cartEl = box.querySelector(".sheet-inline-qty, .inline-qty, .sheet-add-cta, button[data-add], button.btn-add.card-add");
+  if(cartEl){
+    var wrap = document.createElement("div");
+    wrap.innerHTML = html;
+    if(wrap.firstChild) cartEl.replaceWith(wrap.firstChild);
+    return true;
+  }
+  return false;
+}
+function sheetRebuildActions(box, p, html){
+  var wishOn = typeof isWish==="function" && isWish(p.id) ? " on" : "";
+  var qv = typeof sheetMode!=="undefined" && sheetMode==="qv";
+  var en = (typeof lang!=="undefined" && lang==="en");
+  box.innerHTML =
+    '<button class="btn-wish-sheet'+wishOn+'" data-wish="'+p.id+'" type="button" aria-label="'+(en?"Save":"حفظ")+'">♥</button>'
+    + html
+    + (qv ? '<button class="btn-open" data-open="'+p.id+'" type="button">'+(typeof T==="function"?T("open"):"")+'</button>' : "");
+}
 function refreshSheetCartControls(){
   try{
     if(typeof openProductId==="undefined" || !openProductId) return;
@@ -64,21 +83,8 @@ function refreshSheetCartControls(){
     if(wish){
       wish.classList.toggle("on", typeof isWish==="function" && isWish(p.id));
     }
-    var cartEl = box.querySelector(".sheet-inline-qty, .inline-qty, .sheet-add-cta, button[data-add], button.btn-add.card-add");
     var html = productCartControls(p.id, { sheet:true });
-    if(cartEl){
-      var wrap = document.createElement("div");
-      wrap.innerHTML = html;
-      if(wrap.firstChild) cartEl.replaceWith(wrap.firstChild);
-    } else {
-      var wishOn = typeof isWish==="function" && isWish(p.id) ? " on" : "";
-      var qv = typeof sheetMode!=="undefined" && sheetMode==="qv";
-      var en = (typeof lang!=="undefined" && lang==="en");
-      box.innerHTML =
-        '<button class="btn-wish-sheet'+wishOn+'" data-wish="'+p.id+'" type="button" aria-label="'+(en?"Save":"حفظ")+'">♥</button>'
-        + html
-        + (qv ? '<button class="btn-open" data-open="'+p.id+'" type="button">'+(typeof T==="function"?T("open"):"")+'</button>' : "");
-    }
+    if(!sheetReplaceCart(box, html)) sheetRebuildActions(box, p, html);
   }catch(e){}
 }
 /** Update only cart chips + add/qty controls on cards — no full page re-render (stops flash). */
@@ -163,9 +169,18 @@ function cardBenefit(p){
   return cut;
 }
 
+function cardTags(p, pct){
+  return (pct?'<span class="tag-off">'+esc(T("offTag")(pct))+'</span>':'')+(p.hot?'<span class="tag-hot">'+esc(T("hot"))+'</span>':'')+(p.stock!=null && Number(p.stock)<=0?'<span class="tag-out">'+(lang==="en"?"Out of stock":"نفد")+'</span>':'');
+}
+function cardLowStock(p){
+  return (p.stock!=null && Number(p.stock)<=2?('<div class="card-code">'+(lang==="en"?"Low stock · ":"مخزون منخفض · ")+p.stock+'</div>'):'');
+}
+function cardBenefitLine(p){
+  var b=cardBenefit(p); return b?('<p class="card-benefit">'+esc(b)+'</p>'):'';
+}
 function cardHTML(p){
   const pct=offPct(p);
-  const tags=(pct?'<span class="tag-off">'+esc(T("offTag")(pct))+'</span>':'')+(p.hot?'<span class="tag-hot">'+esc(T("hot"))+'</span>':'')+(p.stock!=null && Number(p.stock)<=0?'<span class="tag-out">'+(lang==="en"?"Out of stock":"نفد")+'</span>':'');
+  const tags=cardTags(p, pct);
   const qty=cartLineQty(p.id);
   const catLab=esc(T(catLabel[p.cat]||"all"));
   return '<article class="card card-v2" data-id="'+p.id+'" aria-label="'+esc(pname(p))+'">'
@@ -182,8 +197,8 @@ function cardHTML(p){
     +'<span class="card-cat-pill">'+catLab+'</span>'
     +'</div>'
     +'<a class="card-name" href="'+esc(productHref(p))+'" data-open="'+p.id+'"><bdi>'+esc(pname(p))+'</bdi></a>'
-    +(function(){ var b=cardBenefit(p); return b?('<p class="card-benefit">'+esc(b)+'</p>'):''; })()
-    +(p.stock!=null && Number(p.stock)<=2?('<div class="card-code">'+(lang==="en"?"Low stock · ":"مخزون منخفض · ")+p.stock+'</div>'):'')
+    +cardBenefitLine(p)
+    +cardLowStock(p)
     +(typeof reviewHTML==='function'?reviewHTML(p):'')
     +priceHTML(p)
     +'<div class="card-actions card-actions-v2">'

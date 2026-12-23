@@ -2,42 +2,63 @@
   var A = w.NaqaAdmin;
   var TABS = ["home", "orders", "products", "reviews", "customers", "finance", "settings"];
 
-  A.paintSection = function (tab) {
-    var jobs = A._paints || {};
-    var fn = jobs[tab];
+  function paintSectionClearError(tab) {
     var el = document.getElementById(tab + "Tab");
     if (el) {
       var old = el.querySelector(".section-error");
       if (old) try { old.remove(); } catch (e0) {}
     }
+    return el;
+  }
+
+  function paintSectionFallbackFn(tab) {
+    if (tab === "products") return A.paintList;
+    if (tab === "home") return A.paintDashboard;
+    if (tab === "orders") return A.paintOrders;
+    if (tab === "customers") return A.paintCustomers;
+    if (tab === "finance") return A.paintFinance;
+    if (tab === "settings") return A.paintSettings;
+    if (tab === "reviews") return A.paintReviews;
+    return null;
+  }
+
+  function paintSectionFallback(tab) {
+    try {
+      var fn = paintSectionFallbackFn(tab);
+      if (!fn) return;
+      if (tab === "products") fn("");
+      else fn();
+    } catch (err0) {
+      try { console.error("naqa section fallback", tab, err0); } catch (e1) {}
+    }
+  }
+
+  function paintSectionError(el, tab, err) {
+    try { console.error("naqa section", tab, err); } catch (e) {}
+    if (!el) return;
+    var note = el.querySelector(".section-error");
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "note section-error";
+      el.insertBefore(note, el.firstChild);
+    }
+    note.textContent = (A.lang === "en")
+      ? "This section has an error. The other buttons still work."
+      : "هذا القسم فيه خطأ. باقي الأزرار تشتغل.";
+  }
+
+  A.paintSection = function (tab) {
+    var jobs = A._paints || {};
+    var fn = jobs[tab];
+    var el = paintSectionClearError(tab);
     if (!fn) {
       /* modules not loaded yet — try direct paints if present */
-      try {
-        if (tab === "products" && A.paintList) { A.paintList(""); return; }
-        if (tab === "home" && A.paintDashboard) { A.paintDashboard(); return; }
-        if (tab === "orders" && A.paintOrders) { A.paintOrders(); return; }
-        if (tab === "customers" && A.paintCustomers) { A.paintCustomers(); return; }
-        if (tab === "finance" && A.paintFinance) { A.paintFinance(); return; }
-        if (tab === "settings" && A.paintSettings) { A.paintSettings(); return; }
-        if (tab === "reviews" && A.paintReviews) { A.paintReviews(); return; }
-      } catch (err0) {
-        try { console.error("naqa section fallback", tab, err0); } catch (e1) {}
-      }
+      paintSectionFallback(tab);
       return;
     }
     try { fn(); }
     catch (err) {
-      try { console.error("naqa section", tab, err); } catch (e) {}
-      if (!el) return;
-      var note = el.querySelector(".section-error");
-      if (!note) {
-        note = document.createElement("p");
-        note.className = "note section-error";
-        el.insertBefore(note, el.firstChild);
-      }
-      note.textContent = (A.lang === "en")
-        ? "This section has an error. The other buttons still work."
-        : "هذا القسم فيه خطأ. باقي الأزرار تشتغل.";
+      paintSectionError(el, tab, err);
     }
   };
 
@@ -203,9 +224,7 @@
     A.go(tab, opts.sub || A.currentSub || A.defaultSub(tab), opts);
   };
 
-  A.go = function (tab, sub, opts) {
-    opts = opts || {};
-    if (TABS.indexOf(tab) < 0) return;
+  function goNormalizeSub(tab, sub, opts) {
     if (tab === "orders") {
       if (sub !== "all" && A.ORDER_SUBS.indexOf(sub) < 0) sub = "all";
       A.orderFilter = sub;
@@ -219,6 +238,10 @@
     } else if (!sub) {
       sub = A.defaultSub(tab);
     }
+    return sub;
+  }
+
+  function goClearEditIfLeaving(tab) {
     if (A.editingId != null && tab !== "products") {
       A._editNavPushed = false;
       A.editingId = null;
@@ -230,21 +253,35 @@
       document.body.classList.remove("naqa-editing");
       if (window.naqaScrollLock) try { naqaScrollLock.unlock(); } catch (e) {}
     }
-    A.currentTab = tab;
-    A.currentSub = sub;
-    A.syncNav();
+  }
+
+  function goShowTab(tab) {
     TABS.forEach(function (name) {
       var el = document.getElementById(name + "Tab");
       if (el) el.hidden = name !== tab;
     });
+  }
+
+  function goWriteHash(tab, sub, opts) {
+    if (opts.fromPop) return;
+    var hash = A.sectionHash();
+    try {
+      if (opts.push && location.hash !== hash) history.pushState({ naqa: "sec", tab: tab, sub: sub, page: A.productPage }, "", hash);
+      else history.replaceState({ naqa: "sec", tab: tab, sub: sub, page: A.productPage }, "", hash);
+    } catch (e) {}
+  }
+
+  A.go = function (tab, sub, opts) {
+    opts = opts || {};
+    if (TABS.indexOf(tab) < 0) return;
+    sub = goNormalizeSub(tab, sub, opts);
+    goClearEditIfLeaving(tab);
+    A.currentTab = tab;
+    A.currentSub = sub;
+    A.syncNav();
+    goShowTab(tab);
     A.paintSection(tab);
-    if (!opts.fromPop) {
-      var hash = A.sectionHash();
-      try {
-        if (opts.push && location.hash !== hash) history.pushState({ naqa: "sec", tab: tab, sub: sub, page: A.productPage }, "", hash);
-        else history.replaceState({ naqa: "sec", tab: tab, sub: sub, page: A.productPage }, "", hash);
-      } catch (e) {}
-    }
+    goWriteHash(tab, sub, opts);
   };
 
   A.applyRoute = function (raw) {

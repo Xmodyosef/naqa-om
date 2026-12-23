@@ -7,6 +7,36 @@ function cartLineQty(id){
   }catch(e){ return 0; }
 }
 /** Add button or qty stepper once item is in cart */
+function cartControlsOutBtn(sheet, en){
+  return '<button class="btn-add'+(sheet?' card-add':'')+'" type="button" disabled>'+(en?"Out":"نفد")+'</button>';
+}
+function cartControlsIncDisabled(q, p){
+  return (q>=20 || (p && p.stock!=null && q>=Number(p.stock)))?' disabled':'';
+}
+function cartControlsQty(id, q, p, sheet, en){
+  return '<div class="inline-qty'+(sheet?' sheet-inline-qty':'')+'" data-inline-qty="'+id+'" role="group" aria-label="'+(typeof T==="function"?T("qty"):"qty")+'">'
+    +'<button type="button" data-dec="'+id+'" aria-label="'+(en?"Decrease":"تقليل")+'">'+naqaIcoMinus()+'</button>'
+    +'<b aria-live="polite">'+q+'</b>'
+    +'<button type="button" data-inc="'+id+'" aria-label="'+(en?"Increase":"زيادة")+'"'+cartControlsIncDisabled(q, p)+'>'+naqaIcoPlus()+'</button>'
+    +'</div>';
+}
+function cartControlsAddLabel(opts, en){
+  var label;
+  if(opts.short){
+    label = en ? "Add" : "أضف";
+    if(typeof T==="function" && T("add")) label = T("add");
+  } else {
+    label = en ? "Add to cart" : "أضف للسلة";
+    if(typeof T==="function" && T("addCart")) label = T("addCart");
+  }
+  return label;
+}
+function cartControlsAddBtn(id, label, sheet){
+  if(sheet){
+    return '<button class="btn-add card-add sheet-add-cta" data-add="'+id+'" type="button">'+naqaIcoPlus()+label+'</button>';
+  }
+  return '<button class="btn-add card-add-cta" data-add="'+id+'" type="button">'+naqaIcoPlus()+label+'</button>';
+}
 function productCartControls(id, opts){
   opts = opts || {};
   id = Number(id);
@@ -16,27 +46,12 @@ function productCartControls(id, opts){
   var sheet = !!opts.sheet;
   var en = (typeof lang!=="undefined" && lang==="en");
   if(out && q<=0){
-    return '<button class="btn-add'+(sheet?' card-add':'')+'" type="button" disabled>'+(en?"Out":"نفد")+'</button>';
+    return cartControlsOutBtn(sheet, en);
   }
   if(q>0){
-    return '<div class="inline-qty'+(sheet?' sheet-inline-qty':'')+'" data-inline-qty="'+id+'" role="group" aria-label="'+(typeof T==="function"?T("qty"):"qty")+'">'
-      +'<button type="button" data-dec="'+id+'" aria-label="'+(en?"Decrease":"تقليل")+'">'+naqaIcoMinus()+'</button>'
-      +'<b aria-live="polite">'+q+'</b>'
-      +'<button type="button" data-inc="'+id+'" aria-label="'+(en?"Increase":"زيادة")+'"'+((q>=20 || (p && p.stock!=null && q>=Number(p.stock)))?' disabled':'')+'>'+naqaIcoPlus()+'</button>'
-      +'</div>';
+    return cartControlsQty(id, q, p, sheet, en);
   }
-  var label;
-  if(opts.short){
-    label = en ? "Add" : "أضف";
-    if(typeof T==="function" && T("add")) label = T("add");
-  } else {
-    label = en ? "Add to cart" : "أضف للسلة";
-    if(typeof T==="function" && T("addCart")) label = T("addCart");
-  }
-  if(sheet){
-    return '<button class="btn-add card-add sheet-add-cta" data-add="'+id+'" type="button">'+naqaIcoPlus()+label+'</button>';
-  }
-  return '<button class="btn-add card-add-cta" data-add="'+id+'" type="button">'+naqaIcoPlus()+label+'</button>';
+  return cartControlsAddBtn(id, cartControlsAddLabel(opts, en), sheet);
 }
 function refreshSheetCartControls(){
   try{

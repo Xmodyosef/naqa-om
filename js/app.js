@@ -573,7 +573,7 @@ function bootMarkReady(){
 }
 function bootFetchDetails(){
   /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-  fetch("data/products.detail.json?v=1.4.22").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+  fetch("data/products.detail.json?v=1.4.23").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
     if (!d || typeof naqaMergeProductDetails !== "function") return;
     naqaMergeProductDetails(d);
     try {
@@ -588,7 +588,7 @@ function bootFetchDetails(){
 function bootFetchOverrides(){
   /* Static overrides fallback — skip render if signature unchanged (FOUC) */
   /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-  fetch("data/overrides.json?v=1.4.22", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+  fetch("data/overrides.json?v=1.4.23", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
     if (!j || typeof j !== "object" || !Object.keys(j).length) return;
     var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
     if (sig && sig === window.__naqaLastOvSig) return;

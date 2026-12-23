@@ -206,7 +206,7 @@ function addToCart(id, qty, quiet){
        else if(typeof refreshSheetCartControls==="function") refreshSheetCartControls(); }catch(e){}
 }
 
-function renderCart(){
+function cartSyncPricesFromCatalog(){
   /* Keep displayed totals aligned with current catalog prices, not stale localStorage prices. */
   cart.forEach(function(item){
     var product = (typeof products !== "undefined" && products)
@@ -219,11 +219,20 @@ function renderCart(){
     }
   });
   try{ saveCart(); }catch(e){}
-  const n=cart.reduce((s,i)=>s+(Number(i.qty)||0),0);
-  const sub=cartSubtotal();
-  const b=feeBreakdown(sub, getPayMethod?getPayMethod():"cod");
-  const ship=b.shipping;
-  const grand=b.grand;
+}
+function cartBarShipNote(sub){
+  var min=FREE_SHIP_MIN||30;
+  var need=Math.max(0, min-sub);
+  if(need>0){
+    return lang==="en"
+      ? ("Need "+money(need)+" more for free delivery · COD +1.5")
+      : ("أضيفي "+money(need)+" للتوصيل المجاني · استلام +١.٥");
+  }
+  return lang==="en"
+    ? ("Free delivery unlocked · COD still +1.5 if cash on delivery")
+    : ("توصيل مجاني مفعّل · الاستلام +١.٥ إذا اخترتي الدفع عند الاستلام");
+}
+function cartPaintBadgeAndBar(n, sub){
   const badge=$("#cartBadge");
   if(n){ badge.hidden=false; badge.textContent=n; } else badge.hidden=true;
   try{ if(typeof naqaSyncDockCartBadge==="function") naqaSyncDockCartBadge(); }catch(e){}
@@ -233,44 +242,23 @@ function renderCart(){
     bar.classList.remove("empty-bar");
     document.body.classList.add("has-cart-bar");
     $("#barTitle").textContent=T("barItems")(n);
-    var min=FREE_SHIP_MIN||30;
-    var need=Math.max(0, min-sub);
-    var shipNote;
-    if(need>0){
-      shipNote = lang==="en"
-        ? ("Need "+money(need)+" more for free delivery · COD +1.5")
-        : ("أضيفي "+money(need)+" للتوصيل المجاني · استلام +١.٥");
-    } else {
-      shipNote = lang==="en"
-        ? ("Free delivery unlocked · COD still +1.5 if cash on delivery")
-        : ("توصيل مجاني مفعّل · الاستلام +١.٥ إذا اخترتي الدفع عند الاستلام");
-    }
-    $("#barSub").textContent=money(sub)+" · "+shipNote;
+    $("#barSub").textContent=money(sub)+" · "+cartBarShipNote(sub);
     $("#barGo").textContent=T("barCheckout");
   } else {
     bar.hidden=true;
     bar.classList.add("empty-bar");
     document.body.classList.remove("has-cart-bar");
   }
-  if(!cart.length){
-    $("#cartBody").innerHTML=`<div class="cart-empty">${T("emptyCart")}</div>`;
-    $("#cartTotal").textContent=money(0);
-    updatePaySum();
-    return;
-  }
-  const vatCart=(typeof cartVatFromLines==="function")
-    ? cartVatFromLines(cart.map(function(i){
-        var p=(typeof products!=="undefined"?products.find(function(x){return x.id===i.id}):null)||i;
-        return {price:p.price!=null?p.price:i.price, qty:i.qty, taxMode:p.taxMode, taxCustom:p.taxCustom};
-      }))
-    : (typeof vatOf==="function"?vatOf(grand):0);
-  const shipLine = `<div class="cart-ship-note">${T("shipFee")||"التوصيل"}: <b>${b.delivery?money(b.delivery):(lang==="en"?"Free":"مجاني")}</b>`
+}
+function cartShipLineHtml(b, grand, vatCart){
+  return `<div class="cart-ship-note">${T("shipFee")||"التوصيل"}: <b>${b.delivery?money(b.delivery):(lang==="en"?"Free":"مجاني")}</b>`
     + ` · ${T("codFee")||"استلام"}: <b>${b.codFee?money(b.codFee):(lang==="en"?"—":"—")}</b>`
     + ` · ${T("grandTotal")||"الإجمالي"}: <b>${money(grand)}</b>`
     + `<div class="vat-line-soft">${T("vatOf")||"منها ضريبة ٥٪"}: ${money(vatCart)} · ${T("vatInc")||"شامل الضريبة"}</div></div>`;
-  $("#cartBody").innerHTML=cart.map(i=>{
-    const p=products.find(x=>x.id===i.id)||i;
-    return `<div class="cart-item">
+}
+function cartItemHtml(i){
+  const p=products.find(x=>x.id===i.id)||i;
+  return `<div class="cart-item">
       <div class="thumb">${visual(p,0)}</div>
       <div class="meta">
         <strong>${esc(pname(p))}</strong>
@@ -284,11 +272,34 @@ function renderCart(){
         <button data-inc="${i.id}" type="button" aria-label="${lang==="en"?"Increase":"زيادة"}">+</button>
       </div>
     </div>`;
-  }).join("")+shipLine;
+}
+function renderCart(){
+  cartSyncPricesFromCatalog();
+  const n=cart.reduce((s,i)=>s+(Number(i.qty)||0),0);
+  const sub=cartSubtotal();
+  const b=feeBreakdown(sub, getPayMethod?getPayMethod():"cod");
+  const ship=b.shipping;
+  const grand=b.grand;
+  cartPaintBadgeAndBar(n, sub);
+  if(!cart.length){
+    $("#cartBody").innerHTML=`<div class="cart-empty">${T("emptyCart")}</div>`;
+    $("#cartTotal").textContent=money(0);
+    updatePaySum();
+    return;
+  }
+  const vatCart=(typeof cartVatFromLines==="function")
+    ? cartVatFromLines(cart.map(function(i){
+        var p=(typeof products!=="undefined"?products.find(function(x){return x.id===i.id}):null)||i;
+        return {price:p.price!=null?p.price:i.price, qty:i.qty, taxMode:p.taxMode, taxCustom:p.taxCustom};
+      }))
+    : (typeof vatOf==="function"?vatOf(grand):0);
+  const shipLine = cartShipLineHtml(b, grand, vatCart);
+  $("#cartBody").innerHTML=cart.map(cartItemHtml).join("")+shipLine;
   $("#cartTotal").textContent=money(grand);
   updatePaySum();
   try{ if(typeof refreshSheetCartControls==="function") refreshSheetCartControls(); }catch(e){}
 }
+
 
 /* P0 layer back (cart/checkout, lightbox, quiz): one history entry per
    open layer so browser Back closes the layer in-store (panels already

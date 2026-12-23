@@ -606,6 +606,115 @@
   };
 
 
+  function impInvalid(ar) {
+    return A.t("importFail") || (ar ? "ملف الاستيراد غير صالح" : "Import file is invalid");
+  }
+  function impCol(head) {
+    var aliases = Array.prototype.slice.call(arguments, 1);
+    for (var i = 0; i < aliases.length; i++) {
+      var ix = head.indexOf(String(aliases[i]).toLowerCase());
+      if (ix >= 0) return ix;
+    }
+    return -1;
+  }
+  function impCols(head) {
+    return {
+      iId: impCol(head, "id", "المعرف"),
+      iSku: impCol(head, "sku"),
+      iPrice: impCol(head, "price", "السعر"),
+      iWas: impCol(head, "was", "قبل الخصم"),
+      iStock: impCol(head, "stock", "المخزون"),
+      iHidden: impCol(head, "hidden", "مخفي")
+    };
+  }
+  function impFilled(row, idx) {
+    return idx >= 0 && row[idx] != null && String(row[idx]).trim() !== "";
+  }
+  function impFindProduct(row, cols, byId, bySku) {
+    var p = null;
+    if (impFilled(row, cols.iId)) p = byId[String(row[cols.iId]).trim()];
+    if (!p && impFilled(row, cols.iSku)) p = bySku[String(row[cols.iSku]).trim().toLowerCase()];
+    return p;
+  }
+  function impSetNumber(next, row, idx, key, asInt) {
+    if (!impFilled(row, idx)) return false;
+    var n = Number(String(row[idx]).replace(",", "."));
+    if (!(isFinite(n) && n >= 0)) return false;
+    next[key] = asInt ? Math.floor(n) : n;
+    return true;
+  }
+  function impSetHidden(next, row, idx) {
+    if (!impFilled(row, idx)) return false;
+    var hv = String(row[idx]).trim().toLowerCase();
+    var isHid = (hv === "1" || hv === "true" || hv === "yes" || hv === "نعم" || hv === "y");
+    var isShow = (hv === "0" || hv === "false" || hv === "no" || hv === "لا" || hv === "n");
+    if (isHid) { next.hidden = true; return true; }
+    if (isShow) { delete next.hidden; return true; }
+    return false;
+  }
+  function impRowPlan(row, cols, byId, bySku) {
+    if (!row.length) return null;
+    var p = impFindProduct(row, cols, byId, bySku);
+    if (!p) return null;
+    var id = String(p.id);
+    var existing = A.overrides[id] || A.overrides[p.id] || {};
+    var next = Object.assign({}, existing);
+    var changed = false;
+    if (impSetNumber(next, row, cols.iPrice, "price", false)) changed = true;
+    if (impSetNumber(next, row, cols.iWas, "was", false)) changed = true;
+    if (impSetNumber(next, row, cols.iStock, "stock", true)) changed = true;
+    if (impSetHidden(next, row, cols.iHidden)) changed = true;
+    if (!changed) return null;
+    return { id: id, pid: p.id, next: next };
+  }
+  function impBuildPlan(table, cols) {
+    var byId = Object.create(null);
+    var bySku = Object.create(null);
+    (A.products || []).forEach(function (p) {
+      byId[String(p.id)] = p;
+      if (p.sku) bySku[String(p.sku).toLowerCase()] = p;
+    });
+    var plan = [];
+    for (var r = 1; r < table.length; r++) {
+      var item = impRowPlan(table[r] || [], cols, byId, bySku);
+      if (item) plan.push(item);
+    }
+    return plan;
+  }
+  function impAsk(n, ar) {
+    return (A.t("impConfirm") || (ar ? "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً." : "Apply {n} row(s)? A backup file downloads first."))
+      .split("{n}").join(String(n));
+  }
+  function impApplyPlan(plan) {
+    plan.forEach(function (pl) {
+      if (Object.keys(pl.next).length) A.overrides[pl.id] = pl.next;
+      else { delete A.overrides[pl.id]; delete A.overrides[pl.pid]; }
+    });
+  }
+  function impDoneMsg(n, ar) {
+    if (!n) return ar ? "ما تغيّر شيء من الملف." : "Nothing changed from the file.";
+    return (A.t("importOk") || (ar ? "تم الاستيراد" : "Imported")) + " · " + n;
+  }
+  function impFinish(plan, ar) {
+    var n = plan.length;
+    if (n) {
+      if (!confirm(impAsk(n, ar))) {
+        A.setMsg("status", A.t("impCancelled") || (ar ? "أُلغي الاستيراد" : "Import cancelled"));
+        return;
+      }
+      if (A.downloadJson) {
+        var ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        A.downloadJson("naqa-products-backup-" + ts + ".json", { overrides: A.overrides || {} });
+      }
+      impApplyPlan(plan);
+    }
+    try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e1) {}
+    if (A.syncOverridesCloud) A.syncOverridesCloud();
+    if (A.paintList) A.paintList(A.productQuery || "");
+    if (A.refreshChildNav) A.refreshChildNav();
+    A.setMsg("status", impDoneMsg(n, ar));
+  }
+
   A.importProductsFile = function (file) {
     if (A.requireAuth && !A.requireAuth("status")) return;
     if (!file) return;
@@ -623,102 +732,22 @@
         var text = String(reader.result || "");
         var table = A.parseCsv ? A.parseCsv(text) : null;
         if (!table || !table.length) {
-          A.setMsg("status", A.t("importFail") || (ar ? "ملف الاستيراد غير صالح" : "Import file is invalid"));
+          A.setMsg("status", impInvalid(ar));
           return;
         }
         var head = (table[0] || []).map(function (h) { return String(h || "").trim().toLowerCase(); });
-        function col() {
-          var aliases = Array.prototype.slice.call(arguments);
-          for (var i = 0; i < aliases.length; i++) {
-            var a = String(aliases[i]).toLowerCase();
-            var ix = head.indexOf(a);
-            if (ix >= 0) return ix;
-          }
-          return -1;
-        }
-        var iId = col("id", "المعرف");
-        var iSku = col("sku");
-        var iPrice = col("price", "السعر");
-        var iWas = col("was", "قبل الخصم");
-        var iStock = col("stock", "المخزون");
-        var iHidden = col("hidden", "مخفي");
-        if (iId < 0 && iSku < 0) {
+        var cols = impCols(head);
+        if (cols.iId < 0 && cols.iSku < 0) {
           A.setMsg("status", ar ? "الملف يحتاج عمود المعرف أو SKU." : "File needs id or SKU column.");
           return;
         }
-        var byId = Object.create(null);
-        var bySku = Object.create(null);
-        (A.products || []).forEach(function (p) {
-          byId[String(p.id)] = p;
-          if (p.sku) bySku[String(p.sku).toLowerCase()] = p;
-        });
-        var plan = [];
-        for (var r = 1; r < table.length; r++) {
-          var row = table[r] || [];
-          if (!row.length) continue;
-          var p = null;
-          if (iId >= 0 && row[iId] != null && String(row[iId]).trim() !== "") {
-            p = byId[String(row[iId]).trim()];
-          }
-          if (!p && iSku >= 0 && row[iSku] != null && String(row[iSku]).trim() !== "") {
-            p = bySku[String(row[iSku]).trim().toLowerCase()];
-          }
-          if (!p) continue;
-          var id = String(p.id);
-          var existing = A.overrides[id] || A.overrides[p.id] || {};
-          var next = Object.assign({}, existing);
-          var changed = false;
-          if (iPrice >= 0 && row[iPrice] != null && String(row[iPrice]).trim() !== "") {
-            var pr = Number(String(row[iPrice]).replace(",", "."));
-            if (isFinite(pr) && pr >= 0) { next.price = pr; changed = true; }
-          }
-          if (iWas >= 0 && row[iWas] != null && String(row[iWas]).trim() !== "") {
-            var w = Number(String(row[iWas]).replace(",", "."));
-            if (isFinite(w) && w >= 0) { next.was = w; changed = true; }
-          }
-          if (iStock >= 0 && row[iStock] != null && String(row[iStock]).trim() !== "") {
-            var st = Number(String(row[iStock]).replace(",", "."));
-            if (isFinite(st) && st >= 0) { next.stock = Math.floor(st); changed = true; }
-          }
-          if (iHidden >= 0 && row[iHidden] != null && String(row[iHidden]).trim() !== "") {
-            var hv = String(row[iHidden]).trim().toLowerCase();
-            var isHid = (hv === "1" || hv === "true" || hv === "yes" || hv === "نعم" || hv === "y");
-            var isShow = (hv === "0" || hv === "false" || hv === "no" || hv === "لا" || hv === "n");
-            if (isHid) { next.hidden = true; changed = true; }
-            else if (isShow) { delete next.hidden; changed = true; }
-          }
-          if (changed) plan.push({ id: id, pid: p.id, next: next });
-        }
-        var n = plan.length;
-        if (n) {
-          var ask = (A.t("impConfirm") || (ar ? "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً." : "Apply {n} row(s)? A backup file downloads first."))
-            .split("{n}").join(String(n));
-          if (!confirm(ask)) {
-            A.setMsg("status", A.t("impCancelled") || (ar ? "أُلغي الاستيراد" : "Import cancelled"));
-            return;
-          }
-          if (A.downloadJson) {
-            var ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-            A.downloadJson("naqa-products-backup-" + ts + ".json", { overrides: A.overrides || {} });
-          }
-          plan.forEach(function (pl) {
-            if (Object.keys(pl.next).length) A.overrides[pl.id] = pl.next;
-            else { delete A.overrides[pl.id]; delete A.overrides[pl.pid]; }
-          });
-        }
-        try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e1) {}
-        if (A.syncOverridesCloud) A.syncOverridesCloud();
-        if (A.paintList) A.paintList(A.productQuery || "");
-        if (A.refreshChildNav) A.refreshChildNav();
-        A.setMsg("status", n
-          ? ((A.t("importOk") || (ar ? "تم الاستيراد" : "Imported")) + " · " + n)
-          : (ar ? "ما تغيّر شيء من الملف." : "Nothing changed from the file."));
+        impFinish(impBuildPlan(table, cols), ar);
       } catch (err) {
-        A.setMsg("status", A.t("importFail") || (ar ? "ملف الاستيراد غير صالح" : "Import file is invalid"));
+        A.setMsg("status", impInvalid(ar));
       }
     };
     reader.onerror = function () {
-      A.setMsg("status", A.t("importFail") || (ar ? "ملف الاستيراد غير صالح" : "Import file is invalid"));
+      A.setMsg("status", impInvalid(ar));
     };
     reader.readAsText(file);
   };
@@ -794,10 +823,49 @@
       : (A.lang === "en" ? "Featured removed." : "أُلغي الوسم المميّز."));
   };
 
+  function qkParse(raw) {
+    var val = String(raw == null ? "" : raw).trim().replace(",", ".");
+    return val === "" ? undefined : Number(val);
+  }
+  function qkStockClass(card, num) {
+    var labs = card.querySelectorAll("label.qk");
+    for (var i = 0; i < labs.length; i++) {
+      if (labs[i].querySelector("[data-qk-stock]")) {
+        labs[i].classList.remove("is-low", "is-out");
+        if (num != null && num <= 0) labs[i].classList.add("is-out");
+        else if (num != null && num <= 2) labs[i].classList.add("is-low");
+      }
+    }
+  }
+  function qkInsertOff(card, off) {
+    var title = card.querySelector(".prod-title");
+    if (!title) return;
+    var sp = document.createElement("span");
+    sp.className = "prod-off-tag";
+    sp.textContent = "−" + off + "%";
+    title.appendChild(document.createTextNode(" "));
+    title.appendChild(sp);
+  }
+  function qkPriceTag(card, num) {
+    var wasEl = card.querySelector(".prod-was s, .prod-was");
+    var priceN = Number(num);
+    var wasN = wasEl ? Number(String(wasEl.textContent || "").replace(/[^0-9.]/g, "")) : NaN;
+    var tag = card.querySelector(".prod-off-tag");
+    if (wasEl && isFinite(wasN) && wasN > priceN && priceN >= 0) {
+      var off = Math.round((1 - priceN / wasN) * 100);
+      if (tag) tag.textContent = "−" + off + "%";
+      else qkInsertOff(card, off);
+    } else if (tag) tag.remove();
+  }
+  function qkPaint(id, field, num) {
+    var card = document.querySelector('#list .prod-card[data-pid="' + String(id).replace(/"/g, "") + '"]');
+    if (card && field === "stock") qkStockClass(card, num);
+    if (card && field === "price") qkPriceTag(card, num);
+  }
+
   A.quickSaveField = function (id, field, raw) {
     if (A.requireAuth && !A.requireAuth("status")) return;
-    var val = String(raw == null ? "" : raw).trim().replace(",", ".");
-    var num = val === "" ? undefined : Number(val);
+    var num = qkParse(raw);
     if (num != null && (isNaN(num) || num < 0)) {
       A.setMsg("status", field === "stock" ? A.t("p_stockBad") : A.t("p_priceBad"));
       return;
@@ -806,39 +874,7 @@
     patch[field] = num;
     if (!A.persistOverridePatch(id, patch)) return;
     /* soft UI update — keep focus, no full repaint */
-    try {
-      var card = document.querySelector('#list .prod-card[data-pid="' + String(id).replace(/"/g, "") + '"]');
-      if (card && field === "stock") {
-        var labs = card.querySelectorAll("label.qk");
-        for (var i = 0; i < labs.length; i++) {
-          if (labs[i].querySelector("[data-qk-stock]")) {
-            labs[i].classList.remove("is-low", "is-out");
-            if (num != null && num <= 0) labs[i].classList.add("is-out");
-            else if (num != null && num <= 2) labs[i].classList.add("is-low");
-          }
-        }
-      }
-      if (card && field === "price") {
-        var wasEl = card.querySelector(".prod-was s, .prod-was");
-        var priceN = Number(num);
-        var wasN = wasEl ? Number(String(wasEl.textContent || "").replace(/[^0-9.]/g, "")) : NaN;
-        var tag = card.querySelector(".prod-off-tag");
-        if (wasEl && isFinite(wasN) && wasN > priceN && priceN >= 0) {
-          var off = Math.round((1 - priceN / wasN) * 100);
-          if (tag) tag.textContent = "−" + off + "%";
-          else {
-            var title = card.querySelector(".prod-title");
-            if (title) {
-              var sp = document.createElement("span");
-              sp.className = "prod-off-tag";
-              sp.textContent = "−" + off + "%";
-              title.appendChild(document.createTextNode(" "));
-              title.appendChild(sp);
-            }
-          }
-        } else if (tag) tag.remove();
-      }
-    } catch (eSoft) {}
+    try { qkPaint(id, field, num); } catch (eSoft) {}
     A.setMsg("status", A.t("p_saved") || (A.lang === "en" ? "Saved." : "انحفظ."));
     try { if (A.updateOrdersBadge) A.updateOrdersBadge(); } catch (eB) {}
   };
@@ -865,13 +901,30 @@
     A.openEdit(id);
   };
 
-  A.paintList = function (q) {
+  function numOr0(v) { return Number(v) || 0; }
+  function stockSortVal(stock, emptyVal) {
+    return stock == null || stock === "" ? emptyVal : Number(stock);
+  }
+  function productNameKey(m) {
+    return String((A.lang === "en" ? (m.nameEn || m.nameAr) : (m.nameAr || m.nameEn)) || "").toLowerCase();
+  }
+  function productSortCmp(a, b, sort) {
+    var ma = A.merged(a), mb = A.merged(b);
+    if (sort === "priceAsc") return numOr0(ma.price) - numOr0(mb.price);
+    if (sort === "priceDesc") return numOr0(mb.price) - numOr0(ma.price);
+    if (sort === "stockAsc") return stockSortVal(ma.stock, 9999) - stockSortVal(mb.stock, 9999);
+    if (sort === "stockDesc") return stockSortVal(mb.stock, -1) - stockSortVal(ma.stock, -1);
+    if (sort === "hidden") return (mb.hidden ? 1 : 0) - (ma.hidden ? 1 : 0);
+    if (sort === "hot") return (mb.hot ? 1 : 0) - (ma.hot ? 1 : 0);
+    return productNameKey(ma).localeCompare(productNameKey(mb), A.lang === "en" ? "en" : "ar");
+  }
+  function listPrepare() {
     A.editingId = null;
     A._editImgs = [];
     A._editNavPushed = false;
     var listView = document.getElementById("listView");
     var editView = document.getElementById("editView");
-    if (!listView || !editView) return;
+    if (!listView || !editView) return false;
     listView.hidden = false;
     editView.hidden = true;
     editView.innerHTML = "";
@@ -880,13 +933,15 @@
       try { if (A.refreshProductsFromBundle) A.refreshProductsFromBundle(); } catch (e) {}
     }
     try { A.injectCustomProducts(); } catch (e2) {}
-
+    return true;
+  }
+  function listQuery(q) {
     if (q == null || q === undefined) q = A.productQuery || "";
     else A.productQuery = String(q);
-    q = String(A.productQuery || "").trim().toLowerCase();
-
+    return String(A.productQuery || "").trim().toLowerCase();
+  }
+  function listMatched(q) {
     var view = A.productView || "all";
-    var inv = "";
     var matched = (A.products || []).filter(function (p) {
       var m = A.merged(p);
       if (view === "hidden" && !m.hidden) return false;
@@ -900,133 +955,152 @@
       var blob = [m.nameAr, m.nameEn, m.brand, m.sku, m.cat, p.id].join(" ").toLowerCase();
       return blob.indexOf(q) >= 0;
     });
-
-    /* sort */
     var sort = A.productSort || "name";
-    matched.sort(function (a, b) {
-      var ma = A.merged(a), mb = A.merged(b);
-      if (sort === "priceAsc") return (Number(ma.price) || 0) - (Number(mb.price) || 0);
-      if (sort === "priceDesc") return (Number(mb.price) || 0) - (Number(ma.price) || 0);
-      if (sort === "stockAsc") {
-        var sa = ma.stock == null || ma.stock === "" ? 9999 : Number(ma.stock);
-        var sb = mb.stock == null || mb.stock === "" ? 9999 : Number(mb.stock);
-        return sa - sb;
-      }
-      if (sort === "stockDesc") {
-        var sa2 = ma.stock == null || ma.stock === "" ? -1 : Number(ma.stock);
-        var sb2 = mb.stock == null || mb.stock === "" ? -1 : Number(mb.stock);
-        return sb2 - sa2;
-      }
-      if (sort === "hidden") return (mb.hidden ? 1 : 0) - (ma.hidden ? 1 : 0);
-      if (sort === "hot") return (mb.hot ? 1 : 0) - (ma.hot ? 1 : 0);
-      var na = String((A.lang === "en" ? (ma.nameEn || ma.nameAr) : (ma.nameAr || ma.nameEn)) || "").toLowerCase();
-      var nb = String((A.lang === "en" ? (mb.nameEn || mb.nameAr) : (mb.nameAr || mb.nameEn)) || "").toLowerCase();
-      return na.localeCompare(nb, A.lang === "en" ? "en" : "ar");
-    });
-
-    var selCount = Object.keys(A.productSel || {}).filter(function (id) { return A.productSel[id]; }).length;
-
-    /* selection bar for Excel export — no hide/show bulk */
-    var allMatchedIds = matched.map(function (p) { return String(p.id); });
-    var allMatchedOn = matched.length > 0 && allMatchedIds.every(function (id) { return !!(A.productSel && A.productSel[id]); });
-    var tools =
-      '<div class="prod-tools" id="prodTools">'
+    matched.sort(function (a, b) { return productSortCmp(a, b, sort); });
+    return { view: view, matched: matched, inv: "" };
+  }
+  function listSelCount() {
+    return Object.keys(A.productSel || {}).filter(function (id) { return A.productSel[id]; }).length;
+  }
+  function listAllOn(matched) {
+    var ids = matched.map(function (p) { return String(p.id); });
+    return matched.length > 0 && ids.every(function (id) { return !!(A.productSel && A.productSel[id]); });
+  }
+  function listToolsHtml(matched) {
+    var selCount = listSelCount();
+    var allOn = listAllOn(matched);
+    return '<div class="prod-tools" id="prodTools">'
       + '<div class="prod-bulk on prod-sel-bar" id="prodBulk">'
-      +   '<label class="prod-check-all"><input type="checkbox" id="prodCheckAll"' + (allMatchedOn ? " checked" : "") + '> '
-      +     A.esc(A.t("p_selectAll") || (A.lang === "en" ? "Select all" : "تحديد الكل"))
-      +   '</label>'
-      +   (selCount ? ('<span class="prod-sel-n" title="' + A.esc(A.lang === "en" ? "Selected" : "محدد") + '">' + selCount + '</span>') : '<span class="prod-sel-n is-zero">0</span>')
-      +   (selCount ? ('<button type="button" class="mini prod-sel-clear" id="prodBulkClear">' + A.esc(A.t("clearSelected") || (A.lang === "en" ? "Clear" : "إلغاء التحديد")) + '</button>') : '')
+      + '<label class="prod-check-all"><input type="checkbox" id="prodCheckAll"' + (allOn ? " checked" : "") + '> '
+      + A.esc(A.t("p_selectAll") || (A.lang === "en" ? "Select all" : "تحديد الكل"))
+      + '</label>'
+      + (selCount ? ('<span class="prod-sel-n" title="' + A.esc(A.lang === "en" ? "Selected" : "محدد") + '">' + selCount + '</span>') : '<span class="prod-sel-n is-zero">0</span>')
+      + (selCount ? ('<button type="button" class="mini prod-sel-clear" id="prodBulkClear">' + A.esc(A.t("clearSelected") || (A.lang === "en" ? "Clear" : "إلغاء التحديد")) + '</button>') : '')
       + '</div>'
       + '</div>';
-
+  }
+  function listPageWindow(n) {
     var per = 50;
-    var pages = Math.max(1, Math.ceil(matched.length / per));
+    var pages = Math.max(1, Math.ceil(n / per));
     var page = A.productPage || 1;
     if (page > pages) page = pages;
     if (page < 1) page = 1;
     A.productPage = page;
-    var slice = matched.slice((page - 1) * per, page * per);
+    return { page: page, pages: pages, per: per };
+  }
+  function listTitleText(m) {
+    return String((A.lang === "en" ? (m.nameEn || m.nameAr) : (m.nameAr || m.nameEn)) || "").replace(/\s+/g, " ").trim();
+  }
+  function listOffPct(m) {
+    var wasN = Number(m.was);
+    var priceN = Number(m.price);
+    if (m.was != null && wasN > priceN && priceN >= 0) return Math.round((1 - priceN / wasN) * 100);
+    return 0;
+  }
+  function listThumbHtml(m) {
+    var img = (m.imgs && m.imgs[0]) || "";
+    if (!img) return '<div class="ph"></div>';
+    return '<img src="' + A.esc(img.indexOf("fs:") === 0 ? "" : img) + '" data-src="' + A.esc(img) + '" alt="">';
+  }
+  function listStockCls(m) {
+    var stockN = Number(m.stock);
+    if (m.stock !== "" && m.stock != null && stockN <= 0) return " is-out";
+    if (m.stock != null && m.stock !== "" && stockN <= 2) return " is-low";
+    return "";
+  }
+  function listCardOpen(p, m, checked) {
+    return '<article class="prod-card row' + (m.hidden ? " is-hidden" : "") + '" data-pid="' + p.id + '">'
+      + '<label class="prod-pick"><input type="checkbox" data-pick="' + p.id + '"' + (checked ? " checked" : "") + ' aria-label="select"></label>'
+      + '<div class="prod-thumb">';
+  }
+  function listMetaHtml(m) {
+    return '<div class="prod-meta">'
+      + (m.brand ? '<span>' + A.esc(m.brand) + '</span>' : '')
+      + (m.cat ? '<span>' + A.esc(m.cat) + '</span>' : '')
+      + '<span>SKU ' + A.esc(m.sku || "—") + '</span>'
+      + (m.hidden ? '<span class="prod-hid">' + A.esc(A.t("p_hidden") || "مخفي") + '</span>' : '')
+      + '</div>';
+  }
+  function listPriceHtml(m, stock, stockCls) {
+    var wasN = Number(m.was);
+    return '<div class="prod-price-row prod-readonly">'
+      + '<span class="pr-line pr-price">'
+      + '<span class="pr-lab">' + A.esc(A.t("p_price") || (A.lang === "en" ? "Price" : "السعر")) + '</span>'
+      + '<span class="pr-colon">:</span>'
+      + '<b class="pr-val">' + A.esc(m.price != null ? m.price : "—") + '</b>'
+      + '<small class="pr-cur">' + A.esc(A.t("omr") || "ر.ع") + '</small>'
+      + '</span>'
+      + (m.was != null && wasN > 0 ? ('<span class="prod-was"><s>' + A.esc(m.was) + '</s></span>') : '')
+      + '<span class="pr-line pr-qty' + stockCls + '">'
+      + '<span class="pr-lab">' + A.esc(A.t("p_qty") || (A.lang === "en" ? "Qty" : "الكمية")) + '</span>'
+      + '<span class="pr-colon">:</span>'
+      + '<b class="pr-val">' + A.esc(stock === "" ? "—" : stock) + '</b>'
+      + '</span>'
+      + '</div>';
+  }
+  function listTitleHtml(title, off) {
+    return '<div class="prod-title">' + A.esc(title || (A.lang === "en" ? "(untitled)" : "(بدون اسم)"))
+      + (off ? ' <span class="prod-off-tag">−' + off + '%</span>' : '') + '</div>';
+  }
+  function listActionsHtml(p) {
+    return '<div class="prod-actions">'
+      + '<button type="button" class="edit-btn" data-open="' + p.id + '">'
+      + A.esc(A.t("p_editProduct") || (A.lang === "en" ? "Edit product" : "تعديل المنتج"))
+      + '</button>'
+      + '</div>';
+  }
+  function listCard(p) {
+    var m = A.merged(p);
+    var stock = m.stock === "" || m.stock == null ? "" : m.stock;
+    var off = listOffPct(m);
+    var taxTxt = A.taxLabel ? A.taxLabel(m) : (A.t("tax_vat5") || "");
+    var checked = !!(A.productSel && A.productSel[String(p.id)]);
+    return listCardOpen(p, m, checked)
+      + listThumbHtml(m) + '</div>'
+      + '<div class="prod-body">'
+      + listTitleHtml(listTitleText(m), off)
+      + listMetaHtml(m)
+      + listPriceHtml(m, stock, listStockCls(m))
+      + '</div>'
+      + listActionsHtml(p)
+      + '</article>';
+  }
+  function listPagerHtml(page, pages, n) {
+    if (!n) return "";
+    return '<div class="pager naqa-pager" id="prodPager" role="navigation" aria-label="pages">'
+      + '<button type="button" class="pager-btn" data-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">"
+      + A.esc(A.t("pagePrev") || (A.lang === "en" ? "Previous" : "السابق"))
+      + '</button>'
+      + '<span class="pager-meta"><b>' + page + '</b><span class="pager-sep">/</span>' + pages
+      + '<span class="pager-dot">·</span><span class="pager-total">' + n + '</span></span>'
+      + '<button type="button" class="pager-btn" data-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">"
+      + A.esc(A.t("pageNext") || (A.lang === "en" ? "Next" : "التالي"))
+      + '</button>'
+      + "</div>";
+  }
+  function listEmptyHtml(view, html) {
+    if (view === "stock") return html || '<p class="note">' + A.t("p_stockEmpty") + '</p>';
+    return html || '<p class="note">' + A.t("p_empty") + '</p>';
+  }
 
-    var html = slice.map(function (p) {
-      var m = A.merged(p);
-      var img = (m.imgs && m.imgs[0]) || "";
-      var thumb = img ? '<img src="' + A.esc(img.indexOf("fs:") === 0 ? "" : img) + '" data-src="' + A.esc(img) + '" alt="">' : '<div class="ph"></div>';
-      var stock = m.stock === "" || m.stock == null ? "" : m.stock;
-      var stockN = Number(m.stock);
-      var stockCls = (m.stock !== "" && m.stock != null && stockN <= 0) ? " is-out" : (m.stock != null && m.stock !== "" && stockN <= 2 ? " is-low" : "");
-      var title = String((A.lang === "en" ? (m.nameEn || m.nameAr) : (m.nameAr || m.nameEn)) || "").replace(/\s+/g, " ").trim();
-      var taxTxt = A.taxLabel ? A.taxLabel(m) : (A.t("tax_vat5") || "");
-      var wasN = Number(m.was);
-      var priceN = Number(m.price);
-      var off = (m.was != null && wasN > priceN && priceN >= 0) ? Math.round((1 - priceN / wasN) * 100) : 0;
-      var checked = !!(A.productSel && A.productSel[String(p.id)]);
-      return '<article class="prod-card row' + (m.hidden ? " is-hidden" : "") + '" data-pid="' + p.id + '">'
-        + '<label class="prod-pick"><input type="checkbox" data-pick="' + p.id + '"' + (checked ? " checked" : "") + ' aria-label="select"></label>'
-        + '<div class="prod-thumb">' + thumb + '</div>'
-        + '<div class="prod-body">'
-        +   '<div class="prod-title">' + A.esc(title || (A.lang === "en" ? "(untitled)" : "(بدون اسم)")) + (off ? ' <span class="prod-off-tag">−' + off + '%</span>' : '') + '</div>'
-        +   '<div class="prod-meta">'
-        +     (m.brand ? '<span>' + A.esc(m.brand) + '</span>' : '')
-        +     (m.cat ? '<span>' + A.esc(m.cat) + '</span>' : '')
-        +     '<span>SKU ' + A.esc(m.sku || "—") + '</span>'
-        +     (m.hidden ? '<span class="prod-hid">' + A.esc(A.t("p_hidden") || "مخفي") + '</span>' : '')
-        +   '</div>'
-        +   '<div class="prod-price-row prod-readonly">'
-        +     '<span class="pr-line pr-price">'
-        +       '<span class="pr-lab">' + A.esc(A.t("p_price") || (A.lang === "en" ? "Price" : "السعر")) + '</span>'
-        +       '<span class="pr-colon">:</span>'
-        +       '<b class="pr-val">' + A.esc(m.price != null ? m.price : "—") + '</b>'
-        +       '<small class="pr-cur">' + A.esc(A.t("omr") || "ر.ع") + '</small>'
-        +     '</span>'
-        +     (m.was != null && wasN > 0 ? ('<span class="prod-was"><s>' + A.esc(m.was) + '</s></span>') : '')
-        +     '<span class="pr-line pr-qty' + stockCls + '">'
-        +       '<span class="pr-lab">' + A.esc(A.t("p_qty") || (A.lang === "en" ? "Qty" : "الكمية")) + '</span>'
-        +       '<span class="pr-colon">:</span>'
-        +       '<b class="pr-val">' + A.esc(stock === "" ? "—" : stock) + '</b>'
-        +     '</span>'
-        +   '</div>'
-        + '</div>'
-        + '<div class="prod-actions">'
-        +   '<button type="button" class="edit-btn" data-open="' + p.id + '">' + A.esc(A.t("p_editProduct") || (A.lang === "en" ? "Edit product" : "تعديل المنتج")) + '</button>'
-        + '</div>'
-        + '</article>';
-    }).join("");
-
-    var pager = "";
-    if (matched.length) {
-      pager = '<div class="pager naqa-pager" id="prodPager" role="navigation" aria-label="pages">'
-        + '<button type="button" class="pager-btn" data-page="' + (page - 1) + '"' + (page <= 1 ? " disabled" : "") + ">"
-        +   A.esc(A.t("pagePrev") || (A.lang === "en" ? "Previous" : "السابق"))
-        + '</button>'
-        + '<span class="pager-meta"><b>' + page + '</b><span class="pager-sep">/</span>' + pages
-        +   '<span class="pager-dot">·</span><span class="pager-total">' + matched.length + '</span></span>'
-        + '<button type="button" class="pager-btn" data-page="' + (page + 1) + '"' + (page >= pages ? " disabled" : "") + ">"
-        +   A.esc(A.t("pageNext") || (A.lang === "en" ? "Next" : "التالي"))
-        + '</button>'
-        + "</div>";
-    }
+  A.paintList = function (q) {
+    if (!listPrepare()) return;
+    q = listQuery(q);
+    var pack = listMatched(q);
+    var win = listPageWindow(pack.matched.length);
+    var slice = pack.matched.slice((win.page - 1) * win.per, win.page * win.per);
+    var html = slice.map(function (p) { return listCard(p); }).join("");
+    var pager = listPagerHtml(win.page, win.pages, pack.matched.length);
     var listEl = document.getElementById("list");
     if (!listEl) return;
-    listEl.innerHTML = tools + inv + ((view === "stock" ? (html || '<p class="note">' + A.t("p_stockEmpty") + '</p>') : (html || '<p class="note">' + A.t("p_empty") + '</p>'))) + pager;
+    listEl.innerHTML = listToolsHtml(pack.matched) + pack.inv + listEmptyHtml(pack.view, html) + pager;
     fillStoredImgs(listEl);
     if (A.bindProductListClicks) A.bindProductListClicks();
     if (A.bindProductTools) A.bindProductTools();
     try { if (A.updateOrdersBadge) A.updateOrdersBadge(); } catch (eBadge) {}
   };
 
-  A.openEdit = function (id, opts) {
-    if (A.requireAuth && !A.requireAuth("status")) return;
-
-    opts = opts || {};
-    var p = A.products.find(function (x) { return x.id == id; });
-    if (!p) return;
-    A.editingId = p.id;
-    var m = A.merged(p);
-    document.getElementById("listView").hidden = true;
-    var editView = document.getElementById("editView");
-    editView.hidden = false;
-    startEditMode();
+  function editPushState(p, opts) {
     if (!opts.fromPop) {
       try {
         history.pushState({ naqa: "edit", id: p.id }, "", "#/products/edit/" + p.id);
@@ -1035,23 +1109,19 @@
     } else {
       A._editNavPushed = true;
     }
-
+  }
+  function editCaptureImgs(p, m) {
     A._editBaseImgs = Array.isArray(p.imgs) ? p.imgs.filter(Boolean).slice() : [];
     A._editRemoved = {};
     var oPrev = A.overrides[p.id] || A.overrides[String(p.id)] || {};
     (oPrev.removedImgs || []).forEach(function (u) {
       A._editRemoved[A.normImgPath ? A.normImgPath(u) : u] = 1;
     });
-    /* Gallery = what user currently has. Wipe-repair only if old bad data. */
     A._editImgs = normImgs(m.imgs || A._editBaseImgs || []);
-
-    var catOpts = A.CATS.map(function (c) {
-      return '<option value="' + A.esc(c) + '"' + (m.cat === c ? " selected" : "") + ">" + A.esc(c) + "</option>";
-    }).join("");
-    var title = m.nameAr || m.nameEn || A.t("p_edit");
-
-    editView.innerHTML =
-      '<div class="edit-sheet-head">'
+  }
+  function escOrEmpty(v) { return A.esc(v || ""); }
+  function editHeadHtml(title) {
+    return '<div class="edit-sheet-head">'
       + '<button type="button" class="back" id="backList">' + A.t("p_back") + '</button>'
       + '<h2>' + A.esc(title) + '</h2>'
       + '<span class="edit-zoom-pct" id="editZoomPct" title="' + (A.lang === "en" ? "Pinch with two fingers" : "قرّصي بإصبعين للتكبير") + '">100%</span>'
@@ -1069,41 +1139,84 @@
       + '<input id="f_imgUrl" type="url" inputmode="url" placeholder="' + A.t("p_imgsUrlPh") + '">'
       + '<button type="button" class="mini" id="btnImgUrl">' + A.t("p_imgsAddBtn") + '</button>'
       + '</div>'
-      + '<div class="img-gal" id="imgGal"></div>'
-      + '<label>' + A.t("p_nameAr") + '<textarea id="f_nameAr" rows="2">' + A.esc(m.nameAr || "") + '</textarea></label>'
-      + '<label>' + A.t("p_nameEn") + '<textarea id="f_nameEn" rows="2">' + A.esc(m.nameEn || "") + '</textarea></label>'
+      + '<div class="img-gal" id="imgGal"></div>';
+  }
+  function editIdentityHtml(m, catOpts) {
+    return '<label>' + A.t("p_nameAr") + '<textarea id="f_nameAr" rows="2">' + escOrEmpty(m.nameAr) + '</textarea></label>'
+      + '<label>' + A.t("p_nameEn") + '<textarea id="f_nameEn" rows="2">' + escOrEmpty(m.nameEn) + '</textarea></label>'
       + '<div class="grid2">'
-      + '<label>' + A.t("p_brand") + '<input id="f_brand" type="text" value="' + A.esc(m.brand || "") + '"></label>'
+      + '<label>' + A.t("p_brand") + '<input id="f_brand" type="text" value="' + escOrEmpty(m.brand) + '"></label>'
       + '<label>' + A.t("p_cat") + '<select id="f_cat">' + catOpts + '</select></label></div>'
-      + '<label>' + A.t("p_sku") + '<input id="f_sku" type="text" value="' + A.esc(m.sku || "") + '"></label>'
-      + '<div class="grid3">'
+      + '<label>' + A.t("p_sku") + '<input id="f_sku" type="text" value="' + escOrEmpty(m.sku) + '"></label>';
+  }
+  function editNumsHtml(m) {
+    return '<div class="grid3">'
       + '<label>' + A.t("p_priceLab") + '<input id="f_price" type="number" min="0" step="0.001" value="' + A.esc(m.price) + '"></label>'
       + '<label>' + A.t("p_was") + '<input id="f_was" type="number" min="0" step="0.001" value="' + A.esc(m.was) + '"></label>'
-      + '<label>' + A.t("p_qty") + '<input id="f_stock" type="number" min="0" step="1" value="' + A.esc(m.stock) + '"></label></div>'
-      + '<label>' + A.t("tax_label") + '<select id="f_taxMode">'
-      + '<option value="vat5"' + ((m.taxMode || "vat5") === "vat5" ? " selected" : "") + '>' + A.t("tax_vat5") + '</option>'
+      + '<label>' + A.t("p_qty") + '<input id="f_stock" type="number" min="0" step="1" value="' + A.esc(m.stock) + '"></label></div>';
+  }
+  function editTaxHtml(m) {
+    var mode = m.taxMode || "vat5";
+    return '<label>' + A.t("tax_label") + '<select id="f_taxMode">'
+      + '<option value="vat5"' + (mode === "vat5" ? " selected" : "") + '>' + A.t("tax_vat5") + '</option>'
       + '<option value="exempt"' + (m.taxMode === "exempt" ? " selected" : "") + '>' + A.t("tax_exempt") + '</option>'
       + '<option value="custom"' + (m.taxMode === "custom" ? " selected" : "") + '>' + A.t("tax_custom") + '</option>'
       + '</select></label>'
-      + '<label id="f_taxCustomWrap"' + ((m.taxMode || "vat5") === "custom" ? "" : " hidden") + '>' + A.t("tax_customRate") + '<input id="f_taxCustom" type="number" min="0" max="100" step="0.1" value="' + A.esc(m.taxCustom != null ? m.taxCustom : "") + '" placeholder="%"></label>'
-      + '<label class="hide-row"><input id="f_hidden" type="checkbox"' + (m.hidden ? " checked" : "") + '> ' + A.t("p_hide") + '</label>'
-      + '<label>' + A.t("p_descAr") + '<textarea id="f_descAr" rows="4">' + A.esc(m.descAr || "") + '</textarea></label>'
-      + '<label>' + A.t("p_descEn") + '<textarea id="f_descEn" rows="4">' + A.esc(m.descEn || "") + '</textarea></label>'
-      + '<label>' + A.t("p_useAr") + '<textarea id="f_useAr" rows="4">' + A.esc(m.useAr || "") + '</textarea></label>'
-      + '<label>' + A.t("p_useEn") + '<textarea id="f_useEn" rows="4">' + A.esc(m.useEn || "") + '</textarea></label>'
-      + '<label>' + A.t("p_skinAr") + '<input id="f_skinAr" type="text" value="' + A.esc(m.skinAr || "") + '"></label>'
-      + '<label>' + A.t("p_skinEn") + '<input id="f_skinEn" type="text" value="' + A.esc(m.skinEn || "") + '"></label>'
+      + '<label id="f_taxCustomWrap"' + (mode === "custom" ? "" : " hidden") + '>' + A.t("tax_customRate") + '<input id="f_taxCustom" type="number" min="0" max="100" step="0.1" value="' + A.esc(m.taxCustom != null ? m.taxCustom : "") + '" placeholder="%"></label>';
+  }
+  function editHideHtml(m) {
+    return '<label class="hide-row"><input id="f_hidden" type="checkbox"' + (m.hidden ? " checked" : "") + '> ' + A.t("p_hide") + '</label>';
+  }
+  function editTextsHtml(m) {
+    return '<label>' + A.t("p_descAr") + '<textarea id="f_descAr" rows="4">' + escOrEmpty(m.descAr) + '</textarea></label>'
+      + '<label>' + A.t("p_descEn") + '<textarea id="f_descEn" rows="4">' + escOrEmpty(m.descEn) + '</textarea></label>'
+      + '<label>' + A.t("p_useAr") + '<textarea id="f_useAr" rows="4">' + escOrEmpty(m.useAr) + '</textarea></label>'
+      + '<label>' + A.t("p_useEn") + '<textarea id="f_useEn" rows="4">' + escOrEmpty(m.useEn) + '</textarea></label>'
+      + '<label>' + A.t("p_skinAr") + '<input id="f_skinAr" type="text" value="' + escOrEmpty(m.skinAr) + '"></label>'
+      + '<label>' + A.t("p_skinEn") + '<input id="f_skinEn" type="text" value="' + escOrEmpty(m.skinEn) + '"></label>';
+  }
+  function editSheetHtml(m, catOpts) {
+    var title = m.nameAr || m.nameEn || A.t("p_edit");
+    return editHeadHtml(title)
+      + editIdentityHtml(m, catOpts)
+      + editNumsHtml(m)
+      + editTaxHtml(m)
+      + editHideHtml(m)
+      + editTextsHtml(m)
       + '</div></div>'
       + '<div class="edit-sheet-foot">'
       + '<button type="button" class="primary" id="saveEdit">' + A.t("p_save") + '</button>'
       + '</div>';
-
-    A.paintImgGallery();
-    bindImgTools();
-
+  }
+  function editBindHide() {
+    var hidEl = document.getElementById("f_hidden");
+    if (!hidEl) return;
+    hidEl.onchange = function () {
+      var id = A.editingId;
+      if (id == null) return;
+      var key = String(id);
+      var existing = A.overrides[id] || A.overrides[key] || {};
+      var next = Object.assign({}, existing);
+      if (hidEl.checked) next.hidden = true;
+      else delete next.hidden;
+      if (Object.keys(next).length) {
+        A.overrides[key] = next;
+        if (A.overrides[id] && String(id) !== key) delete A.overrides[id];
+      } else {
+        delete A.overrides[key];
+        delete A.overrides[id];
+      }
+      try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {}
+      A.setMsg("status", hidEl.checked
+        ? (A.lang === "en" ? "Hidden on the store." : "صار مخفي في المتجر.")
+        : (A.lang === "en" ? "Visible on the store." : "صار ظاهر في المتجر."));
+      if (A.syncOverridesCloud) A.syncOverridesCloud();
+      else if (A.publishLive) A.publishLive();
+    };
+  }
+  function editBindSheet() {
     var bodyEl = document.getElementById("editSheetBody");
     if (bodyEl) bodyEl.scrollTop = 0;
-
     document.getElementById("backList").onclick = function () {
       A.closeEdit(false);
     };
@@ -1115,32 +1228,29 @@
     if (taxSel && taxWrap) {
       taxSel.onchange = function () { taxWrap.hidden = taxSel.value !== "custom"; };
     }
-    /* Hide checkbox: apply + sync immediately (same as list hide button) */
-    var hidEl = document.getElementById("f_hidden");
-    if (hidEl) {
-      hidEl.onchange = function () {
-        var id = A.editingId;
-        if (id == null) return;
-        var key = String(id);
-        var existing = A.overrides[id] || A.overrides[key] || {};
-        var next = Object.assign({}, existing);
-        if (hidEl.checked) next.hidden = true;
-        else delete next.hidden;
-        if (Object.keys(next).length) {
-          A.overrides[key] = next;
-          if (A.overrides[id] && String(id) !== key) delete A.overrides[id];
-        } else {
-          delete A.overrides[key];
-          delete A.overrides[id];
-        }
-        try { localStorage.setItem(A.KEY || "naqa_overrides", JSON.stringify(A.overrides)); } catch (e) {}
-        A.setMsg("status", hidEl.checked
-          ? (A.lang === "en" ? "Hidden on the store." : "صار مخفي في المتجر.")
-          : (A.lang === "en" ? "Visible on the store." : "صار ظاهر في المتجر."));
-        if (A.syncOverridesCloud) A.syncOverridesCloud();
-        else if (A.publishLive) A.publishLive();
-      };
-    }
+    editBindHide();
+  }
+
+  A.openEdit = function (id, opts) {
+    if (A.requireAuth && !A.requireAuth("status")) return;
+    opts = opts || {};
+    var p = A.products.find(function (x) { return x.id == id; });
+    if (!p) return;
+    A.editingId = p.id;
+    var m = A.merged(p);
+    document.getElementById("listView").hidden = true;
+    var editView = document.getElementById("editView");
+    editView.hidden = false;
+    startEditMode();
+    editPushState(p, opts);
+    editCaptureImgs(p, m);
+    var catOpts = A.CATS.map(function (c) {
+      return '<option value="' + A.esc(c) + '"' + (m.cat === c ? " selected" : "") + ">" + A.esc(c) + "</option>";
+    }).join("");
+    editView.innerHTML = editSheetHtml(m, catOpts);
+    A.paintImgGallery();
+    bindImgTools();
+    editBindSheet();
   };
 
 
@@ -1179,16 +1289,12 @@
     if (A.syncOverridesCloud) A.syncOverridesCloud();
     else if (A.publishLive) A.publishLive();
   };
-  A.saveEdit = function (opts) {
-    if (A.requireAuth && !A.requireAuth("status")) return;
-
-    opts = opts || {};
-    if (A.editingId == null) return;
+  function editReadForm() {
     var taxModeEl = document.getElementById("f_taxMode");
     var taxMode = taxModeEl ? taxModeEl.value : "vat5";
     if (taxMode !== "exempt" && taxMode !== "custom") taxMode = "vat5";
     var taxCustom = A.val("f_taxCustom") === "" ? undefined : Number(A.val("f_taxCustom"));
-    var next = {
+    return {
       nameAr: A.val("f_nameAr"), nameEn: A.val("f_nameEn"), brand: A.val("f_brand"), cat: A.val("f_cat"), sku: A.val("f_sku"),
       price: A.val("f_price") === "" ? undefined : Number(A.val("f_price")),
       was: A.val("f_was") === "" ? undefined : Number(A.val("f_was")),
@@ -1200,43 +1306,48 @@
       imgs: normImgs(A._editImgs || []),
       hidden: !!(document.getElementById("f_hidden") && document.getElementById("f_hidden").checked)
     };
-    /* intentional catalog deletes — so load never re-adds them as a "wipe repair" */
-    (function () {
-      var p0 = A.products.find(function (x) { return String(x.id) === String(A.editingId); });
-      var base = (A._editBaseImgs && A._editBaseImgs.length)
-        ? A._editBaseImgs
-        : (p0 && Array.isArray(p0.imgs) ? p0.imgs.filter(Boolean) : []);
-      var gallery = next.imgs || [];
-      var gset = {};
-      gallery.forEach(function (u) {
-        var k = A.normImgPath ? A.normImgPath(u) : u;
-        gset[k] = 1; gset[u] = 1;
-      });
-      var removed = [];
-      base.forEach(function (u) {
-        var k = A.normImgPath ? A.normImgPath(u) : u;
-        if (!gset[k] && !gset[u]) removed.push(k || u);
-      });
-      Object.keys(A._editRemoved || {}).forEach(function (k) {
-        if (removed.indexOf(k) < 0 && !gset[k]) removed.push(k);
-      });
-      if (removed.length) next.removedImgs = removed.slice(0, 20);
-      else delete next.removedImgs;
-    })();
-    if (next.price != null && (isNaN(next.price) || next.price < 0)) { A.setMsg("status", A.t("p_priceBad")); return; }
-    if (next.was != null && (isNaN(next.was) || next.was < 0)) { A.setMsg("status", A.t("p_priceBad")); return; }
-    if (next.stock != null && (isNaN(next.stock) || next.stock < 0)) { A.setMsg("status", A.t("p_stockBad")); return; }
+  }
+  /* intentional catalog deletes — so load never re-adds them as a "wipe repair" */
+  function editTrackRemoved(next) {
+    var p0 = A.products.find(function (x) { return String(x.id) === String(A.editingId); });
+    var base = (A._editBaseImgs && A._editBaseImgs.length)
+      ? A._editBaseImgs
+      : (p0 && Array.isArray(p0.imgs) ? p0.imgs.filter(Boolean) : []);
+    var gallery = next.imgs || [];
+    var gset = {};
+    gallery.forEach(function (u) {
+      var k = A.normImgPath ? A.normImgPath(u) : u;
+      gset[k] = 1; gset[u] = 1;
+    });
+    var removed = [];
+    base.forEach(function (u) {
+      var k = A.normImgPath ? A.normImgPath(u) : u;
+      if (!gset[k] && !gset[u]) removed.push(k || u);
+    });
+    Object.keys(A._editRemoved || {}).forEach(function (k) {
+      if (removed.indexOf(k) < 0 && !gset[k]) removed.push(k);
+    });
+    if (removed.length) next.removedImgs = removed.slice(0, 20);
+    else delete next.removedImgs;
+  }
+  function editValidate(next) {
+    if (next.price != null && (isNaN(next.price) || next.price < 0)) { A.setMsg("status", A.t("p_priceBad")); return false; }
+    if (next.was != null && (isNaN(next.was) || next.was < 0)) { A.setMsg("status", A.t("p_priceBad")); return false; }
+    if (next.stock != null && (isNaN(next.stock) || next.stock < 0)) { A.setMsg("status", A.t("p_stockBad")); return false; }
     if (next.sku && A.skuTaken && A.skuTaken(next.sku, A.editingId)) {
       A.setMsg("status", A.t("p_skuDup") || (A.lang === "en" ? "SKU already used on another product." : "هذا الـ SKU مستخدم لمنتج آخر."));
-      return;
+      return false;
     }
-    /* keep custom product flag so store injects it */
-    (function () {
-      var p0 = A.products.find(function (x) { return String(x.id) === String(A.editingId); });
-      var prev = A.overrides[String(A.editingId)] || A.overrides[A.editingId] || {};
-      if ((p0 && p0._new) || prev._new) next._new = true;
-      /* featured UI removed from list — keep hot only if already in overrides */
-    })();
+    return true;
+  }
+  /* keep custom product flag so store injects it */
+  function editKeepNew(next) {
+    var p0 = A.products.find(function (x) { return String(x.id) === String(A.editingId); });
+    var prev = A.overrides[String(A.editingId)] || A.overrides[A.editingId] || {};
+    if ((p0 && p0._new) || prev._new) next._new = true;
+    /* featured UI removed from list — keep hot only if already in overrides */
+  }
+  function editClean(next) {
     if (next.price == null || isNaN(next.price)) delete next.price;
     if (next.was == null || isNaN(next.was)) delete next.was;
     if (next.stock == null || isNaN(next.stock)) delete next.stock;
@@ -1247,6 +1358,8 @@
     if (!next.hidden) delete next.hidden;
     if (!next.hot) delete next.hot;
     Object.keys(next).forEach(function (k) { if (next[k] === "" || next[k] === undefined) delete next[k]; });
+  }
+  function editStore(next) {
     var ok = String(A.editingId);
     if (Object.keys(next).length) {
       var prevO = A.overrides[ok] || A.overrides[A.editingId] || {};
@@ -1266,10 +1379,11 @@
     }
     try { localStorage.setItem(A.KEY, JSON.stringify(A.overrides)); } catch (e) {
       A.setMsg("status", A.t("p_imgsFull"));
-      return;
+      return false;
     }
-    if (opts && opts.skipPublish) return;
-    /* keep in-memory catalog fields in sync for new/custom products */
+    return true;
+  }
+  function editSyncLive(next) {
     try {
       var live = A.products.find(function (x) { return String(x.id) === String(A.editingId); });
       if (live) {
@@ -1281,6 +1395,21 @@
         if (!next.hot) live.hot = false;
       }
     } catch (eLive) {}
+  }
+
+  A.saveEdit = function (opts) {
+    if (A.requireAuth && !A.requireAuth("status")) return;
+    opts = opts || {};
+    if (A.editingId == null) return;
+    var next = editReadForm();
+    editTrackRemoved(next);
+    if (!editValidate(next)) return;
+    editKeepNew(next);
+    editClean(next);
+    if (!editStore(next)) return;
+    if (opts && opts.skipPublish) return;
+    /* keep in-memory catalog fields in sync for new/custom products */
+    editSyncLive(next);
     A.closeEdit(false);
     if (A.syncOverridesCloud) A.syncOverridesCloud();
     else if (A.publishLive) A.publishLive();

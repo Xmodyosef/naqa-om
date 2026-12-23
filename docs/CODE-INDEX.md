@@ -29,7 +29,7 @@ JS source files: 63 · top-level functions: 523
 | js/admin/i18n/dict-en.js | 7 | — | — |
 | js/admin/load-modules.js | 90 | — | — |
 | js/admin/orders.js | 1196 | — | — |
-| js/admin/products.js | 1469 | — | __naqaExcelMenuBound |
+| js/admin/products.js | 1598 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 345 | — | — |
 | js/admin/settings.js | 561 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |

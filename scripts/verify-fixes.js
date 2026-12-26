@@ -271,6 +271,27 @@ assert(read("scripts/build-seo-pages.js").includes("data/overrides.json"), "W-60
   assert(bundles.includes("What if an item arrives damaged or wrong?") && bundles.includes("How long does delivery take?"), "FAQ returns+delivery EN copy");
 }
 
+
+// F-05: one WhatsApp source — changing the setting changes the built wa.me
+// link (checkout/footer/reviews read naqaWaNumber() at send time), invalid
+// values keep the current number, Oman-local 8 digits gain the country code.
+{
+  const ctx = {};
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read("js/config.js"), ctx);
+  const before = "https://wa.me/" + ctx.naqaWaNumber();
+  assert(/^https:\/\/wa\.me\/\d{9,15}$/.test(before), "F-05 default wa.me link builds from config");
+  ctx.naqaSetWaNumber("+968 9000 0000");
+  assert("https://wa.me/" + ctx.naqaWaNumber() === "https://wa.me/96890000000", "F-05 setting change changes built wa.me link");
+  assert(ctx.naqaSetWaNumber("not-a-number") === "" && ctx.naqaWaNumber() === "96890000000", "F-05 invalid setting keeps current number");
+  assert(ctx.naqaNormalizeWa("90000001") === "96890000001", "F-05 Oman-local number gains country code");
+  assert(ctx.naqaNormalizeWa("0096890000002") === "96890000002", "F-05 00-prefix normalized");
+  const readers = ["js/cart.js", "js/app.js", "js/features/reviews.js"].map(read).join("\n");
+  assert(!/wa\.me\/"\s*\+\s*WA_NUMBER/.test(readers) && readers.includes("naqaWaNumber()"), "F-05 checkout/footer/reviews read the single source, never the bare constant");
+  assert(read("js/store-cloud-boot.js").includes("naqaSetWaNumber"), "F-05 cloud store settings write through the single source");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL PASSED");
 if (fail) process.exit(1);
 /* chain admin suite */

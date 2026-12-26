@@ -28,7 +28,7 @@
 
   function defaultStore() {
     return {
-      wa: String(w.NAQA_WA || w.WA_NUMBER || "").replace(/\D/g, ""),
+      wa: w.naqaWaNumber(),
       bankName: String(w.NAQA_BANK_NAME || w.BANK_NAME || "").trim(),
       bankIban: String(w.NAQA_BANK_IBAN || w.BANK_IBAN || "").trim()
     };
@@ -41,7 +41,7 @@
       if (!raw) return base;
       var o = JSON.parse(raw);
       if (!o || typeof o !== "object") return base;
-      if (o.wa) base.wa = String(o.wa).replace(/\D/g, "") || base.wa;
+      if (o.wa) base.wa = w.naqaNormalizeWa(o.wa) || base.wa;
       if (o.bankName != null) base.bankName = String(o.bankName).trim();
       if (o.bankIban != null) base.bankIban = String(o.bankIban).trim().replace(/\s+/g, " ");
     } catch (e) {}
@@ -50,9 +50,9 @@
 
   function applyStoreCfg(cfg) {
     if (!cfg) return;
-    var wa = String(cfg.wa || "").replace(/\D/g, "");
+    var wa = w.naqaNormalizeWa(cfg.wa);
     if (wa) {
-      try { w.WA_NUMBER = wa; w.NAQA_WA = wa; } catch (e) {}
+w.naqaSetWaNumber(wa);
     }
     try { w.BANK_NAME = String(cfg.bankName || ""); w.NAQA_BANK_NAME = w.BANK_NAME; } catch (e2) {}
     try { w.BANK_IBAN = String(cfg.bankIban || ""); w.NAQA_BANK_IBAN = w.BANK_IBAN; } catch (e3) {}
@@ -64,7 +64,7 @@
 
   function saveStoreCfg(cfg) {
     var clean = {
-      wa: String(cfg.wa || "").replace(/\D/g, ""),
+      wa: w.naqaNormalizeWa(cfg.wa),
       bankName: String(cfg.bankName || "").trim(),
       bankIban: String(cfg.bankIban || "").trim().replace(/\s+/g, " ")
     };
@@ -354,7 +354,7 @@
     A.paintSettings();
     A.setMsg("storeStatus", res.ok ? A.t("sync_store_ok") : A.t("sync_store_local"));
     try {
-      if (A.activity && A.activity.log) A.activity.log(ar ? "حفظ بيانات المتجر" : "Store details saved", (saved.wa || "") + (res.ok ? "" : " (local only)"));
+      if (A.activity && A.activity.log) A.activity.log(ar ? "حفظ بيانات المتجر" : "Store details saved", (res.ok ? "" : "local only"));
     } catch (eL) {}
     try {
       var waOrders = document.getElementById("waOrders");
@@ -365,8 +365,8 @@
     var waEl = document.getElementById("setWa");
     var bnEl = document.getElementById("setBankName");
     var biEl = document.getElementById("setBankIban");
-    var wa = (waEl && waEl.value || "").replace(/\D/g, "");
-    if (wa.length < 8 || wa.length > 16) {
+    var wa = w.naqaNormalizeWa(waEl && waEl.value);
+    if (!wa) {
       A.setMsg("storeStatus", ar ? "أدخل رقم واتساب كاملاً مع مفتاح الدولة." : "Enter the full WhatsApp number with country code.");
       return;
     }

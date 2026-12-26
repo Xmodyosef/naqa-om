@@ -417,6 +417,7 @@ function naqaLayerPopstate(){
 function openCart(){
   $("#overlay").classList.add("show");
   $("#drawer").classList.add("show");
+  $("#drawer").removeAttribute("inert");
   document.body.classList.add("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.lock();
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("cart"); }catch(e){}
@@ -425,6 +426,7 @@ function openCart(){
 function closeCart(){
   $("#overlay").classList.remove("show");
   $("#drawer").classList.remove("show");
+  $("#drawer").setAttribute("inert","");
   document.body.classList.remove("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("home"); }catch(e){}
@@ -766,7 +768,7 @@ function sendCheckout(){
     bankBlock:checkoutBankBlock(form.pay, bankName, bankIban),
     sub:sub, grand:fees.grand, saveLink:saveLink
   });
-  const waUrl="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
+  const waUrl="https://wa.me/"+naqaWaNumber()+"?text="+encodeURIComponent(msg);
   const waWindow=window.open(waUrl, "_blank");
   const done=$("#orderDone");
   if(!waWindow){

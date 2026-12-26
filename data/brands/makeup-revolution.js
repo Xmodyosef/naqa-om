@@ -30,9 +30,8 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p221_0.webp",
-    "media/products/p220_1.webp",
-    "media/products/p220_2.webp",
-    "media/products/p220_3.webp"
+    "media/products/p221_1.webp",
+    "media/products/p221_2.webp"
   ],
   "id": 221,
   "sku": "5057566337021",
@@ -53,8 +52,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p222_0.webp",
-    "media/products/p221_1.webp",
-    "media/products/p221_2.webp"
+    "media/products/p222_1.webp",
+    "media/products/p222_2.webp",
+    "media/products/p222_3.webp"
   ],
   "id": 222,
   "sku": "5057566336970",
@@ -75,9 +75,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p223_0.webp",
-    "media/products/p222_1.webp",
-    "media/products/p222_2.webp",
-    "media/products/p222_3.webp"
+    "media/products/p223_1.webp",
+    "media/products/p223_2.webp",
+    "media/products/p223_3.webp"
   ],
   "id": 223,
   "sku": "5057566296090",
@@ -98,9 +98,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p224_0.webp",
-    "media/products/p223_1.webp",
-    "media/products/p223_2.webp",
-    "media/products/p223_3.webp"
+    "media/products/p224_1.webp",
+    "media/products/p224_2.webp",
+    "media/products/p224_3.webp"
   ],
   "id": 224,
   "sku": "5057566089067",
@@ -122,9 +122,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p264_0.webp",
-    "media/products/p224_1.webp",
-    "media/products/p224_2.webp",
-    "media/products/p224_3.webp"
+    "media/products/p264_1.webp",
+    "media/products/p264_2.webp",
+    "media/products/p264_3.webp"
   ],
   "id": 264,
   "sku": "5057566089029",
@@ -145,9 +145,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p269_0.webp",
-    "media/products/p264_1.webp",
-    "media/products/p264_2.webp",
-    "media/products/p264_3.webp"
+    "media/products/p269_1.webp",
+    "media/products/p269_2.webp",
+    "media/products/p269_3.webp"
   ],
   "id": 269,
   "sku": "5057566046558",
@@ -168,9 +168,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p270_0.webp",
-    "media/products/p269_1.webp",
-    "media/products/p269_2.webp",
-    "media/products/p269_3.webp"
+    "media/products/p270_1.webp",
+    "media/products/p270_2.webp",
+    "media/products/p270_3.webp"
   ],
   "id": 270,
   "sku": "5057566089081",
@@ -191,9 +191,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p265_0.webp",
-    "media/products/p270_1.webp",
-    "media/products/p270_2.webp",
-    "media/products/p270_3.webp"
+    "media/products/p265_1.webp",
+    "media/products/p265_2.webp",
+    "media/products/p265_3.webp"
   ],
   "id": 265,
   "sku": "5057566017114",
@@ -215,9 +215,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p266_0.webp",
-    "media/products/p265_1.webp",
-    "media/products/p265_2.webp",
-    "media/products/p265_3.webp"
+    "media/products/p266_1.webp",
+    "media/products/p266_2.webp",
+    "media/products/p266_3.webp"
   ],
   "id": 266,
   "sku": "5057566017145",
@@ -238,9 +238,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p271_0.webp",
-    "media/products/p266_1.webp",
-    "media/products/p266_2.webp",
-    "media/products/p266_3.webp"
+    "media/products/p271_1.webp",
+    "media/products/p271_2.webp",
+    "media/products/p271_3.webp"
   ],
   "id": 271,
   "sku": "5057566365376",
@@ -261,9 +261,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p272_0.webp",
-    "media/products/p271_1.webp",
-    "media/products/p271_2.webp",
-    "media/products/p271_3.webp"
+    "media/products/p272_1.webp",
+    "media/products/p272_2.webp",
+    "media/products/p272_3.webp"
   ],
   "id": 272,
   "sku": "5057566365383",
@@ -284,9 +284,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p273_0.webp",
-    "media/products/p272_1.webp",
-    "media/products/p272_2.webp",
-    "media/products/p272_3.webp"
+    "media/products/p273_1.webp",
+    "media/products/p273_2.webp",
+    "media/products/p273_3.webp"
   ],
   "id": 273,
   "sku": "5057566296434",
@@ -307,9 +307,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p278_0.webp",
-    "media/products/p273_1.webp",
-    "media/products/p273_2.webp",
-    "media/products/p273_3.webp"
+    "media/products/p278_1.webp",
+    "media/products/p278_2.webp",
+    "media/products/p278_3.webp"
   ],
   "id": 278,
   "sku": "5057566108690",
@@ -330,9 +330,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p274_0.webp",
-    "media/products/p278_1.webp",
-    "media/products/p278_2.webp",
-    "media/products/p278_3.webp"
+    "media/products/p274_1.webp",
+    "media/products/p274_2.webp",
+    "media/products/p274_3.webp"
   ],
   "id": 274,
   "sku": "5057566223317",
@@ -354,9 +354,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p275_0.webp",
-    "media/products/p274_1.webp",
-    "media/products/p274_2.webp",
-    "media/products/p274_3.webp"
+    "media/products/p275_1.webp",
+    "media/products/p275_2.webp",
+    "media/products/p275_3.webp"
   ],
   "id": 275,
   "sku": "5057566049757",
@@ -377,9 +377,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p276_0.webp",
-    "media/products/p275_1.webp",
-    "media/products/p275_2.webp",
-    "media/products/p275_3.webp"
+    "media/products/p276_1.webp",
+    "media/products/p276_2.webp",
+    "media/products/p276_3.webp"
   ],
   "id": 276,
   "sku": "5057566164894",
@@ -400,9 +400,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p277_0.webp",
-    "media/products/p276_1.webp",
-    "media/products/p276_2.webp",
-    "media/products/p276_3.webp"
+    "media/products/p277_1.webp",
+    "media/products/p277_2.webp",
+    "media/products/p277_3.webp"
   ],
   "id": 277,
   "sku": "5057566085922",
@@ -423,9 +423,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p267_0.webp",
-    "media/products/p277_1.webp",
-    "media/products/p277_2.webp",
-    "media/products/p277_3.webp"
+    "media/products/p267_1.webp",
+    "media/products/p267_2.webp",
+    "media/products/p267_3.webp"
   ],
   "id": 267,
   "sku": "5057566079211",
@@ -446,9 +446,9 @@ window.NAQA_PRODUCTS.push(
   "stock": 3,
   "imgs": [
     "media/products/p268_0.webp",
-    "media/products/p267_1.webp",
-    "media/products/p267_2.webp",
-    "media/products/p267_3.webp"
+    "media/products/p268_1.webp",
+    "media/products/p268_2.webp",
+    "media/products/p268_3.webp"
   ],
   "id": 268,
   "sku": "5057566079167",

@@ -38,7 +38,7 @@
  *   GOOGLE_APPLICATION_CREDENTIALS=/path/key.json NAQA_EXPORT_DIR=/path/backups \
  *     node scripts/export-firestore.mjs [--include-reviews] [--include-inbox]
  *
- * Requires devDependency firebase-admin (npm install). It is build-time
+ * Requires devDependency firebase-admin (npm ci). It is build-time
  * tooling only and never enters the storefront bundle.
  */
 import fs from "node:fs";
@@ -123,7 +123,7 @@ async function main() {
     admin = await import("firebase-admin/app");
     await import("firebase-admin/firestore");
   } catch {
-    fail("firebase-admin is not installed. Run: npm install (devDependency).");
+    fail("firebase-admin is not installed. Run: npm ci (devDependency).");
   }
   const { initializeApp, cert } = admin;
   const { getFirestore } = await import("firebase-admin/firestore");

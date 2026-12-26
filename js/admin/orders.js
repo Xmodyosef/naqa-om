@@ -930,6 +930,22 @@
     if (toShow) toShow.textContent = fmt(toEl && toEl.value, A.t("f_to") || "إلى");
   };
 
+  function waImportGo() {
+    var ta2 = document.getElementById("waImportText");
+    var n = A.importWhatsAppOrdersText ? A.importWhatsAppOrdersText(ta2 ? ta2.value : "") : 0;
+    if (!(n > 0)) {
+      A.setMsg("orderStatus", A.t("o_waImportNone") || "ما لقينا طلبات صالحة في النص");
+      return;
+    }
+    var doneMsg = String(A.t("o_waImportDone") || "تم استيراد {n} طلب").replace("{n}", n);
+    if (A._lastImportWarned) {
+      doneMsg += " · " + String(A.t("o_waImportWarn") || "").replace("{n}", A._lastImportWarned);
+    }
+    A.setMsg("orderStatus", doneMsg);
+    if (ta2) ta2.value = "";
+    A.paintOrders();
+  }
+
   /* استيراد طلبات واتساب باللصق */
   if (!A._waImportBound) {
     A._waImportBound = true;
@@ -947,15 +963,7 @@
         return;
       }
       if (!t.closest("#waImportGo")) return;
-      var ta2 = document.getElementById("waImportText");
-      var n = A.importWhatsAppOrdersText ? A.importWhatsAppOrdersText(ta2 ? ta2.value : "") : 0;
-      if (n > 0) {
-        A.setMsg("orderStatus", String(A.t("o_waImportDone") || "تم استيراد {n} طلب").replace("{n}", n));
-        if (ta2) ta2.value = "";
-        A.paintOrders();
-      } else {
-        A.setMsg("orderStatus", A.t("o_waImportNone") || "ما لقينا طلبات صالحة في النص");
-      }
+      waImportGo();
     });
   }
 

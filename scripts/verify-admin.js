@@ -59,8 +59,9 @@ function loadDict(lang) {
   const m = code.match(new RegExp(`A\\.I18N\\["${lang}"\\]\\s*=\\s*(\\{[\\s\\S]*\\});`));
   if (!m) throw new Error("dict " + lang);
   const dict = JSON.parse(m[1]);
-  for (const a of code.matchAll(new RegExp(`A\\.I18N\\["${lang}"\\]\\["([^"]+)"\\]\\s*=\\s*("(?:[^"\\\\]|\\\\.)*");`, "g")))
-    dict[a[1]] = JSON.parse(a[2]);
+  for (const src of [code, read("js/admin/i18n.js")])
+    for (const a of src.matchAll(new RegExp(`A\\.I18N\\["${lang}"\\]\\["([^"]+)"\\]\\s*=\\s*("(?:[^"\\\\]|\\\\.)*");`, "g")))
+      dict[a[1]] = JSON.parse(a[2]);
   return dict;
 }
 const ar = loadDict("ar");

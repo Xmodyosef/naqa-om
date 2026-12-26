@@ -414,6 +414,7 @@ function naqaLayerPopstate(){
 function openCart(){
   $("#overlay").classList.add("show");
   $("#drawer").classList.add("show");
+  $("#drawer").removeAttribute("inert");
   document.body.classList.add("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.lock();
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("cart"); }catch(e){}
@@ -422,6 +423,7 @@ function openCart(){
 function closeCart(){
   $("#overlay").classList.remove("show");
   $("#drawer").classList.remove("show");
+  $("#drawer").setAttribute("inert","");
   document.body.classList.remove("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("home"); }catch(e){}

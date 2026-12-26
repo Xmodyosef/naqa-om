@@ -775,11 +775,11 @@
     try {
       var o = JSON.parse(localStorage.getItem("naqa_store_cfg") || "null");
       if (o && o.wa) {
-        var d = String(o.wa).replace(/\D/g, "");
+        var d = w.naqaNormalizeWa(o.wa);
         if (d) return d;
       }
     } catch (e) {}
-    return String(w.WA_NUMBER || w.NAQA_WA || "").replace(/\D/g, "");
+return w.naqaWaNumber();
   };
   A.waShareText = function (text) {
     var url = "https://wa.me/" + (A.storeWaNumber ? A.storeWaNumber() : "") + "?text=" + encodeURIComponent(text);

@@ -413,7 +413,8 @@ window.NAQA_PRODUCTS.push(
   "brand": "LOLLIS",
   "cat": "شفاه",
   "sku": "8681546111232",
-  "price": 2.2,
+  "price": 1,
+  "was": 2.2,
   "em": "✨",
   "imgs": [
     "media/products/p141_0.webp",

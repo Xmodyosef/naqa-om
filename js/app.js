@@ -562,7 +562,7 @@ function bootApplyCachedOverrides(){
   } catch (e) {}
 }
 function bootWireWaAndYear(){
-  const wa="https://wa.me/"+WA_NUMBER;
+  const wa="https://wa.me/"+naqaWaNumber();
   $("#waFooter").href=wa; $("#waFloat").href=wa; $("#waHero").href=wa; try{var __dw=document.getElementById("dockWa"); if(__dw) __dw.href=wa;}catch(__e){}
   $("#yr").textContent=new Date().getFullYear();
 }
@@ -995,7 +995,7 @@ function naqaBindDock(){
   naqaSyncDockCartBadge();
   try{
     var wa = document.getElementById("dockWa");
-    var n = (typeof WA_NUMBER!=="undefined" && WA_NUMBER) ? WA_NUMBER : "";
+    var n = (typeof naqaWaNumber==="function") ? naqaWaNumber() : "";
     if(wa && n) wa.href = "https://wa.me/"+String(n).replace(/\D/g,"");
   }catch(e){}
   dock.addEventListener("click", dockItemClick);

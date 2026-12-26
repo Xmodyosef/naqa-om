@@ -200,5 +200,41 @@ assert(cloudOrdersJs.includes('"too_large"') || cloudOrdersJs.includes("'too_lar
 }
 
 
+// 15) F-08: no missing i18n keys, t() contract, focusout not stacked
+{
+  const F08_KEYS = ["o_waImportPh","o_waImportGo","o_waImportDone","o_waImportNone","o_pdfGross","impConfirm","impCancelled","fb_needEmail","fb_resetNeutral","fb_timeout"];
+  F08_KEYS.forEach((k) => {
+    assert(typeof ar[k] === "string" && ar[k].length > 0 && typeof en[k] === "string" && en[k].length > 0, "F-08 key in both dicts " + k);
+  });
+  // every literal translation key used in admin sources exists in both dicts
+  const used = new Set();
+  const adminSrc = fs.readdirSync(path.join(root, "js/admin"))
+    .filter((f) => f.endsWith(".js") && f !== "buttons.bundle.js" && f !== "i18n.js")
+    .map((f) => "js/admin/" + f)
+    .concat(fs.readdirSync(path.join(root, "js/admin/buttons")).filter((f) => f.endsWith(".js")).map((f) => "js/admin/buttons/" + f));
+  for (const f of adminSrc) {
+    const src = read(f);
+    for (const m of src.matchAll(/(?:A\.t|pdfLbl|(?<![\w$.])t)\("([A-Za-z][A-Za-z0-9_]*)"/g)) used.add(m[1]);
+  }
+  const missingUsed = [...used].filter((k) => !k.endsWith("_") && (!(k in ar) || !(k in en)));
+  assert(missingUsed.length === 0, "F-08 every used admin i18n key exists AR+EN" + (missingUsed.length ? " missing: " + missingUsed.join(",") : " (" + used.size + " keys)"));
+  // t() contract: missing key -> "" (fallbacks stay alive), never the raw key
+  const sb = { window: { NaqaAdmin: { I18N: { ar, en } } }, localStorage: { getItem: () => null } };
+  vm.createContext(sb);
+  vm.runInContext(read("js/admin/i18n.js"), sb);
+  const A = sb.window.NaqaAdmin;
+  assert(A.t("no_such_key_f08") === "", "F-08 A.t missing key returns empty, not raw key");
+  assert(A.t("no_such_key_f08", "بديل") === "بديل", "F-08 A.t missing key returns explicit fallback");
+  assert(A.t("o_waImportGo") === ar.o_waImportGo, "F-08 A.t resolves AR");
+  A.lang = "en";
+  assert(A.t("o_waImportGo") === en.o_waImportGo, "F-08 A.t resolves EN");
+  assert(A.statusLabel("nope") === "", "F-08 statusLabel unknown status is empty for || fallback");
+  // focusout handler is stored and removed before re-adding (no stacking)
+  assert(prod.includes("list._naqaProdFocus = onListFocusOut")
+    && prod.includes('list.removeEventListener("focusout", list._naqaProdFocus, true)')
+    && (prod.match(/addEventListener\("focusout"/g) || []).length === 1,
+    "F-08 focusout listener stored + removed, single registration site");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL ADMIN CHECKS PASSED");
 process.exit(fail ? 1 : 0);

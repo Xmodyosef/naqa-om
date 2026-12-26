@@ -16,7 +16,9 @@
     try {
       if (A.I18N && A.I18N.ar && A.I18N.ar[k] != null) return A.I18N.ar[k];
     } catch (e2) {}
-    return k;
+    /* F-08: missing key returns "" so `A.t("x") || "fallback"` fallbacks
+       stay alive and raw key names never reach the UI. */
+    return "";
   };
   A.statusLabel = function (k) { return A.t("st_" + k); };
   A.payState = function (o) {

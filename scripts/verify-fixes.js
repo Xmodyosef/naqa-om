@@ -271,6 +271,31 @@ assert(read("scripts/build-seo-pages.js").includes("data/overrides.json"), "W-60
   assert(bundles.includes("What if an item arrives damaged or wrong?") && bundles.includes("How long does delivery take?"), "FAQ returns+delivery EN copy");
 }
 
+
+// F-06: broken CSS selector lists, focusable closed drawer, admin fonts.
+{
+  const cssFiles = [];
+  for (const dir of ["css/store", "css/admin"])
+    for (const f of fs.readdirSync(path.join(root, dir)))
+      if (f.endsWith(".css")) cssFiles.push(dir + "/" + f);
+  const broken = cssFiles.filter((f) => /,\s*\n\s*(\n|\/\*)/.test(read(f)));
+  assert(broken.length === 0, "F-06 no selector list ends in comma+blank/comment (" + broken.join(",") + ")");
+  const cc = read("css/store/cart-chrome.css");
+  assert(cc.includes("padding: 12px 14px 20px !important"), "F-06 brands-panel-body padding from its own rule");
+  assert(/\.brands-tile\{[^}]*min-height: 0 !important;[^}]*overflow: hidden !important/.test(cc), "F-06 brands-tile min-height/overflow unconditional");
+  assert(/\.drawer\{[^}]*visibility:hidden/.test(cc) && /\.drawer\.show\{[^}]*visibility:visible/.test(cc),
+    "F-06 closed drawer visibility:hidden, open visible");
+  assert(read("index.html").includes('aria-labelledby="cartTitle" inert'), "F-06 drawer starts inert");
+  const cartJs = read("js/cart.js");
+  assert(cartJs.includes('removeAttribute("inert")') && cartJs.includes('setAttribute("inert","")'),
+    "F-06 openCart/closeCart toggle drawer inert");
+  const adminCss = cssFiles.filter((f) => f.startsWith("css/admin/")).map(read).join("\n");
+  assert(!/Kufi|Naskh/.test(adminCss) && adminCss.includes('"Noto Sans Arabic","IBM Plex Sans"'),
+    "F-06 admin CSS uses DESIGN-LOCK fonts (loaded in admin.html)");
+  assert(read("admin.html").includes("Noto+Sans+Arabic") && read("admin.html").includes("IBM+Plex+Sans"),
+    "F-06 admin.html loads the locked fonts");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL PASSED");
 if (fail) process.exit(1);
 /* chain admin suite */

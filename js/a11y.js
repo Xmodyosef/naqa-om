@@ -61,7 +61,7 @@
     else {
       var o = $("#overlay"), d = $("#drawer");
       if (o) o.classList.add("show");
-      if (d) d.classList.add("show");
+      if (d) { d.classList.add("show"); d.removeAttribute("inert"); }
     }
     document.body.classList.add("drawer-open");
     var drawer = $("#drawer");
@@ -82,7 +82,7 @@
     else {
       var o = $("#overlay"), d = $("#drawer");
       if (o) o.classList.remove("show");
-      if (d) d.classList.remove("show");
+      if (d) { d.classList.remove("show"); d.setAttribute("inert", ""); }
     }
     document.body.classList.remove("drawer-open");
     var drawer = $("#drawer");

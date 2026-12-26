@@ -105,6 +105,28 @@ assert(!cartTestCtx.cartQtyAllowed({stock:3}, 4), "cart quantity rejects stock o
 assert(cartTestCtx.cartQtyAllowed({stock:25}, 20), "cart quantity accepts the 20-item cap");
 assert(!cartTestCtx.cartQtyAllowed({stock:25}, 21), "cart quantity rejects above 20 items");
 assert(!cartTestCtx.cartQtyAllowed({stock:0}, 1), "cart quantity rejects zero stock");
+/* F-08: 20-per-product cap applies to the row total at add time */
+{
+  cartTestCtx.cart = [{ id: 1, qty: 15 }];
+  assert(cartTestCtx.cartAddQty(1, 20, { stock: 99 }) === 5, "F-08 add capped to row total 20 (15 in cart + add 20 -> 5)");
+  cartTestCtx.cart = [{ id: 1, qty: 20 }];
+  assert(cartTestCtx.cartAddQty(1, 1, { stock: 99 }) === 0, "F-08 add at cap 20 adds nothing");
+  cartTestCtx.cart = [{ id: 1, qty: 18 }];
+  assert(cartTestCtx.cartAddQty(1, 5, { stock: 19 }) === 1, "F-08 stock cap still binds below 20");
+  cartTestCtx.cart = [];
+  assert(cartTestCtx.cartAddQty(1, 3, {}) === 3, "F-08 normal add unchanged");
+  assert(read("js/sheet/carousel.js").includes("it.qty>=20"), "F-08 sheet +1 respects 20 cap");
+}
+/* F-08: store ui AR/EN key parity + T() never returns undefined */
+{
+  const core = read("js/core.js");
+  const uiSrc = core.slice(core.indexOf("const ui=") + 9, core.indexOf("const catLabel")).trim().replace(/;$/, "");
+  const ui = vm.runInNewContext("(" + uiSrc + ")");
+  const arK = Object.keys(ui.ar), enK = Object.keys(ui.en);
+  assert(arK.length === enK.length && arK.every((k) => k in ui.en), "F-08 store ui AR/EN key parity (" + arK.length + " keys)");
+  assert(["coAreaFind", "coAreaFindPh", "coPlace", "coPlacePh"].every((k) => ui.en[k]), "F-08 checkout area keys exist in EN");
+  assert(core.includes('ui.ar[k]!=null?ui.ar[k]:""'), "F-08 T() falls back instead of undefined");
+}
 
 assert(read("js/core.js").includes("function siteBasePath"), "siteBasePath defined");
 assert(

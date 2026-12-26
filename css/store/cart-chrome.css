@@ -14,10 +14,10 @@
 .overlay{position:fixed;inset:0;background:rgba(20,12,10,.35);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
 .overlay.show{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(400px,92vw);background:var(--card);color:var(--fg);
-  z-index:90;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column}
+  z-index:90;transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;display:flex;flex-direction:column}
 html[dir="ltr"] .drawer{transform:translateX(-105%)}
 html[dir="rtl"] .drawer{transform:translateX(105%)}
-html[dir="rtl"] .drawer.show,html[dir="ltr"] .drawer.show,.drawer.show{transform:translateX(0)!important;z-index:220}
+html[dir="rtl"] .drawer.show,html[dir="ltr"] .drawer.show,.drawer.show{transform:translateX(0)!important;z-index:220;visibility:visible;transition:transform .25s ease}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
 .drawer-body{flex:1;overflow:auto;padding:12px 16px;-webkit-overflow-scrolling:touch}
 .cart-item{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -309,6 +309,8 @@ html[data-theme="night"] .cats-panel .cats-tile .c-em{ background:#221c19; }
   .brands-panel-grid{ grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
 }
 .brands-tile{
+  min-height: 0 !important; /* F-06: was gated by broken selector list */
+  overflow: hidden !important;
   min-width: 0 !important;
   padding: 12px 8px 10px !important;
   gap: 6px !important;
@@ -484,12 +486,8 @@ html[data-theme="night"] .dock{
   padding-bottom: 0 !important;
   background: #fdf8f6 !important;
 }
-html[data-theme="night"] .brands-panel,
-html[data-theme="night"] .cats-panel,
-
-.brands-panel-body{
-  padding-bottom: 16px !important;
-}
+/* F-06: a broken selector list here merged night panels into body padding;
+   night panel background is set above/below, body padding in the later rule */
 /* body space for dock only — single consistent gap */
 html body{
   padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
@@ -507,16 +505,9 @@ body.sections-open .dock{
   visibility: visible !important;
   transform: none !important;
 }
-/* keep hide only under product sheet / checkout / drawer / quiz */
-body.sheet-open .dock,
-body.modal-open .dock,
-body.drawer-open .dock,
-
+/* F-06: dock hide under sheet/modal/drawer/quiz lives in the earlier rule;
+   a broken selector list here gated .brands-tile on those states (merged above) */
 /* brand name fit inside tile box */
-.brands-tile{
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
 .brands-tile .b-name{
   font-size: clamp(0.58rem, 2.3vw, 0.72rem) !important;
   line-height: 1.2 !important;

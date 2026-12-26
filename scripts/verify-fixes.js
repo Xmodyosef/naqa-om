@@ -13,6 +13,30 @@ const assert = (c, m) => {
   } else console.log("PASS", m);
 };
 
+// F-06: broken CSS selector lists, focusable closed drawer, admin fonts.
+{
+  const cssFiles = [];
+  for (const dir of ["css/store", "css/admin"])
+    for (const f of fs.readdirSync(path.join(root, dir)))
+      if (f.endsWith(".css")) cssFiles.push(dir + "/" + f);
+  const broken = cssFiles.filter((f) => /,\s*\n\s*(\n|\/\*)/.test(read(f)));
+  assert(broken.length === 0, "F-06 no selector list ends in comma+blank/comment (" + broken.join(",") + ")");
+  const cc = read("css/store/cart-chrome.css");
+  assert(cc.includes("padding: 12px 14px 20px !important"), "F-06 brands-panel-body padding from its own rule");
+  assert(/\.brands-tile\{[^}]*min-height: 0 !important;[^}]*overflow: hidden !important/.test(cc), "F-06 brands-tile min-height/overflow unconditional");
+  assert(/\.drawer\{[^}]*visibility:hidden/.test(cc) && /\.drawer\.show\{[^}]*visibility:visible/.test(cc),
+    "F-06 closed drawer visibility:hidden, open visible");
+  assert(read("index.html").includes('aria-labelledby="cartTitle" inert'), "F-06 drawer starts inert");
+  const cartJs = read("js/cart.js");
+  assert(cartJs.includes('removeAttribute("inert")') && cartJs.includes('setAttribute("inert","")'),
+    "F-06 openCart/closeCart toggle drawer inert");
+  const adminCss = cssFiles.filter((f) => f.startsWith("css/admin/")).map(read).join("\n");
+  assert(!/Kufi|Naskh/.test(adminCss) && adminCss.includes('"Noto Sans Arabic","IBM Plex Sans"'),
+    "F-06 admin CSS uses DESIGN-LOCK fonts (loaded in admin.html)");
+  assert(read("admin.html").includes("Noto+Sans+Arabic") && read("admin.html").includes("IBM+Plex+Sans"),
+    "F-06 admin.html loads the locked fonts");
+}
+
 assert(read("js/core.js").includes("function naqaSelectCategory") && read("js/core.js").includes("naqaSafeDecode"), "W-27 unified nav/category/decode helpers");
 assert(!read("js/app.js").includes("history.pushState") && !read("js/features/catalogs.js").includes("history.pushState"), "W-27 no direct history calls outside core");
 assert(read("js/render/main.js").includes("naqaDigits") && read("js/render/main.js").includes("brandN === nq"), "W-26 search: Eastern digits + brand AND");
@@ -81,6 +105,28 @@ assert(!cartTestCtx.cartQtyAllowed({stock:3}, 4), "cart quantity rejects stock o
 assert(cartTestCtx.cartQtyAllowed({stock:25}, 20), "cart quantity accepts the 20-item cap");
 assert(!cartTestCtx.cartQtyAllowed({stock:25}, 21), "cart quantity rejects above 20 items");
 assert(!cartTestCtx.cartQtyAllowed({stock:0}, 1), "cart quantity rejects zero stock");
+/* F-08: 20-per-product cap applies to the row total at add time */
+{
+  cartTestCtx.cart = [{ id: 1, qty: 15 }];
+  assert(cartTestCtx.cartAddQty(1, 20, { stock: 99 }) === 5, "F-08 add capped to row total 20 (15 in cart + add 20 -> 5)");
+  cartTestCtx.cart = [{ id: 1, qty: 20 }];
+  assert(cartTestCtx.cartAddQty(1, 1, { stock: 99 }) === 0, "F-08 add at cap 20 adds nothing");
+  cartTestCtx.cart = [{ id: 1, qty: 18 }];
+  assert(cartTestCtx.cartAddQty(1, 5, { stock: 19 }) === 1, "F-08 stock cap still binds below 20");
+  cartTestCtx.cart = [];
+  assert(cartTestCtx.cartAddQty(1, 3, {}) === 3, "F-08 normal add unchanged");
+  assert(read("js/sheet/carousel.js").includes("it.qty>=20"), "F-08 sheet +1 respects 20 cap");
+}
+/* F-08: store ui AR/EN key parity + T() never returns undefined */
+{
+  const core = read("js/core.js");
+  const uiSrc = core.slice(core.indexOf("const ui=") + 9, core.indexOf("const catLabel")).trim().replace(/;$/, "");
+  const ui = vm.runInNewContext("(" + uiSrc + ")");
+  const arK = Object.keys(ui.ar), enK = Object.keys(ui.en);
+  assert(arK.length === enK.length && arK.every((k) => k in ui.en), "F-08 store ui AR/EN key parity (" + arK.length + " keys)");
+  assert(["coAreaFind", "coAreaFindPh", "coPlace", "coPlacePh"].every((k) => ui.en[k]), "F-08 checkout area keys exist in EN");
+  assert(core.includes('ui.ar[k]!=null?ui.ar[k]:""'), "F-08 T() falls back instead of undefined");
+}
 
 assert(read("js/core.js").includes("function siteBasePath"), "siteBasePath defined");
 assert(
@@ -151,6 +197,24 @@ assert(heroIndex.includes('rel="preload" as="image" href="media/products/p' + he
   "hero LCP preload matches first slide center product");
 assert(/mix-blend-mode:multiply/.test(heroIndex) && /section-banner-disc/.test(heroSource),
   "editorial hero: multiply stage + gold discount disc");
+// F-10: non-public root pages carry meta noindex (robots.txt sits under a
+// subpath crawlers never read, so the meta tag is the real control);
+// public pages stay indexable; sitemap lists only public canonical URLs.
+{
+  const noindexPages = ["admin.html", "order.html", "panel.html", "clear-cache.html", "store.html", "404.html"];
+  const missing = noindexPages.filter(f => !/<meta name="robots" content="noindex, nofollow" \/>/.test(read(f)));
+  if (missing.length) console.error("F-10 missing noindex:", missing.join(", "));
+  assert(missing.length === 0, "F-10 non-public root pages carry meta noindex,nofollow (" + noindexPages.length + " pages)");
+  assert(!read("index.html").includes("noindex"), "F-10 index.html stays indexable (no noindex)");
+  const sm = read("sitemap.xml");
+  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const badLocs = locs.filter(u => !u.startsWith("https://xmodyosef.github.io/naqa-om/") || /(admin|order|panel|clear-cache|store|404)\.html/.test(u));
+  if (badLocs.length) console.error("F-10 bad sitemap locs:", badLocs.slice(0, 5).join(", "));
+  assert(locs.length >= 200 && badLocs.length === 0, "F-10 sitemap lists only public github.io/naqa-om URLs (" + locs.length + " locs)");
+  const robots = read("robots.txt");
+  assert(robots.includes("Disallow: /naqa-om/admin.html") && robots.includes("do NOT read it") && robots.includes("Sitemap: https://xmodyosef.github.io/naqa-om/sitemap.xml"), "F-10 robots paths match subpath and its limit is documented");
+}
+
 assert(read("index.html").includes('id="naqa-hero-v2"'), "hero v2 responsive styling is loaded");
 const storeVer = read("version.txt").trim();
 assert(read("index.html").includes("hero-swipe.js?v=" + storeVer), "hero v2 cache key is current");
@@ -272,22 +336,24 @@ assert(read("scripts/build-seo-pages.js").includes("data/overrides.json"), "W-60
 }
 
 
-// F-10: non-public root pages carry meta noindex (robots.txt sits under a
-// subpath crawlers never read, so the meta tag is the real control);
-// public pages stay indexable; sitemap lists only public canonical URLs.
+// F-05: one WhatsApp source — changing the setting changes the built wa.me
+// link (checkout/footer/reviews read naqaWaNumber() at send time), invalid
+// values keep the current number, Oman-local 8 digits gain the country code.
 {
-  const noindexPages = ["admin.html", "order.html", "panel.html", "clear-cache.html", "store.html", "404.html"];
-  const missing = noindexPages.filter(f => !/<meta name="robots" content="noindex, nofollow" \/>/.test(read(f)));
-  if (missing.length) console.error("F-10 missing noindex:", missing.join(", "));
-  assert(missing.length === 0, "F-10 non-public root pages carry meta noindex,nofollow (" + noindexPages.length + " pages)");
-  assert(!read("index.html").includes("noindex"), "F-10 index.html stays indexable (no noindex)");
-  const sm = read("sitemap.xml");
-  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  const badLocs = locs.filter(u => !u.startsWith("https://xmodyosef.github.io/naqa-om/") || /(admin|order|panel|clear-cache|store|404)\.html/.test(u));
-  if (badLocs.length) console.error("F-10 bad sitemap locs:", badLocs.slice(0, 5).join(", "));
-  assert(locs.length >= 200 && badLocs.length === 0, "F-10 sitemap lists only public github.io/naqa-om URLs (" + locs.length + " locs)");
-  const robots = read("robots.txt");
-  assert(robots.includes("Disallow: /naqa-om/admin.html") && robots.includes("do NOT read it") && robots.includes("Sitemap: https://xmodyosef.github.io/naqa-om/sitemap.xml"), "F-10 robots paths match subpath and its limit is documented");
+  const ctx = {};
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read("js/config.js"), ctx);
+  const before = "https://wa.me/" + ctx.naqaWaNumber();
+  assert(/^https:\/\/wa\.me\/\d{9,15}$/.test(before), "F-05 default wa.me link builds from config");
+  ctx.naqaSetWaNumber("+968 9000 0000");
+  assert("https://wa.me/" + ctx.naqaWaNumber() === "https://wa.me/96890000000", "F-05 setting change changes built wa.me link");
+  assert(ctx.naqaSetWaNumber("not-a-number") === "" && ctx.naqaWaNumber() === "96890000000", "F-05 invalid setting keeps current number");
+  assert(ctx.naqaNormalizeWa("90000001") === "96890000001", "F-05 Oman-local number gains country code");
+  assert(ctx.naqaNormalizeWa("0096890000002") === "96890000002", "F-05 00-prefix normalized");
+  const readers = ["js/cart.js", "js/app.js", "js/features/reviews.js"].map(read).join("\n");
+  assert(!/wa\.me\/"\s*\+\s*WA_NUMBER/.test(readers) && readers.includes("naqaWaNumber()"), "F-05 checkout/footer/reviews read the single source, never the bare constant");
+  assert(read("js/store-cloud-boot.js").includes("naqaSetWaNumber"), "F-05 cloud store settings write through the single source");
 }
 
 console.log(fail ? "\nFAILED " + fail : "\nALL PASSED");

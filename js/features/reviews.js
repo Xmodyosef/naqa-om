@@ -188,7 +188,7 @@ function reviewThanks(sendBtn, el, en, stars){
   }
 }
 function reviewOpenWa(p, en, stars, name, text){
-  var n = (typeof WA_NUMBER !== "undefined") ? WA_NUMBER : "96879088349";
+  var n = (typeof naqaWaNumber === "function") ? naqaWaNumber() : "";
   var body = (en ? "Naqa review" : "تقييم نقاء") + "\n"
     + (p.sku || "") + " · " + pname(p) + "\n"
     + "★".repeat(stars) + " " + stars + "/5\n"

@@ -1501,6 +1501,9 @@
     if (list._naqaProdChange) {
       try { list.removeEventListener("change", list._naqaProdChange, true); } catch (e3) {}
     }
+    if (list._naqaProdFocus) {
+      try { list.removeEventListener("focusout", list._naqaProdFocus, true); } catch (e4) {}
+    }
     function listStop(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -1588,13 +1591,16 @@
     list._naqaProdChange = onListChange;
     list.addEventListener("click", onListClick, true);
     list.addEventListener("change", onListChange, true);
-    /* blur-save for number fields (mobile keyboards) */
-    list.addEventListener("focusout", function (e) {
+    /* blur-save for number fields (mobile keyboards); F-08: keep the
+       handler ref and remove it above so repaints don't stack listeners. */
+    function onListFocusOut(e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
       if (t.getAttribute("data-qk-price") != null) A.quickSaveField(t.getAttribute("data-qk-price"), "price", t.value);
       if (t.getAttribute("data-qk-stock") != null) A.quickSaveField(t.getAttribute("data-qk-stock"), "stock", t.value);
-    }, true);
+    }
+    list._naqaProdFocus = onListFocusOut;
+    list.addEventListener("focusout", onListFocusOut, true);
     list._naqaProdBound = true;
   };
 

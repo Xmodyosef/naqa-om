@@ -23,6 +23,37 @@ function read(rel) {
   return fs.readFileSync(path.join(root, rel), "utf8");
 }
 
+// F-07 lockfile sync gate: package-lock.json must cover every direct
+// dependency in package.json at the pinned version, or `npm ci` breaks
+// (and with it the documented install path for the orders backup export).
+// The old lock held only the terser tree; firebase-admin was missing.
+{
+  const pkg = JSON.parse(read("package.json"));
+  const lock = JSON.parse(read("package-lock.json"));
+  const pkgs = lock.packages || {};
+  const rootEntry = pkgs[""] || {};
+  const declared = Object.assign({}, pkg.dependencies, pkg.devDependencies);
+  const lockedRoot = Object.assign({}, rootEntry.dependencies, rootEntry.devDependencies);
+  const problems = [];
+  for (const name of Object.keys(declared)) {
+    if (lockedRoot[name] !== declared[name]) problems.push(name + " root spec " + lockedRoot[name] + " != " + declared[name]);
+    const entry = pkgs["node_modules/" + name];
+    if (!entry) problems.push(name + " missing from lock");
+    else if (/^\d+\.\d+\.\d+$/.test(declared[name]) && entry.version !== declared[name]) {
+      problems.push(name + " locked " + entry.version + " != pinned " + declared[name]);
+    }
+  }
+  for (const name of Object.keys(lockedRoot)) {
+    if (!(name in declared)) problems.push(name + " in lock root but not package.json");
+  }
+  for (const key of Object.keys(pkgs)) {
+    if (key && (!pkgs[key].version || !pkgs[key].resolved || !pkgs[key].integrity)) problems.push(key + " lacks version/resolved/integrity");
+  }
+  assert(problems.length === 0,
+    "F-07 lockfile in sync with package.json (" + Object.keys(pkgs).length + " lock entries)" +
+    (problems.length ? " — " + problems.slice(0, 6).join("; ") : ""));
+}
+
 /* --- reviews.json: no PII keys, ever --- */
 let reviews = null;
 try {
@@ -91,6 +122,43 @@ if (Array.isArray(products)) {
   }
   assert(missing.length === 0, "every referenced product image exists on disk (" + imageRefs + " refs)" + (missing.length ? " — missing: " + missing.slice(0, 10).join(", ") : ""));
   assert(sharedPrimary.length === 0, "no two products share a primary image" + (sharedPrimary.length ? " — shared: " + sharedPrimary.slice(0, 10).join(", ") : ""));
+  // F-04: no image file may be referenced by two products, and no two
+  // products may carry byte-identical gallery content under different
+  // filenames. The allowlisted groups below are pre-existing identical
+  // shots shared across shade siblings of one line (found by the
+  // 2026-12-26 audit, outside F-04 scope; owner content review pending)
+  // — any NEW identical-hash group fails.
+  const HASH_DUP_ALLOWED = new Set([
+    "p128_1.webp,p134_1.webp,p135_1.webp,p136_1.webp",
+    "p153_3.webp,p155_3.webp",
+    "p163_1.webp,p164_1.webp",
+    "p197_3.webp,p82_3.webp,p88_3.webp",
+    "p307_1.webp,p308_1.webp",
+    "p71_1.webp,p72_1.webp",
+    "p73_2.webp,p75_2.webp",
+  ].map((g) => g.split(",").sort().join(",")));
+  const fileOwner = new Map();
+  const sharedFile = [];
+  const hashFiles = new Map();
+  const crypto = require("crypto");
+  for (const p of products) {
+    for (const img of (Array.isArray(p.imgs) ? p.imgs.filter(Boolean) : [])) {
+      if (fileOwner.has(img) && fileOwner.get(img) !== p.id) sharedFile.push(img + " (products " + fileOwner.get(img) + " and " + p.id + ")");
+      else fileOwner.set(img, p.id);
+      const abs = path.join(root, img);
+      if (fs.existsSync(abs)) {
+        const h = crypto.createHash("sha256").update(fs.readFileSync(abs)).digest("hex");
+        if (!hashFiles.has(h)) hashFiles.set(h, new Set());
+        hashFiles.get(h).add(path.basename(img));
+      }
+    }
+  }
+  assert(sharedFile.length === 0, "no image file is referenced by two products (F-04)" + (sharedFile.length ? " — shared: " + sharedFile.slice(0, 10).join(", ") : ""));
+  const hashDups = [...hashFiles.values()]
+    .filter((set) => set.size > 1)
+    .map((set) => [...set].sort().join(","))
+    .filter((g) => !HASH_DUP_ALLOWED.has(g));
+  assert(hashDups.length === 0, "no identical-hash gallery content across products beyond documented shade-sibling groups (F-04)" + (hashDups.length ? " — dups: " + hashDups.slice(0, 10).join(" | ") : ""));
 }
 
 /* --- generated bundles present --- */
@@ -201,10 +269,11 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
       if ("was" in p && (!money(p.was) || !(p.was > p.price))) moneyBad.push(tag + " was=" + p.was);
       if (Array.isArray(p.imgs)) {
         if (p.imgs[0] !== "media/products/p" + p.id + "_0.webp") imgBad.push(tag + " primary=" + p.imgs[0]);
-        // Gallery entries may reference a sibling product's shots (e.g.
-        // id=203 reuses p202 gallery); the primary must stay its own.
+        // F-04: every gallery entry must be the product's OWN file
+        // (p{id}_*). A shifted gallery once showed 20 products another
+        // product's shots while primaries stayed correct.
         for (const im of p.imgs) {
-          if (typeof im !== "string" || !/^media\/products\/p\d+_\d+\.webp$/.test(im)) imgBad.push(tag + " img=" + im);
+          if (typeof im !== "string" || !new RegExp("^media/products/p" + p.id + "_\\d+\\.webp$").test(im)) imgBad.push(tag + " img=" + im);
         }
       }
     }
@@ -222,6 +291,7 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
     const OV_ALLOWED = new Set(["_new", "_del", "brand", "cat", "sku", "price", "was", "stock", "imgs", "removedImgs", "nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "em", "hot", "hidden", "taxMode", "taxCustom", "updatedAt"]);
     const byId = new Map(products.map((p) => [String(p.id), p]));
     const ovBad = [];
+    const priceDiffBad = [];
     for (const [id, o] of Object.entries(ov)) {
       const tag = "ov id=" + id;
       if (!o || typeof o !== "object" || Array.isArray(o)) { ovBad.push(tag + " not-object"); continue; }
@@ -229,6 +299,13 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
       const base = byId.get(id);
       if (!base && o._del !== true && o._new !== true) ovBad.push(tag + " unknown product");
       if ("price" in o && !money(Number(o.price))) ovBad.push(tag + " price=" + o.price);
+      // F-03: an override price that differs from the catalog is a hidden
+      // discount unless it carries its own was>price documenting it.
+      // Catalog price+was is the single source of truth for discounts.
+      if (base && "price" in o && Number(o.price) !== Number(base.price)
+          && !("was" in o && money(Number(o.was)) && Number(o.was) > Number(o.price))) {
+        priceDiffBad.push(tag + " price=" + o.price + " catalog=" + base.price + " no was");
+      }
       if ("was" in o) {
         const finalPrice = "price" in o ? Number(o.price) : base && base.price;
         if (!money(Number(o.was)) || !(Number(o.was) > finalPrice)) ovBad.push(tag + " was=" + o.was);
@@ -251,6 +328,7 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
       if ("updatedAt" in o && !(Number(o.updatedAt) >= 0)) ovBad.push(tag + " updatedAt=" + o.updatedAt);
     }
     assert(ovBad.length === 0, "schema overrides contract (" + Object.keys(ov).length + " entries)" + (ovBad.length ? " — " + cap(ovBad) : ""));
+    assert(priceDiffBad.length === 0, "F-03 no undocumented override price differs from catalog (discount needs was)" + (priceDiffBad.length ? " — " + cap(priceDiffBad) : ""));
   }
 }
 
@@ -292,6 +370,30 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
   const idx = read("docs/CODE-INDEX.md");
   const missing = audit.STORE_SCOPE.filter((f) => !idx.includes(f));
   assert(missing.length === 0, "R-A CODE-INDEX lists every store-scope file" + (missing.length ? " — missing: " + missing.join(", ") : ""));
+}
+
+/* --- F-09: AR/EN name size numbers must agree ---
+   The audit found three products whose Arabic and English names stated
+   different sizes (170: 15مل/50ml, 8: 50مل/55g, 91: 10مل/30ml). Compare
+   the set of size numbers (unit-adjacent: مل/ج vs ml/g) in both names;
+   a product sized in only one language is skipped, and g-vs-ml with the
+   same number is tolerated (cream labelling varies). */
+{
+  const sizeNums = (s, re) => [...new Set([...String(s || "").matchAll(re)].map((m) => String(Number(m[1]))))].sort();
+  const arRe = /(\d+(?:\.\d+)?)\s*(?:مل|ج)(?![\u0600-\u06FF])/g;
+  const enRe = /(\d+(?:\.\d+)?)\s*(?:ml|g)\b/gi;
+  let compared = 0;
+  const sizeBad = [];
+  for (const p of products || []) {
+    const ar = sizeNums(p.nameAr, arRe);
+    const en = sizeNums(p.nameEn, enRe);
+    if (!ar.length || !en.length) continue;
+    compared++;
+    if (ar.join(",") !== en.join(",")) sizeBad.push("id=" + p.id + " ar=" + ar.join("/") + " en=" + en.join("/"));
+  }
+  assert(sizeBad.length === 0,
+    "F-09 AR/EN name size numbers agree (" + compared + " products sized in both names)" +
+    (sizeBad.length ? " — mismatch: " + sizeBad.join("; ") : ""));
 }
 
 if (failures) {

@@ -372,6 +372,30 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
   assert(missing.length === 0, "R-A CODE-INDEX lists every store-scope file" + (missing.length ? " — missing: " + missing.join(", ") : ""));
 }
 
+/* --- F-09: AR/EN name size numbers must agree ---
+   The audit found three products whose Arabic and English names stated
+   different sizes (170: 15مل/50ml, 8: 50مل/55g, 91: 10مل/30ml). Compare
+   the set of size numbers (unit-adjacent: مل/ج vs ml/g) in both names;
+   a product sized in only one language is skipped, and g-vs-ml with the
+   same number is tolerated (cream labelling varies). */
+{
+  const sizeNums = (s, re) => [...new Set([...String(s || "").matchAll(re)].map((m) => String(Number(m[1]))))].sort();
+  const arRe = /(\d+(?:\.\d+)?)\s*(?:مل|ج)(?![\u0600-\u06FF])/g;
+  const enRe = /(\d+(?:\.\d+)?)\s*(?:ml|g)\b/gi;
+  let compared = 0;
+  const sizeBad = [];
+  for (const p of products || []) {
+    const ar = sizeNums(p.nameAr, arRe);
+    const en = sizeNums(p.nameEn, enRe);
+    if (!ar.length || !en.length) continue;
+    compared++;
+    if (ar.join(",") !== en.join(",")) sizeBad.push("id=" + p.id + " ar=" + ar.join("/") + " en=" + en.join("/"));
+  }
+  assert(sizeBad.length === 0,
+    "F-09 AR/EN name size numbers agree (" + compared + " products sized in both names)" +
+    (sizeBad.length ? " — mismatch: " + sizeBad.join("; ") : ""));
+}
+
 if (failures) {
   console.log("\nDATA CHECKS FAILED: " + failures);
   process.exit(1);

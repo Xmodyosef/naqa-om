@@ -61,9 +61,9 @@ window.NAQA_PRODUCTS.push(
     "media/products/p91_4.webp"
   ],
   "nameAr": "كريم العين نومبوزين رقم 9 بالريتينول لشد منطقة اسفل العين - 10مل",
-  "nameEn": "Numbuzin No.9 Retinol Intense Eye Cream - 30ml",
+  "nameEn": "Numbuzin No.9 Retinol Intense Eye Cream - 10ml",
   "descAr": "كريم العين نومبوزين رقم 9 بالريتينول لشد منطقة اسفل… من Numbuzin. نظرة أهدأ مع الانتظام، مع حضور ريتينويد لـملمس أنعم ومظهر خطوط أدق. الحجم ≈ 10 مل. يناسب محيط العين الحساس. خزّنيها في مكان معتدل وأغلقي الغطاء.",
-  "descEn": "Numbuzin No.9 Retinol Intense Eye Cream by Numbuzin. A calmer look with steady use, with retinoid care for smoother texture and a softer look of fine lines. Size ≈ 30 ml. Suits sensitive eye area. Keep it cool-ish and cap it tight.",
+  "descEn": "Numbuzin No.9 Retinol Intense Eye Cream by Numbuzin. A calmer look with steady use, with retinoid care for smoother texture and a softer look of fine lines. Size ≈ 10 ml. Suits sensitive eye area. Keep it cool-ish and cap it tight.",
   "useAr": "١) لا تقتربي من خط الرموش.\n٢) للرولر: مرّري من الداخل للخارج.\n٣) توقفي عند اللسع المستمر.\n٤) SPF نهاراً حول العين أيضاً.",
   "useEn": "1) Keep off the lash line.\n2) Roller: glide inner to outer.\n3) Stop if stinging persists.\n4) Daytime SPF around eyes too.",
   "skinAr": "محيط العين الحساس",

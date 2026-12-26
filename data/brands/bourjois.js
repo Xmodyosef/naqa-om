@@ -198,8 +198,8 @@ window.NAQA_PRODUCTS.push(
   "imgs": [
     "media/products/p281_0.webp"
   ],
-  "nameAr": "برجواز فاونديشن هيلثي ميكس مضاد للإرهاق",
-  "nameEn": "Bourjois Healthy Mix Anti-Fatigue Foundation",
+  "nameAr": "برجواز فاونديشن هيلثي ميكس مضاد للإرهاق — 51.2W فانيليا ذهبية",
+  "nameEn": "Bourjois Healthy Mix Anti-Fatigue Foundation 51.2W Golden Vanilla",
   "descAr": "Bourjois × عناية يومية: برجواز فاونديشن هيلثي ميكس مضاد للإرهاق. يُركّز على راحة الاستخدام. الملمس: أساس هادئ للمكياج. كل أنواع البشرة. الجمال الأهدأ يأتي من روتين قصير ثابت.",
   "descEn": "Bourjois for daily care: Bourjois Healthy Mix Anti. Comfort-first use. Feel: a calm base for makeup. All skin types. Quiet beauty loves a short, steady routine.",
   "useAr": "١) بشرة مرطّبة، وبرايمر إن رغبتِ.\n٢) كمية صغيرة من المنتصف للخارج.\n٣) ادمجي الحواف جيداً.\n٤) ثبّتي المناطق الدهنية فقط.",

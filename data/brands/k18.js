@@ -15,9 +15,9 @@ window.NAQA_PRODUCTS.push(
     "media/products/p170_3.webp"
   ],
   "nameAr": "ماسك كيه 18 ليف إن لإصلاح الشعر الجزيئي المتقدم - 15مل",
-  "nameEn": "K18 Leave-in Molecular Repair Hair Mask - 50ml",
+  "nameEn": "K18 Leave-in Molecular Repair Hair Mask - 15ml",
   "descAr": "ماسك كيه 18 ليف إن لإصلاح الشعر الجزيئي المتقدم من K18. شعر أطرى بعد الشطف. الحجم ≈ 15 مل. يناسب مرة أسبوعياً غالباً. أي لسع مستمر؟ خفّفي أو راجعي مختصاً.",
-  "descEn": "K18 Leave by K18. Softer hair after rinsing. Size ≈ 50 ml. Suits usually once a week. Ongoing sting? Ease off or ask a pro.",
+  "descEn": "K18 Leave by K18. Softer hair after rinsing. Size ≈ 15 ml. Suits usually once a week. Ongoing sting? Ease off or ask a pro.",
   "useAr": "١) بعد الشامبو على شعر مبلل.\n٢) وزّعي على الأطوال والأطراف.\n٣) اتركيه حسب العبوة (٥–١٠ دقائق غالباً).\n٤) اشطفي جيداً، مرة أسبوعياً.",
   "useEn": "1) After shampoo, on wet hair.\n2) Spread over lengths and ends.\n3) Leave as labeled (often 5–10 minutes).\n4) Rinse well; once a week.",
   "skinAr": "مرة أسبوعياً غالباً",

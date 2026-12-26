@@ -200,5 +200,54 @@ assert(cloudOrdersJs.includes('"too_large"') || cloudOrdersJs.includes("'too_lar
 }
 
 
+
+// 15) F-02: save-link import reprices from the catalog, never trusts the link
+["o_waImportDone", "o_waImportNone", "o_waImportWarn", "o_importPriceFlag"].forEach((k) => {
+  assert(k in ar && k in en, "F-02 import dict key both langs " + k);
+});
+{
+  const sandbox = {
+    document: { getElementById: () => null },
+    localStorage: { getItem: () => "[]", setItem: () => {} },
+    console, setTimeout, clearTimeout, atob, btoa, escape, unescape,
+    DELIVERY_FEE: 2, COD_FEE: 1.5, FREE_SHIP_MIN: 30, VAT_RATE: 0.05, ORDERS_CAP: 2000
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  sandbox.NaqaAdmin = {
+    products: [
+      { id: 2, sku: "S2", nameAr: "P2ar", nameEn: "P2", price: 5.7, taxMode: "vat5" },
+      { id: 9, sku: "S9", nameAr: "P9ar", nameEn: "P9", price: 40, taxMode: "exempt" }
+    ],
+    overrides: { "2": { price: 3 } },
+    lang: "ar", orders: [],
+    merged: (prod) => Object.assign({}, prod, sandbox.NaqaAdmin.overrides[String(prod.id)] || {}),
+    t: (k) => (k === "o_importPriceFlag" ? "FLAG" : k),
+    normalizeStatus: (st) => st || "new",
+    saveOrders: () => {}
+  };
+  vm.runInContext(cloudOrdersJs, sandbox);
+  const A = sandbox.NaqaAdmin;
+  const link = (o) => "order.html#" + Buffer.from(JSON.stringify(o), "utf8").toString("base64");
+  // tampered link: claimed 0.1 x99, total 1 -> repriced to override 3, qty capped 20
+  const bad = A.orderFromSaveLink(link({ id: "NQ-T", n: "x", p: "91234567", pay: "cod", del: 0, cod: 0, sub: 9.9, tot: 1, its: [{ i: 2, q: 99, pr: 0.1, s: "S2" }] }));
+  assert(bad.items[0].price === 3, "F-02 tampered line repriced from catalog+override");
+  assert(bad.items[0].qty === 20, "F-02 qty capped at 20");
+  assert(bad.subtotal === 60 && bad.total === 61.5, "F-02 totals recomputed, claimed total ignored");
+  assert(bad.importWarnings.includes("price") && bad.importWarnings.includes("total"), "F-02 mismatch flagged on order");
+  assert(bad.claimedTotal === 1 && bad.note.includes("FLAG"), "F-02 claimed total kept for review, note flagged");
+  // legit link at the override price passes untouched, no warnings
+  const ok = A.orderFromSaveLink(link({ id: "NQ-OK", n: "x", p: "91234567", pay: "cod", del: 2, cod: 1.5, sub: 6, tot: 9.5, its: [{ i: 2, q: 2, pr: 3, s: "S2" }] }));
+  assert(ok.total === 9.5 && !ok.importWarnings, "F-02 legit link imports clean");
+  // unknown product: claimed price never enters totals
+  const unk = A.orderFromSaveLink(link({ id: "NQ-U", n: "x", p: "91234567", pay: "transfer", del: 0, cod: 0, sub: 540, tot: 540, its: [{ i: 9, q: 1, pr: 40, s: "S9" }, { i: 999, q: 5, pr: 100, s: "ZZ" }] }));
+  assert(unk.items[1].price === 0 && unk.total === 40, "F-02 unknown item priced 0, excluded from total");
+  assert(unk.importWarnings.includes("unknown-item"), "F-02 unknown item flagged");
+  // import flow surfaces the warned count for the admin message
+  A.orders = [];
+  const n = A.importWhatsAppOrdersText(link({ id: "NQ-I", n: "y", p: "91234567", pay: "cod", tot: 1, sub: 1, its: [{ i: 2, q: 1, pr: 0.5 }] }));
+  assert(n === 1 && A._lastImportWarned === 1 && A.orders[0].total === 6.5, "F-02 import stores repriced total and warned count");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL ADMIN CHECKS PASSED");
 process.exit(fail ? 1 : 0);

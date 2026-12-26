@@ -1,31 +1,79 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /order.html
-Disallow: /panel.html
-Disallow: /js/admin/
-Disallow: /css/admin.css
-Disallow: /data/orders.json
+# Naqa store — https://xmodyosef.github.io/naqa-om/
+# IMPORTANT LIMIT: crawlers only read robots.txt from the HOST ROOT
+# (https://xmodyosef.github.io/robots.txt). This file is published under the
+# /naqa-om/ subpath, so search engines do NOT read it today and it blocks
+# nothing by itself. The real index control is the meta robots noindex tag
+# inside each non-public page (admin/order/panel/clear-cache/store/404),
+# plus submitting the sitemap manually in Google Search Console.
+# Rules below use full /naqa-om/ paths so they match this site if this file
+# is ever served from the host root. On a custom domain root, drop the
+# /naqa-om prefix. robots.txt is not a security control; admin stays
+# UID-gated in the app.
 
-# Common AI / answer crawlers (allow public catalog)
+User-agent: *
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
+Disallow: /naqa-om/css/admin.css
+Disallow: /naqa-om/data/orders.json
+
+# Common AI / answer crawlers (allow public catalog, same private areas)
 User-agent: GPTBot
-Allow: /
-Disallow: /admin.html
-Disallow: /js/admin/
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
 
 User-agent: ChatGPT-User
-Allow: /
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
 
 User-agent: Google-Extended
-Allow: /
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
 
 User-agent: anthropic-ai
-Allow: /
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
 
 User-agent: ClaudeBot
-Allow: /
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
 
 User-agent: PerplexityBot
-Allow: /
+Allow: /naqa-om/
+Disallow: /naqa-om/admin.html
+Disallow: /naqa-om/order.html
+Disallow: /naqa-om/panel.html
+Disallow: /naqa-om/clear-cache.html
+Disallow: /naqa-om/store.html
+Disallow: /naqa-om/js/admin/
 
 Sitemap: https://xmodyosef.github.io/naqa-om/sitemap.xml

@@ -271,6 +271,25 @@ assert(read("scripts/build-seo-pages.js").includes("data/overrides.json"), "W-60
   assert(bundles.includes("What if an item arrives damaged or wrong?") && bundles.includes("How long does delivery take?"), "FAQ returns+delivery EN copy");
 }
 
+
+// F-10: non-public root pages carry meta noindex (robots.txt sits under a
+// subpath crawlers never read, so the meta tag is the real control);
+// public pages stay indexable; sitemap lists only public canonical URLs.
+{
+  const noindexPages = ["admin.html", "order.html", "panel.html", "clear-cache.html", "store.html", "404.html"];
+  const missing = noindexPages.filter(f => !/<meta name="robots" content="noindex, nofollow" \/>/.test(read(f)));
+  if (missing.length) console.error("F-10 missing noindex:", missing.join(", "));
+  assert(missing.length === 0, "F-10 non-public root pages carry meta noindex,nofollow (" + noindexPages.length + " pages)");
+  assert(!read("index.html").includes("noindex"), "F-10 index.html stays indexable (no noindex)");
+  const sm = read("sitemap.xml");
+  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const badLocs = locs.filter(u => !u.startsWith("https://xmodyosef.github.io/naqa-om/") || /(admin|order|panel|clear-cache|store|404)\.html/.test(u));
+  if (badLocs.length) console.error("F-10 bad sitemap locs:", badLocs.slice(0, 5).join(", "));
+  assert(locs.length >= 200 && badLocs.length === 0, "F-10 sitemap lists only public github.io/naqa-om URLs (" + locs.length + " locs)");
+  const robots = read("robots.txt");
+  assert(robots.includes("Disallow: /naqa-om/admin.html") && robots.includes("do NOT read it") && robots.includes("Sitemap: https://xmodyosef.github.io/naqa-om/sitemap.xml"), "F-10 robots paths match subpath and its limit is documented");
+}
+
 console.log(fail ? "\nFAILED " + fail : "\nALL PASSED");
 if (fail) process.exit(1);
 /* chain admin suite */

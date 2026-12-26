@@ -67,7 +67,7 @@ JS source files: 63 · top-level functions: 583
 | scripts/stamp-version.js | 49 | — | — |
 | scripts/verify-admin.js | 205 | loadDict | NAQA_ADMIN_UIDS |
 | scripts/verify-data.js | 302 | assert, imagePresent, read | — |
-| scripts/verify-fixes.js | 282 | siteBasePath | — |
+| scripts/verify-fixes.js | 301 | siteBasePath | — |
 | scripts/verify-quality.js | 151 | charAtBugs, countCss, countJs, main, rel, runJson, walk | — |
 
 Run `node scripts/audit-pack.js` for sizes, duplicates, dead code, and hotspots.

@@ -13,9 +13,9 @@ window.NAQA_PRODUCTS.push(
     "media/products/p8_1.webp",
     "media/products/p8_2.webp"
   ],
-  "nameAr": "كريم ميديكيوب بالكبسولات الوردي بالكولاجين بي دي آر إن لشد ونضارة البشرة – 50مل",
+  "nameAr": "كريم ميديكيوب بالكبسولات الوردي بالكولاجين بي دي آر إن لشد ونضارة البشرة – 55ج",
   "nameEn": "Medicube PDRN Pink Collagen Capsule Cream - 55g",
-  "descAr": "كريم ميديكيوب بالكبسولات الوردي بالكولاجين بي دي آر…. قصة قصيرة: تنظيف/عناية/حماية حسب نوعه، وMedicube هنا لتسهيل اليوم. كريمي يغلّف بلطف. ببتيدات/كولاجين → مرونة ونضارة في المظهر. الحجم ≈ 50 مل. مساءً لمعظم الأنواع. انتظمي أسبوعين قبل الحكم النهائي.",
+  "descAr": "كريم ميديكيوب بالكبسولات الوردي بالكولاجين بي دي آر…. قصة قصيرة: تنظيف/عناية/حماية حسب نوعه، وMedicube هنا لتسهيل اليوم. كريمي يغلّف بلطف. ببتيدات/كولاجين → مرونة ونضارة في المظهر. الحجم ≈ 55 ج. مساءً لمعظم الأنواع. انتظمي أسبوعين قبل الحكم النهائي.",
   "descEn": "Medicube PDRN Pink Collagen Capsule Cream. Short story: cleanse, treat, or protect as labeled — Medicube keeps the day simple. Creamy wrap without a mask feel. Peptides/collagen support → a springier, fresher look. Size ≈ 55 g. Nights for most types. Give it two steady weeks before you decide.",
   "useAr": "١) بعد السيروم أو مباشرة بعد الغسول.\n٢) حبة بازيلاء للوجه + قليل للرقبة.\n٣) صباحاً SPF فوقه.\n٤) مساءً زيدي على الخدود الجافة.",
   "useEn": "1) After serum or right after cleanse.\n2) Pea-size for face + a little neck.\n3) SPF over it in the morning.\n4) Extra on dry cheeks at night.",

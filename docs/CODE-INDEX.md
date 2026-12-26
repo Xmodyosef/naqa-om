@@ -66,7 +66,7 @@ JS source files: 63 · top-level functions: 583
 | scripts/shorten-copy-apple.js | 159 | kind, patchFile, rewrite, shortName, sizeHint | NAQA_PRODUCTS |
 | scripts/stamp-version.js | 49 | — | — |
 | scripts/verify-admin.js | 254 | loadDict | NAQA_ADMIN_UIDS |
-| scripts/verify-data.js | 311 | assert, imagePresent, read | — |
+| scripts/verify-data.js | 302 | assert, imagePresent, read | — |
 | scripts/verify-fixes.js | 282 | siteBasePath | — |
 | scripts/verify-quality.js | 151 | charAtBugs, countCss, countJs, main, rel, runJson, walk | — |
 

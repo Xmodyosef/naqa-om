@@ -18,7 +18,7 @@ JS source files: 63 · top-level functions: 583
 | js/admin/buttons/products.js | 9 | — | — |
 | js/admin/buttons/reviews.js | 6 | — | — |
 | js/admin/buttons/settings.js | 6 | — | — |
-| js/admin/cloud-orders.js | 417 | — | — |
+| js/admin/cloud-orders.js | 554 | — | — |
 | js/admin/core.js | 802 | — | — |
 | js/admin/customers.js | 243 | — | — |
 | js/admin/dashboard.js | 195 | — | — |
@@ -28,7 +28,7 @@ JS source files: 63 · top-level functions: 583
 | js/admin/i18n/dict-ar.js | 7 | — | — |
 | js/admin/i18n/dict-en.js | 7 | — | — |
 | js/admin/load-modules.js | 90 | — | — |
-| js/admin/orders.js | 1299 | — | — |
+| js/admin/orders.js | 1307 | — | — |
 | js/admin/products.js | 1671 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 349 | — | — |
 | js/admin/settings.js | 561 | — | — |
@@ -65,8 +65,8 @@ JS source files: 63 · top-level functions: 583
 | scripts/merge-json.js | 44 | merge | — |
 | scripts/shorten-copy-apple.js | 159 | kind, patchFile, rewrite, shortName, sizeHint | NAQA_PRODUCTS |
 | scripts/stamp-version.js | 49 | — | — |
-| scripts/verify-admin.js | 205 | loadDict | NAQA_ADMIN_UIDS |
-| scripts/verify-data.js | 340 | assert, imagePresent, read | — |
+| scripts/verify-admin.js | 254 | loadDict | NAQA_ADMIN_UIDS |
+| scripts/verify-data.js | 302 | assert, imagePresent, read | — |
 | scripts/verify-fixes.js | 282 | siteBasePath | — |
 | scripts/verify-quality.js | 151 | charAtBugs, countCss, countJs, main, rel, runJson, walk | — |
 

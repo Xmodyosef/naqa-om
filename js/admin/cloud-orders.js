@@ -158,6 +158,8 @@
       vat: cloudOrderNum(o.vat),
       vatRate: cloudOrderNum(o.vatRate),
       stockDeducted: !!o.stockDeducted,
+      importWarnings: Array.isArray(o.importWarnings) ? o.importWarnings.slice(0, 10) : [],
+      claimedTotal: cloudOrderNum(o.claimedTotal),
       paymentStatus: cloudOrderStr(o.paymentStatus),
       updatedAt: cloudOrderUpdatedAt(o)
     };
@@ -242,45 +244,177 @@
     return text.split(/\n{2,}|──────+|══════+/).map(function (s) { return s.trim(); }).filter(Boolean);
   };
 
-  /* Structured path: decode the order.html# payload the store appends. */
-  function saveLinkStr(v) {
-    return v || "";
+  /* Structured path: decode the order.html# payload the store appends.
+     F-02: the link is customer-controlled (base64, not signed), so NOTHING
+     monetary in it is trusted. Every line is repriced from the admin catalog
+     (A.products + overrides via A.merged), fees/VAT are recomputed with the
+     store rules, and any mismatch is flagged on the order instead of being
+     accepted silently. Claimed values are kept for admin review only. */
+  var IMPORT_MAX_ITEMS = 40;
+  var IMPORT_MAX_QTY = 20;
+  function impStr(v, max) {
+    return String(v == null ? "" : v).trim().slice(0, max);
   }
-  function saveLinkNumOrNull(v) {
-    return v != null ? Number(v) : null;
+  function impRound3(n) {
+    return Math.round((Number(n) || 0) * 1000) / 1000;
   }
-  function saveLinkItem(x) {
-    var pr = Number(x.pr) || 0, q = Number(x.q) || 0;
+  function impCatalog() {
+    return Array.isArray(A.products) ? A.products : [];
+  }
+  function impFindProduct(x) {
+    var list = impCatalog();
+    var byId = null, bySku = null;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p) continue;
+      if (x.i != null && String(p.id) === String(x.i)) byId = p;
+      if (x.s && p.sku && String(p.sku) === String(x.s)) bySku = p;
+    }
+    return byId || bySku;
+  }
+  function impEffective(prod) {
+    return (prod && A.merged) ? A.merged(prod) : (prod || {});
+  }
+  function impQty(x, warn) {
+    var qty = Math.floor(Number(x.q));
+    if (!isFinite(qty) || qty < 1) { warn.push("qty"); return 1; }
+    if (qty > IMPORT_MAX_QTY) { warn.push("qty"); return IMPORT_MAX_QTY; }
+    return qty;
+  }
+  function impUnknownItem(x, qty, claimedPrice, warn) {
+    var catalogLoaded = impCatalog().length > 0;
+    warn.push(catalogLoaded ? "unknown-item" : "catalog-not-loaded");
+    /* Unknown line: never let a claimed price into totals/finance/stock.
+       With no catalog loaded at all we cannot reprice, so keep the claim
+       but flag it loudly for the admin to verify before preparing. */
+    var keep = !catalogLoaded && isFinite(claimedPrice) && claimedPrice > 0;
     return {
-      id: x.i, qty: q, price: pr, sku: saveLinkStr(x.s),
-      nameAr: saveLinkStr(x.na), nameEn: saveLinkStr(x.ne),
-      name: x.na || x.ne || "", line: pr * q
+      id: x.i != null ? x.i : null, qty: qty,
+      price: keep ? impRound3(claimedPrice) : 0,
+      sku: impStr(x.s, 40),
+      nameAr: impStr(x.na, 120), nameEn: impStr(x.ne, 120),
+      name: impStr(x.na || x.ne, 120),
+      line: keep ? impRound3(claimedPrice * qty) : 0,
+      claimedPrice: isFinite(claimedPrice) ? claimedPrice : null,
+      priceMismatch: true
     };
   }
+  function impCatalogPrice(m, warn) {
+    var unit = Number(m.price);
+    if (!isFinite(unit) || unit <= 0) { warn.push("bad-catalog-price"); return 0; }
+    return unit;
+  }
+  function impItemTax(item, prod, m) {
+    item.taxMode = m.taxMode || prod.taxMode || "vat5";
+    if (item.taxMode === "custom") {
+      item.taxCustom = Number(m.taxCustom != null ? m.taxCustom : prod.taxCustom);
+    }
+    return item;
+  }
+  function impKnownItem(prod, qty, claimedPrice, warn) {
+    var m = impEffective(prod);
+    var unit = impCatalogPrice(m, warn);
+    var mismatch = !isFinite(claimedPrice) || Math.abs(claimedPrice - unit) > 0.0005;
+    if (mismatch) warn.push("price");
+    if (m.hidden) warn.push("hidden-item");
+    var nameAr = impStr(m.nameAr || prod.nameAr, 120);
+    var nameEn = impStr(m.nameEn || prod.nameEn, 120);
+    var item = impItemTax({
+      id: prod.id, qty: qty, price: impRound3(unit),
+      sku: impStr(m.sku || prod.sku, 40),
+      nameAr: nameAr, nameEn: nameEn,
+      name: nameAr || nameEn,
+      line: impRound3(unit * qty)
+    }, prod, m);
+    if (m.was != null && Number(m.was) > unit) item.was = Number(m.was);
+    if (mismatch) {
+      item.claimedPrice = isFinite(claimedPrice) ? claimedPrice : null;
+      item.priceMismatch = true;
+    }
+    return item;
+  }
+  function saveLinkItem(x, warn) {
+    x = (x && typeof x === "object") ? x : {};
+    var qty = impQty(x, warn);
+    var claimedPrice = Number(x.pr);
+    var prod = impFindProduct(x);
+    return prod ? impKnownItem(prod, qty, claimedPrice, warn)
+      : impUnknownItem(x, qty, claimedPrice, warn);
+  }
+  function impFees(subtotal, pay) {
+    var delBase = (typeof DELIVERY_FEE === "number") ? DELIVERY_FEE : 2;
+    var codBase = (typeof COD_FEE === "number") ? COD_FEE : 1.5;
+    var min = (typeof FREE_SHIP_MIN === "number") ? FREE_SHIP_MIN : 30;
+    var delivery = subtotal >= min ? 0 : delBase;
+    var codFee = pay === "transfer" ? 0 : codBase;
+    return { delivery: delivery, codFee: codFee };
+  }
+  function impVat(items, subtotal) {
+    if (A.orderVatFromItems) return A.orderVatFromItems(items, subtotal);
+    var rate = (typeof VAT_RATE === "number") ? VAT_RATE : 0.05;
+    return rate > 0 ? impRound3(subtotal * rate / (1 + rate)) : 0;
+  }
+  function impDiffers(claimed, computed) {
+    return isFinite(claimed) && Math.abs(claimed - computed) > 0.0005;
+  }
+  function impClaimedMismatch(compact, subtotal, fees, total) {
+    return impDiffers(Number(compact.sub), subtotal) ||
+      impDiffers(Number(compact.tot), total) ||
+      impDiffers(Number(compact.del), fees.delivery) ||
+      impDiffers(Number(compact.cod), fees.codFee);
+  }
+  function impFlagText() {
+    var flag = A.t ? A.t("o_importPriceFlag") : "";
+    if (flag && flag !== "o_importPriceFlag") return flag;
+    return A.lang === "en"
+      ? "⚠ Import check: prices/total in the link did not match the catalog — repriced from the catalog. Verify before preparing."
+      : "⚠ فحص الاستيراد: أسعار/إجمالي الرابط ما طابقت الكتالوج — أُعيد التسعير من الكتالوج. تحقق قبل التجهيز.";
+  }
+  function impApplyWarnings(order, warn, compact, note) {
+    if (!warn.length) return order;
+    order.importWarnings = warn.filter(function (c, i) { return warn.indexOf(c) === i; });
+    var claimedTot = Number(compact.tot), claimedSub = Number(compact.sub);
+    order.claimedTotal = isFinite(claimedTot) ? claimedTot : null;
+    order.claimedSubtotal = isFinite(claimedSub) ? claimedSub : null;
+    order.note = (impFlagText() + (note ? "\n" + note : "")).slice(0, 600);
+    return order;
+  }
   function saveLinkOrder(compact) {
-    var pay = compact.pay || "cod";
-    var del = Number(compact.del) || 0;
-    var cod = Number(compact.cod) || 0;
-    return {
-      id: String(compact.id),
-      at: compact.at || new Date().toISOString(),
+    var warn = [];
+    var pay = compact.pay === "transfer" ? "transfer" : "cod";
+    var rawItems = Array.isArray(compact.its) ? compact.its : [];
+    if (rawItems.length > IMPORT_MAX_ITEMS) warn.push("too-many-items");
+    var items = rawItems.slice(0, IMPORT_MAX_ITEMS).map(function (x) { return saveLinkItem(x, warn); });
+    if (!items.length) warn.push("no-items");
+    var subtotal = impRound3(items.reduce(function (s, it) { return s + it.price * it.qty; }, 0));
+    var fees = impFees(subtotal, pay);
+    var total = impRound3(subtotal + fees.delivery + fees.codFee);
+    if (impClaimedMismatch(compact, subtotal, fees, total)) warn.push("total");
+    var at = impStr(compact.at, 40);
+    if (!at || isNaN(Date.parse(at))) at = new Date().toISOString();
+    var note = impStr(compact.t, 300);
+    var order = {
+      id: impStr(compact.id, 40),
+      at: at,
       status: "new",
-      name: saveLinkStr(compact.n),
-      phone: saveLinkStr(compact.p),
-      area: saveLinkStr(compact.a),
-      note: saveLinkStr(compact.t),
+      name: impStr(compact.n, 80),
+      phone: impStr(compact.p, 20).replace(/[^+\d]/g, ""),
+      area: impStr(compact.a, 80),
+      note: note,
       payment: pay,
       paid: false,
       paymentStatus: pay === "transfer" ? "pending" : "cod",
-      subtotal: saveLinkNumOrNull(compact.sub),
-      delivery: del,
-      codFee: cod,
-      shipping: compact.ship != null ? Number(compact.ship) : del + cod,
-      total: saveLinkNumOrNull(compact.tot),
-      vat: saveLinkNumOrNull(compact.vat),
-      items: (compact.its || []).map(saveLinkItem),
+      subtotal: subtotal,
+      delivery: fees.delivery,
+      codFee: fees.codFee,
+      shipping: impRound3(fees.delivery + fees.codFee),
+      total: total,
+      vat: impVat(items, subtotal),
+      vatRate: (typeof VAT_RATE === "number") ? VAT_RATE : 0.05,
+      items: items,
       source: "whatsapp-paste"
     };
+    return impApplyWarnings(order, warn, compact, note);
   }
   A.orderFromSaveLink = function (block) {
     var m = String(block || "").match(/order\.html#([A-Za-z0-9+/=]+)/);
@@ -393,6 +527,7 @@
     if (!raw) return 0;
     var blocks = A.splitWhatsAppOrderBlocks(raw);
     var added = 0;
+    var warned = 0;
     var by = {};
     (A.orders || []).forEach(function (o) { if (o && o.id) by[o.id] = o; });
     blocks.forEach(function (block, i) {
@@ -405,8 +540,10 @@
       if (!order.name) order.name = A.lang === "en" ? "WhatsApp customer" : "عميل واتساب";
       order.updatedAt = new Date().toISOString();
       by[order.id] = order;
+      if (order.importWarnings && order.importWarnings.length) warned++;
       added++;
     });
+    A._lastImportWarned = warned;
     if (!added) return 0;
     A.orders = Object.keys(by).map(function (k) { return by[k]; });
     A.orders.sort(function (a, b) { return String(b.at || "").localeCompare(String(a.at || "")); });

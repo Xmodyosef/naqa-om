@@ -91,6 +91,43 @@ if (Array.isArray(products)) {
   }
   assert(missing.length === 0, "every referenced product image exists on disk (" + imageRefs + " refs)" + (missing.length ? " — missing: " + missing.slice(0, 10).join(", ") : ""));
   assert(sharedPrimary.length === 0, "no two products share a primary image" + (sharedPrimary.length ? " — shared: " + sharedPrimary.slice(0, 10).join(", ") : ""));
+  // F-04: no image file may be referenced by two products, and no two
+  // products may carry byte-identical gallery content under different
+  // filenames. The allowlisted groups below are pre-existing identical
+  // shots shared across shade siblings of one line (found by the
+  // 2026-12-26 audit, outside F-04 scope; owner content review pending)
+  // — any NEW identical-hash group fails.
+  const HASH_DUP_ALLOWED = new Set([
+    "p128_1.webp,p134_1.webp,p135_1.webp,p136_1.webp",
+    "p153_3.webp,p155_3.webp",
+    "p163_1.webp,p164_1.webp",
+    "p197_3.webp,p82_3.webp,p88_3.webp",
+    "p307_1.webp,p308_1.webp",
+    "p71_1.webp,p72_1.webp",
+    "p73_2.webp,p75_2.webp",
+  ].map((g) => g.split(",").sort().join(",")));
+  const fileOwner = new Map();
+  const sharedFile = [];
+  const hashFiles = new Map();
+  const crypto = require("crypto");
+  for (const p of products) {
+    for (const img of (Array.isArray(p.imgs) ? p.imgs.filter(Boolean) : [])) {
+      if (fileOwner.has(img) && fileOwner.get(img) !== p.id) sharedFile.push(img + " (products " + fileOwner.get(img) + " and " + p.id + ")");
+      else fileOwner.set(img, p.id);
+      const abs = path.join(root, img);
+      if (fs.existsSync(abs)) {
+        const h = crypto.createHash("sha256").update(fs.readFileSync(abs)).digest("hex");
+        if (!hashFiles.has(h)) hashFiles.set(h, new Set());
+        hashFiles.get(h).add(path.basename(img));
+      }
+    }
+  }
+  assert(sharedFile.length === 0, "no image file is referenced by two products (F-04)" + (sharedFile.length ? " — shared: " + sharedFile.slice(0, 10).join(", ") : ""));
+  const hashDups = [...hashFiles.values()]
+    .filter((set) => set.size > 1)
+    .map((set) => [...set].sort().join(","))
+    .filter((g) => !HASH_DUP_ALLOWED.has(g));
+  assert(hashDups.length === 0, "no identical-hash gallery content across products beyond documented shade-sibling groups (F-04)" + (hashDups.length ? " — dups: " + hashDups.slice(0, 10).join(" | ") : ""));
 }
 
 /* --- generated bundles present --- */
@@ -201,10 +238,11 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
       if ("was" in p && (!money(p.was) || !(p.was > p.price))) moneyBad.push(tag + " was=" + p.was);
       if (Array.isArray(p.imgs)) {
         if (p.imgs[0] !== "media/products/p" + p.id + "_0.webp") imgBad.push(tag + " primary=" + p.imgs[0]);
-        // Gallery entries may reference a sibling product's shots (e.g.
-        // id=203 reuses p202 gallery); the primary must stay its own.
+        // F-04: every gallery entry must be the product's OWN file
+        // (p{id}_*). A shifted gallery once showed 20 products another
+        // product's shots while primaries stayed correct.
         for (const im of p.imgs) {
-          if (typeof im !== "string" || !/^media\/products\/p\d+_\d+\.webp$/.test(im)) imgBad.push(tag + " img=" + im);
+          if (typeof im !== "string" || !new RegExp("^media/products/p" + p.id + "_\\d+\\.webp$").test(im)) imgBad.push(tag + " img=" + im);
         }
       }
     }

@@ -23,6 +23,37 @@ function read(rel) {
   return fs.readFileSync(path.join(root, rel), "utf8");
 }
 
+// F-07 lockfile sync gate: package-lock.json must cover every direct
+// dependency in package.json at the pinned version, or `npm ci` breaks
+// (and with it the documented install path for the orders backup export).
+// The old lock held only the terser tree; firebase-admin was missing.
+{
+  const pkg = JSON.parse(read("package.json"));
+  const lock = JSON.parse(read("package-lock.json"));
+  const pkgs = lock.packages || {};
+  const rootEntry = pkgs[""] || {};
+  const declared = Object.assign({}, pkg.dependencies, pkg.devDependencies);
+  const lockedRoot = Object.assign({}, rootEntry.dependencies, rootEntry.devDependencies);
+  const problems = [];
+  for (const name of Object.keys(declared)) {
+    if (lockedRoot[name] !== declared[name]) problems.push(name + " root spec " + lockedRoot[name] + " != " + declared[name]);
+    const entry = pkgs["node_modules/" + name];
+    if (!entry) problems.push(name + " missing from lock");
+    else if (/^\d+\.\d+\.\d+$/.test(declared[name]) && entry.version !== declared[name]) {
+      problems.push(name + " locked " + entry.version + " != pinned " + declared[name]);
+    }
+  }
+  for (const name of Object.keys(lockedRoot)) {
+    if (!(name in declared)) problems.push(name + " in lock root but not package.json");
+  }
+  for (const key of Object.keys(pkgs)) {
+    if (key && (!pkgs[key].version || !pkgs[key].resolved || !pkgs[key].integrity)) problems.push(key + " lacks version/resolved/integrity");
+  }
+  assert(problems.length === 0,
+    "F-07 lockfile in sync with package.json (" + Object.keys(pkgs).length + " lock entries)" +
+    (problems.length ? " — " + problems.slice(0, 6).join("; ") : ""));
+}
+
 /* --- reviews.json: no PII keys, ever --- */
 let reviews = null;
 try {

@@ -222,6 +222,7 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
     const OV_ALLOWED = new Set(["_new", "_del", "brand", "cat", "sku", "price", "was", "stock", "imgs", "removedImgs", "nameAr", "nameEn", "descAr", "descEn", "useAr", "useEn", "skinAr", "skinEn", "em", "hot", "hidden", "taxMode", "taxCustom", "updatedAt"]);
     const byId = new Map(products.map((p) => [String(p.id), p]));
     const ovBad = [];
+    const priceDiffBad = [];
     for (const [id, o] of Object.entries(ov)) {
       const tag = "ov id=" + id;
       if (!o || typeof o !== "object" || Array.isArray(o)) { ovBad.push(tag + " not-object"); continue; }
@@ -229,6 +230,13 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
       const base = byId.get(id);
       if (!base && o._del !== true && o._new !== true) ovBad.push(tag + " unknown product");
       if ("price" in o && !money(Number(o.price))) ovBad.push(tag + " price=" + o.price);
+      // F-03: an override price that differs from the catalog is a hidden
+      // discount unless it carries its own was>price documenting it.
+      // Catalog price+was is the single source of truth for discounts.
+      if (base && "price" in o && Number(o.price) !== Number(base.price)
+          && !("was" in o && money(Number(o.was)) && Number(o.was) > Number(o.price))) {
+        priceDiffBad.push(tag + " price=" + o.price + " catalog=" + base.price + " no was");
+      }
       if ("was" in o) {
         const finalPrice = "price" in o ? Number(o.price) : base && base.price;
         if (!money(Number(o.was)) || !(Number(o.was) > finalPrice)) ovBad.push(tag + " was=" + o.was);
@@ -251,6 +259,7 @@ assert(brokenCalc.length === 0, "css/store.min.css calc() spans keep operator sp
       if ("updatedAt" in o && !(Number(o.updatedAt) >= 0)) ovBad.push(tag + " updatedAt=" + o.updatedAt);
     }
     assert(ovBad.length === 0, "schema overrides contract (" + Object.keys(ov).length + " entries)" + (ovBad.length ? " — " + cap(ovBad) : ""));
+    assert(priceDiffBad.length === 0, "F-03 no undocumented override price differs from catalog (discount needs was)" + (priceDiffBad.length ? " — " + cap(priceDiffBad) : ""));
   }
 }
 

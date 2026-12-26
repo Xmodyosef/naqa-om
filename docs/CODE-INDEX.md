@@ -18,7 +18,7 @@ JS source files: 63 · top-level functions: 583
 | js/admin/buttons/products.js | 9 | — | — |
 | js/admin/buttons/reviews.js | 6 | — | — |
 | js/admin/buttons/settings.js | 6 | — | — |
-| js/admin/cloud-orders.js | 417 | — | — |
+| js/admin/cloud-orders.js | 554 | — | — |
 | js/admin/core.js | 802 | — | — |
 | js/admin/customers.js | 243 | — | — |
 | js/admin/dashboard.js | 195 | — | — |
@@ -28,14 +28,14 @@ JS source files: 63 · top-level functions: 583
 | js/admin/i18n/dict-ar.js | 7 | — | — |
 | js/admin/i18n/dict-en.js | 7 | — | — |
 | js/admin/load-modules.js | 90 | — | — |
-| js/admin/orders.js | 1299 | — | — |
+| js/admin/orders.js | 1307 | — | — |
 | js/admin/products.js | 1671 | — | __naqaExcelMenuBound |
 | js/admin/reviews.js | 349 | — | — |
 | js/admin/settings.js | 561 | — | — |
 | js/admin/ux-extras.js | 154 | — | — |
 | js/app.js | 1007 | adjustCardQty, bindDockPanelClicks, boot, bootApplyCachedOverrides, bootFetchDetails, bootFetchOverrides, bootFirstPaint, bootMarkReady, bootRequireCatalog, bootScrollContain, bootShowError, bootWireWaAndYear, brandPanelDomain, brandPanelLogo, brandPanelShortName, brandPanelSrc, brandPanelTile, cartBodyDec, cartBodyInc, closeBrandsPanel, closeCatsPanel, dockGoHome, dockItemClick, naqaApplyOverrides, naqaBindDock, naqaCountCat, naqaListBrands, naqaSetChrome, naqaSetDockOn, naqaSyncDockCartBadge, naqaSyncDockLang, naqaUpdateChrome, onCatalogClick, openBrandsPanel, openBrandsPanelBody, openCatsPanel, pickBrandFromPanel, pickCatFromPanel, runSearch | __naqaAbsorbBackUntil, __naqaBootQuietUntil, __naqaBooted, __naqaLastOvSig, __naqaOurBackPending, __naqaProductPushes, __naqaShelfFilter, closeCatsPanel, closeSectionsPanel, openCatsPanel, openSectionsPanel, pickCatFromPanel, pickSectionFromPanel |
 | js/brands-logos.js | 120 | naqaNormBrandKey, resolveBrandDomain, resolveBrandLogo | — |
-| js/cart.js | 783 | addToCart, bankCfgVal, bankIbanVal, bankNameVal, bankReady, bindWhatsAppFallback, buildCheckoutOrder, cartAddQty, cartBarShipNote, cartFindProduct, cartFindRow, cartItemHtml, cartPaintBadgeAndBar, cartQtyAllowed, cartQtyLimitMessage, cartRefreshAfterAdd, cartShipLineHtml, cartSubtotal, cartSyncPricesFromCatalog, cartToastMsg, checkoutBankBlock, checkoutCodLine, checkoutDelLine, checkoutField, checkoutFocusAlert, checkoutMsgBits, checkoutNoteLine, checkoutOrderVat, checkoutPayShort, checkoutPhoneOk, checkoutPricedLine, checkoutQtyAlert, checkoutRegionMissing, checkoutSaveBlock, checkoutSaveLink, checkoutWaMessage, clearCartAfterWhatsApp, closeCart, closeCheckout, feeBreakdown, feeCell, finishBlockedCheckout, getPayMethod, naqaLayerCloseOpen, naqaLayerPopGuards, naqaLayerPopstate, naqaLayerPush, naqaLayerRelease, normalizeCart, openCart, openCheckout, orderSlipArticle, orderSlipHtml, orderSlipItemRow, orderSlipLabels, orderSlipPayLabel, orderSlipSums, orderSlipWhen, payHintBank, payHintCod, paySumHtml, paySumLabels, paySumVatAmt, persistCheckoutOrder, priceCheckoutLines, readCheckoutCustomer, renderCart, resumePendingWhatsApp, sendCheckout, showInvoice, syncBankOption, updatePaySum | NAQA_ORDERS_HOOK, __naqaCheckoutFromCart, __naqaLayerConsumePending, __naqaLayerEntry, __naqaLayerReleaseTimer, __naqaLayerReleasedEntry, __naqaPendingWhatsApp |
+| js/cart.js | 781 | addToCart, bankCfgVal, bankIbanVal, bankNameVal, bankReady, bindWhatsAppFallback, buildCheckoutOrder, cartAddQty, cartBarShipNote, cartFindProduct, cartFindRow, cartItemHtml, cartPaintBadgeAndBar, cartQtyAllowed, cartQtyLimitMessage, cartRefreshAfterAdd, cartShipLineHtml, cartSubtotal, cartSyncPricesFromCatalog, cartToastMsg, checkoutBankBlock, checkoutCodLine, checkoutDelLine, checkoutField, checkoutFocusAlert, checkoutMsgBits, checkoutNoteLine, checkoutOrderVat, checkoutPayShort, checkoutPhoneOk, checkoutPricedLine, checkoutQtyAlert, checkoutRegionMissing, checkoutSaveBlock, checkoutSaveLink, checkoutWaMessage, clearCartAfterWhatsApp, closeCart, closeCheckout, feeBreakdown, feeCell, finishBlockedCheckout, getPayMethod, naqaLayerCloseOpen, naqaLayerPopGuards, naqaLayerPopstate, naqaLayerPush, naqaLayerRelease, normalizeCart, openCart, openCheckout, orderSlipArticle, orderSlipHtml, orderSlipItemRow, orderSlipLabels, orderSlipPayLabel, orderSlipSums, orderSlipWhen, payHintBank, payHintCod, paySumHtml, paySumLabels, paySumVatAmt, persistCheckoutOrder, priceCheckoutLines, readCheckoutCustomer, renderCart, resumePendingWhatsApp, sendCheckout, showInvoice, syncBankOption, updatePaySum | NAQA_ORDERS_HOOK, __naqaCheckoutFromCart, __naqaLayerConsumePending, __naqaLayerEntry, __naqaLayerReleaseTimer, __naqaLayerReleasedEntry, __naqaPendingWhatsApp |
 | js/cloud-overrides.js | 473 | — | — |
 | js/config.js | 80 | — | — |
 | js/core.js | 834 | applyRoute, applyRoutePanels, assembleProductKey, brandAssetUrl, brandMark, brandMarkDomain, brandMarkImg, brandMarkInitials, brandMarkLocal, brandMarkSrc, cartVatFromLines, cleanProductCopy, esc, findProductByIdKey, findProductByRoute, findProductBySku, isProductHash, isProductLocation, isProductPath, isReservedRoute, markAllCatChips, mergeApplyExistingProducts, mergeApplyImgOverrides, mergeApplyScalarOverrides, mergeApplyTaxOverrides, mergeBuildNewProduct, mergeInjectNewProducts, mergeNewProductFromOverride, mergeNumOr, mergeOverrides, mergeOverridesVersioned, naqaForceCatalogStock, naqaIco, naqaIcoMinus, naqaIcoPlus, naqaImg400, naqaIsCatalogImg, naqaIsNewArrival, naqaIsWipeImgs, naqaKeepImgs, naqaMergeProductDetails, naqaNav, naqaNavR, naqaNormImgPath, naqaSafeDecode, naqaScrollChipIntoRow, naqaSelectCatClear, naqaSelectCatScroll, naqaSelectCatUI, naqaSelectCategory, naqaSkuType, naqaSrcset, naqaUnhideIfEmptyCatalog, nl2br, openRoutedProduct, pinProductAddress, productHref, productKeyFromPath, productKeyFromSearch, productLink, productRouteKey, productTaxRate, routeBrand, routeCatalog, routeHash, routeKeyNormalize, routeProductsAll, routeSearch, routeSection, routeShelf, routeShopHome, routeTail, saveCart, siteBasePath | __naqaFsCache, __naqaNewIdFloor, __naqaOvTs, __naqaSectionChip, __naqaShelfFilter, naqaHydrateFsImages, naqaMergeProductDetails |
@@ -65,9 +65,9 @@ JS source files: 63 · top-level functions: 583
 | scripts/merge-json.js | 44 | merge | — |
 | scripts/shorten-copy-apple.js | 159 | kind, patchFile, rewrite, shortName, sizeHint | NAQA_PRODUCTS |
 | scripts/stamp-version.js | 49 | — | — |
-| scripts/verify-admin.js | 205 | loadDict | NAQA_ADMIN_UIDS |
+| scripts/verify-admin.js | 254 | loadDict | NAQA_ADMIN_UIDS |
 | scripts/verify-data.js | 302 | assert, imagePresent, read | — |
-| scripts/verify-fixes.js | 307 | siteBasePath | — |
+| scripts/verify-fixes.js | 282 | siteBasePath | — |
 | scripts/verify-quality.js | 151 | charAtBugs, countCss, countJs, main, rel, runJson, walk | — |
 
 Run `node scripts/audit-pack.js` for sizes, duplicates, dead code, and hotspots.

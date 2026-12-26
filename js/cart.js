@@ -765,7 +765,7 @@ function sendCheckout(){
     bankBlock:checkoutBankBlock(form.pay, bankName, bankIban),
     sub:sub, grand:fees.grand, saveLink:saveLink
   });
-  const waUrl="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
+  const waUrl="https://wa.me/"+naqaWaNumber()+"?text="+encodeURIComponent(msg);
   const waWindow=window.open(waUrl, "_blank");
   const done=$("#orderDone");
   if(!waWindow){

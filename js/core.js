@@ -776,7 +776,7 @@ const ui={
  }
 };
 const catLabel={all:"all","عناية":"care","وجه":"face","عيون":"eyes","حواجب":"brows","شفاه":"lips","أدوات":"tools","شعر":"hair"};
-const T=k=>ui[lang][k];
+const T=k=>{const v=ui[lang][k];return v!=null?v:(ui.ar[k]!=null?ui.ar[k]:"");};
 
 function cleanProductCopy(s){
   if(!s) return "";

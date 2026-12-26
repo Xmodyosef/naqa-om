@@ -1,6 +1,33 @@
 (function (w) {
   var A = w.NaqaAdmin = w.NaqaAdmin || {};
   A.I18N = A.I18N || {};
+  /* F-08 keys (kept here so dict files stay single-line JSON). */
+  A.I18N["ar"] = A.I18N["ar"] || {};
+  A.I18N["ar"]["o_waImportPh"] = "الصقي رسالة طلب واتساب هنا…";
+  A.I18N["ar"]["o_waImportGo"] = "استيراد الطلبات";
+  A.I18N["ar"]["o_waImportDone"] = "تم استيراد {n} طلب";
+  A.I18N["ar"]["o_waImportNone"] = "ما لقينا طلبات صالحة في النص";
+  A.I18N["ar"]["o_pdfGross"] = "قيمة المنتجات قبل الخصم";
+  A.I18N["ar"]["impConfirm"] = "تطبيق {n} صف؟ تُنزَّل نسخة احتياطية أولاً.";
+  A.I18N["ar"]["impCancelled"] = "أُلغي الاستيراد";
+  A.I18N["ar"]["fb_needEmail"] = "أدخلي الإيميل أولاً.";
+  A.I18N["ar"]["fb_resetNeutral"] = "إن كان هذا البريد مسجلاً كحساب أدمن فسيصله رابط الاستعادة.";
+  A.I18N["ar"]["fb_timeout"] = "انتهت مهلة الاتصال. تحققي من النت وحدّثي الصفحة.";
+  A.I18N["ar"]["o_waImportWarn"] = "⚠ {n} طلب أُعيد تسعيره من الكتالوج لعدم مطابقة الرابط — تحقق قبل التجهيز";
+  A.I18N["ar"]["o_importPriceFlag"] = "⚠ فحص الاستيراد: أسعار/إجمالي الرابط ما طابقت الكتالوج — أُعيد التسعير من الكتالوج. تحقق قبل التجهيز.";
+  A.I18N["en"] = A.I18N["en"] || {};
+  A.I18N["en"]["o_waImportPh"] = "Paste a WhatsApp order message here…";
+  A.I18N["en"]["o_waImportGo"] = "Import orders";
+  A.I18N["en"]["o_waImportDone"] = "Imported {n} order(s)";
+  A.I18N["en"]["o_waImportNone"] = "No valid orders found in the text";
+  A.I18N["en"]["o_pdfGross"] = "Items before discount";
+  A.I18N["en"]["impConfirm"] = "Apply {n} row(s)? A backup file downloads first.";
+  A.I18N["en"]["impCancelled"] = "Import cancelled";
+  A.I18N["en"]["fb_needEmail"] = "Enter your email first.";
+  A.I18N["en"]["fb_resetNeutral"] = "If this email is registered as an admin account, it will receive a reset link.";
+  A.I18N["en"]["fb_timeout"] = "Connection timed out. Check your network and refresh the page.";
+  A.I18N["en"]["o_waImportWarn"] = "⚠ {n} order(s) repriced from the catalog — link did not match. Verify before preparing.";
+  A.I18N["en"]["o_importPriceFlag"] = "⚠ Import check: prices/total in the link did not match the catalog — repriced from the catalog. Verify before preparing.";
   A.lang = "ar";
   try { if (localStorage.getItem("naqa_admin_lang") === "en") A.lang = "en"; } catch (e) {}
   /* Dictionaries: dict-ar.js + dict-en.js loaded as defer scripts in admin.html (before this file). */
@@ -16,7 +43,9 @@
     try {
       if (A.I18N && A.I18N.ar && A.I18N.ar[k] != null) return A.I18N.ar[k];
     } catch (e2) {}
-    return k;
+    /* F-08: missing key returns "" so `A.t("x") || "fallback"` fallbacks
+       stay alive and raw key names never reach the UI. */
+    return "";
   };
   A.statusLabel = function (k) { return A.t("st_" + k); };
   A.payState = function (o) {

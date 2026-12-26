@@ -42,11 +42,11 @@
 
   function applyStoreContact(d) {
     if (!d) return;
-    var wa = String(d.wa || "").replace(/\D/g, "");
+    var wa = naqaNormalizeWa(d.wa); /* config.js loads in the bundle before this file */
     var bn = String(d.bankName || "").trim();
     var bi = String(d.bankIban || "").trim();
     if (wa) {
-      try { window.NAQA_WA = wa; window.WA_NUMBER = wa; } catch (e) {}
+      wa = naqaSetWaNumber(wa) || wa;
       ["waFloat", "waHero", "waFooter", "dockWa"].forEach(function (id) {
         var a = document.getElementById(id);
         if (a) a.href = "https://wa.me/" + wa;

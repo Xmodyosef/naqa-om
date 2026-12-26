@@ -6,7 +6,8 @@ window.NAQA_PRODUCTS.push(
   "brand": "Celimax",
   "cat": "عناية",
   "sku": "8809700320812",
-  "price": 5.7,
+  "price": 3,
+  "was": 5.7,
   "hot": true,
   "em": "✨",
   "imgs": [

@@ -6,7 +6,8 @@ window.NAQA_PRODUCTS.push(
   "brand": "Anua",
   "cat": "عناية",
   "sku": "8809640734526",
-  "price": 6.7,
+  "price": 5,
+  "was": 6.7,
   "hot": true,
   "em": "✨",
   "imgs": [

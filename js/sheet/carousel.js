@@ -111,6 +111,9 @@ function naqaSheetIncClick(e){
     var pp=products.find(function(x){ return Number(x.id)===Number(it.id); });
     if(pp && pp.stock!=null && it.qty>=Number(pp.stock)){
       if(typeof toast==="function") toast(T("stockLimit"));
+    } else if(it.qty>=20){
+      /* F-08: sheet +1 respects the same 20-per-product cap as checkout. */
+      if(typeof toast==="function" && typeof cartQtyLimitMessage==="function") toast(cartQtyLimitMessage());
     } else { it.qty++; saveCart(); renderCart(); try{ if(typeof refreshProductCartUI==="function") refreshProductCartUI(); }catch(err){} }
   } else {
     addToCart(+inc.dataset.inc, 1);

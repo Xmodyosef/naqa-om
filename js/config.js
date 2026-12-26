@@ -1,5 +1,27 @@
 /* config — Naqa Oman */
-const WA_NUMBER = "96879088349";
+var WA_NUMBER = "96879088349";
+
+/* F-05: single WhatsApp source. WA_NUMBER is the config default (var, not
+   const, so cloud settings can actually replace it); the effective number
+   is read at send time via naqaWaNumber() in checkout/footer/reviews. */
+var WA_DEFAULT = WA_NUMBER;
+function naqaNormalizeWa(v) {
+  var d = String(v == null ? "" : v).replace(/\D/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.length === 8) d = "968" + d; /* Oman local -> country code */
+  return (d.length >= 9 && d.length <= 15) ? d : "";
+}
+function naqaWaNumber() {
+  var cloud = (typeof window !== "undefined") ? naqaNormalizeWa(window.NAQA_WA) : "";
+  return cloud || naqaNormalizeWa(WA_NUMBER) || naqaNormalizeWa(WA_DEFAULT);
+}
+function naqaSetWaNumber(v) {
+  var n = naqaNormalizeWa(v);
+  if (!n) return "";
+  WA_NUMBER = n;
+  try { window.WA_NUMBER = n; window.NAQA_WA = n; } catch (e) {}
+  return n;
+}
 const CURRENCY = "ر.ع";
 const SITE = "Naqa Oman";
 const DELIVERY_FEE = 2;

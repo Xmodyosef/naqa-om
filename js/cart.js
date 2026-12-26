@@ -201,13 +201,13 @@ function cartFindRow(id){
 }
 function cartAddQty(id, qty, p){
   var n=Math.max(1, Math.min(20, parseInt(qty,10)||1));
-  if(p.stock!=null){
-    var have=(cartFindRow(id)||{}).qty||0;
-    var left=Math.max(0, Number(p.stock)-have);
-    if(left<=0) return 0;
-    n=Math.min(n, left);
-  }
-  return n;
+  var have=(cartFindRow(id)||{}).qty||0;
+  /* F-08: cap the row total at 20 at add time (was per-add only, so
+     15 in cart + add 20 = 35, rejected only later at checkout). */
+  var left=Math.max(0, 20-have);
+  if(p.stock!=null) left=Math.min(left, Math.max(0, Number(p.stock)-have));
+  if(left<=0) return 0;
+  return Math.min(n, left);
 }
 function cartToastMsg(quiet, enMsg, arMsg){
   if(!quiet && typeof toast==="function") toast(lang==="en" ? enMsg : arMsg);
@@ -229,14 +229,17 @@ function addToCart(id, qty, quiet){
     return;
   }
   let n=cartAddQty(id, qty, p);
+  const have=(cartFindRow(id)||{}).qty||0;
   if(n<=0){
-    cartToastMsg(quiet, "Out of stock", "نفد المخزون");
+    if(have>=20) cartToastMsg(quiet, cartQtyLimitMessage(), cartQtyLimitMessage());
+    else cartToastMsg(quiet, "Out of stock", "نفد المخزون");
     return;
   }
   const row=cartFindRow(id);
   if(row) row.qty+=n; else cart.push({id:Number(p.id), brand:p.brand, price:p.price, sku:p.sku, qty:n});
   saveCart(); renderCart();
-  cartToastMsg(quiet, "Added to cart", "تمت الإضافة للسلة");
+  if(n<Math.max(1, parseInt(qty,10)||1)) cartToastMsg(quiet, cartQtyLimitMessage(), cartQtyLimitMessage());
+  else cartToastMsg(quiet, "Added to cart", "تمت الإضافة للسلة");
   cartRefreshAfterAdd();
 }
 
@@ -414,6 +417,7 @@ function naqaLayerPopstate(){
 function openCart(){
   $("#overlay").classList.add("show");
   $("#drawer").classList.add("show");
+  $("#drawer").removeAttribute("inert");
   document.body.classList.add("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.lock();
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("cart"); }catch(e){}
@@ -422,6 +426,7 @@ function openCart(){
 function closeCart(){
   $("#overlay").classList.remove("show");
   $("#drawer").classList.remove("show");
+  $("#drawer").setAttribute("inert","");
   document.body.classList.remove("drawer-open");
   if(window.naqaScrollLock) naqaScrollLock.unlock();
   try{ if(typeof naqaSetDockOn==="function") naqaSetDockOn("home"); }catch(e){}
@@ -763,7 +768,7 @@ function sendCheckout(){
     bankBlock:checkoutBankBlock(form.pay, bankName, bankIban),
     sub:sub, grand:fees.grand, saveLink:saveLink
   });
-  const waUrl="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
+  const waUrl="https://wa.me/"+naqaWaNumber()+"?text="+encodeURIComponent(msg);
   const waWindow=window.open(waUrl, "_blank");
   const done=$("#orderDone");
   if(!waWindow){

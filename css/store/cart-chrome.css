@@ -94,22 +94,45 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   -webkit-user-select: none;
   user-select: none;
 }
+/* Slide and squash are separate elements: Safari swallows a WAAPI
+   independent `scale` composited over a transform that already carries
+   scale() + a transition (owner iPhone verdicts on 1.4.39/1.4.40).
+   Outer #dockLens = position + width only, never scale.
+   Inner .dock-lens-fx = glass look + press grow + settle squash. */
 .dock-lens{
   position:absolute; left:0; top:6px; bottom:6px; z-index:0;
-  border-radius:999px; pointer-events:none;
+  pointer-events:none;
+  transform:translateX(var(--lens-x,0px));
+  transform-origin:center;
+  transition:transform .55s cubic-bezier(.34,1.45,.4,1), width .55s cubic-bezier(.34,1.45,.4,1);
+}
+.dock-lens.pressed{ transition-duration:.18s,.18s; }
+.dock-lens-fx{
+  display:block; width:100%; height:100%;
+  border-radius:999px;
   background:rgba(141,48,72,.14);
   border:1px solid rgba(255,255,255,.9);
   box-shadow:0 4px 14px rgba(141,48,72,.25), inset 0 1px 0 #fff, inset 0 -8px 14px rgba(141,48,72,.12);
   -webkit-backdrop-filter: blur(6px) saturate(170%);
   backdrop-filter: blur(6px) saturate(170%);
-  /* JS sets --lens-x (slide) and --lens-sx/--lens-sy (press grow + settle squash) */
-  transform:translateX(var(--lens-x,0px)) scale(var(--lens-sx,1),var(--lens-sy,1));
+  transform:scale(var(--lens-sx,1),var(--lens-sy,1));
   transform-origin:center;
-  transition:transform .55s cubic-bezier(.34,1.45,.4,1), width .55s cubic-bezier(.34,1.45,.4,1);
+  transition:transform .18s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
 }
-.dock-lens.pressed{ transition-duration:.18s,.18s; }
+.dock-lens-fx.is-squashing{
+  transition:none;
+  animation:naqaDockSquash 480ms cubic-bezier(.22,1,.36,1) 1 both;
+}
+@keyframes naqaDockSquash{
+  0%{ transform:scale(1,1); }
+  35%{ transform:scale(1.35,.55); }
+  68%{ transform:scale(.92,1.08); }
+  100%{ transform:scale(1,1); }
+}
 @media (prefers-reduced-motion: reduce){
-  .dock-lens{ transition:none; transform:translateX(var(--lens-x,0px)); }
+  .dock-lens{ transition:none; }
+  .dock-lens-fx{ transition:none; animation:none !important; transform:none; }
 }
 .dock-item{
   flex:1 1 0; min-width:0;
@@ -185,7 +208,7 @@ html[data-theme="night"] .dock{
   border-color:rgba(255,255,255,.14);
   box-shadow:0 12px 32px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
 }
-html[data-theme="night"] .dock-lens{
+html[data-theme="night"] .dock-lens-fx{
   background:rgba(240,168,184,.16);
   border-color:rgba(255,255,255,.25);
   box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);

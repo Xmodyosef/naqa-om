@@ -65,29 +65,44 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
 .foot-jump{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 
 
-/* ===== Bottom dock (Dar-style utility, Naqa chrome) — 2026-11-27 ===== */
+/* ===== Bottom dock — liquid glass capsule (owner-approved trial v2, 2026-12-28) =====
+   Items/order unchanged (DESIGN-LOCK §2): home · cats · brands · cart · WhatsApp.
+   Sliding lens is #dockLens, anchored left:0 so RTL never pushes it out of the dock. */
 .dock{
   position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   z-index: 120 !important;
   display: flex !important;
   align-items: stretch;
   justify-content: space-around;
   gap: 2px;
   margin: 0;
-  padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px));
-  /* solid chrome — not floating transparent */
-  background: #fdf8f6 !important;
-  border-top: 1px solid #efe4df;
-  box-shadow: 0 -4px 18px rgba(50,30,25,.1);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(253,248,246,.55) !important;
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: 0 12px 32px rgba(141,48,72,.22), inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
   transform: none !important;
   opacity: 1 !important;
   pointer-events: auto !important;
   visibility: visible !important;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dock-lens{
+  position:absolute; left:0; top:6px; bottom:6px; z-index:0;
+  border-radius:999px; pointer-events:none;
+  background:rgba(141,48,72,.14);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 14px rgba(141,48,72,.25), inset 0 1px 0 #fff, inset 0 -8px 14px rgba(141,48,72,.12);
+  -webkit-backdrop-filter: blur(6px) saturate(170%);
+  backdrop-filter: blur(6px) saturate(170%);
+  transition:transform .55s cubic-bezier(.34,1.45,.4,1), width .55s cubic-bezier(.34,1.45,.4,1);
 }
 .dock-item{
   flex:1 1 0; min-width:0;
@@ -95,7 +110,7 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   gap:2px; padding:6px 4px 4px;
   border:0; background:transparent; color:var(--muted, #6b625c);
   font:700 .62rem/1.15 "Noto Kufi Arabic", system-ui, sans-serif;
-  cursor:pointer; text-decoration:none; position:relative;
+  cursor:pointer; text-decoration:none; position:relative; z-index:1;
   -webkit-tap-highlight-color:transparent;
   border-radius:12px;
 }
@@ -107,11 +122,11 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   color:var(--rose-deep, #8d3048);
 }
 .dock-item.on .dock-ico{
-  transform:translateY(-1px);
+  transform:translateY(-1px) scale(1.08);
 }
 .dock-ico{
   display:grid; place-items:center; line-height:1;
-  transition:transform .15s ease;
+  transition:transform .25s ease;
 }
 .dock-lab{
   max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
@@ -124,23 +139,21 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   font:800 .62rem/16px system-ui, sans-serif; text-align:center;
 }
 .dock-wa .dock-ico{ filter:none; }
-/* B3: desktop dock is a centered bar with a cap, not a full-width strip */
+/* B3: tablet dock is a centered capsule, not a full-width strip */
 @media (min-width: 768px){
   .dock.dock{
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
-    width: min(560px, 100%);
-    border-radius: 18px 18px 0 0;
-    border-inline: 1px solid var(--line, #efe4df);
+    width: min(560px, calc(100% - 24px));
   }
 }
 /* cart strip sits above dock */
 .cart-bar{
-  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+  bottom: calc(78px + env(safe-area-inset-bottom)) !important;
 }
 body.has-cart-bar{ padding-bottom: calc(88px + 58px + env(safe-area-inset-bottom)) !important; }
-body:not(.has-cart-bar){ padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+body:not(.has-cart-bar){ padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
 /* hide floating WA — replaced by dock tab */
 .wa-float{ display:none !important; }
 /* hide dock under product sheet / checkout / drawer / quiz */
@@ -161,16 +174,21 @@ body.quiz-open .dock{
 body.brands-open .dock{ display:flex !important; }
 
 html[data-theme="night"] .dock{
-  background:#1c1714 !important;
-  border-top-color:var(--line);
-  box-shadow:0 -4px 18px rgba(0,0,0,.45);
+  background:rgba(28,23,20,.55) !important;
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 12px 32px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+}
+html[data-theme="night"] .dock-lens{
+  background:rgba(240,168,184,.16);
+  border-color:rgba(255,255,255,.25);
+  box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
 }
 html[data-theme="night"] .dock-item{ color:var(--muted); }
 html[data-theme="night"] .dock-item.on,
 html[data-theme="night"] .dock-item:hover{ color:#f0a8b8; }
 /* toast above dock */
-#toast{ bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
-body.has-cart-bar #toast{ bottom: calc(148px + env(safe-area-inset-bottom)) !important; }
+#toast{ bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+body.has-cart-bar #toast{ bottom: calc(160px + env(safe-area-inset-bottom)) !important; }
 @media (min-width: 1024px){
   /* C2: dock is mobile-only — hide on desktop even when brands/cats/sections open
      (later body.brands-open .dock has higher class specificity than html body .dock) */

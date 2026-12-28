@@ -102,7 +102,14 @@ footer{margin-top:40px;padding:28px 0 24px;border-top:1px solid var(--line);colo
   box-shadow:0 4px 14px rgba(141,48,72,.25), inset 0 1px 0 #fff, inset 0 -8px 14px rgba(141,48,72,.12);
   -webkit-backdrop-filter: blur(6px) saturate(170%);
   backdrop-filter: blur(6px) saturate(170%);
+  /* JS sets --lens-x (slide) and --lens-sx/--lens-sy (press grow + settle squash) */
+  transform:translateX(var(--lens-x,0px)) scale(var(--lens-sx,1),var(--lens-sy,1));
+  transform-origin:center;
   transition:transform .55s cubic-bezier(.34,1.45,.4,1), width .55s cubic-bezier(.34,1.45,.4,1);
+}
+.dock-lens.pressed{ transition-duration:.18s,.18s; }
+@media (prefers-reduced-motion: reduce){
+  .dock-lens{ transition:none; transform:translateX(var(--lens-x,0px)); }
 }
 .dock-item{
   flex:1 1 0; min-width:0;

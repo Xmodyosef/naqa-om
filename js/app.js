@@ -588,7 +588,7 @@ function bootMarkReady(){
 }
 function bootFetchDetails(){
   /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-  fetch("data/products.detail.json?v=1.4.40").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+  fetch("data/products.detail.json?v=1.4.41").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
     if (!d || typeof naqaMergeProductDetails !== "function") return;
     naqaMergeProductDetails(d);
     try {
@@ -603,7 +603,7 @@ function bootFetchDetails(){
 function bootFetchOverrides(){
   /* Static overrides fallback — skip render if signature unchanged (FOUC) */
   /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-  fetch("data/overrides.json?v=1.4.40", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+  fetch("data/overrides.json?v=1.4.41", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
     if (!j || typeof j !== "object" || !Object.keys(j).length) return;
     var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
     if (sig && sig === window.__naqaLastOvSig) return;
@@ -671,30 +671,65 @@ document.addEventListener("click", function(e){
 /* Bottom dock: home / cats / brands / cart / WhatsApp — liquid glass capsule.
    Lens (#dockLens) is anchored left:0 in CSS; JS only sets width + translateX
    from measured rects, so RTL/LTR and resize both land on the active item. */
+function naqaDockLensFx(){
+  return document.getElementById("dockLensFx");
+}
+function naqaSetLensPress(sx, sy){
+  var fx = naqaDockLensFx();
+  if(!fx) return;
+  fx.style.setProperty("--lens-sx", sx);
+  fx.style.setProperty("--lens-sy", sy);
+}
 function naqaSquashDockLens(lens){
-  lens.__naqaSquashAnim = lens.animate([
-    { scale: "1 1", offset: 0 },
-    { scale: "1.22 0.72", offset: 0.35 },
-    { scale: "0.95 1.06", offset: 0.68 },
-    { scale: "1 1", offset: 1 }
-  ], { duration: 430, easing: "cubic-bezier(.22,1,.36,1)" });
+  var fx = naqaDockLensFx();
+  if(!fx) return;
+  /* CSS keyframes on the inner glass element only — no WAAPI scale over
+     a transitioning transform, which Safari composited away on device. */
+  fx.classList.remove("is-squashing");
+  void fx.offsetWidth; /* reflow so iOS restarts the animation */
+  fx.classList.add("is-squashing");
+  var done = function(){
+    fx.classList.remove("is-squashing");
+    fx.removeEventListener("animationend", done);
+  };
+  fx.addEventListener("animationend", done);
+  clearTimeout(lens.__naqaSquashClear);
+  lens.__naqaSquashClear = setTimeout(done, 520);
 }
 function naqaCancelDockSquash(lens){
   if(lens.__naqaSquashT){ clearTimeout(lens.__naqaSquashT); lens.__naqaSquashT = null; }
-  if(lens.__naqaSquashAnim){ lens.__naqaSquashAnim.cancel(); lens.__naqaSquashAnim = null; }
+  if(lens.__naqaSquashClear){ clearTimeout(lens.__naqaSquashClear); lens.__naqaSquashClear = null; }
+  if(lens.__naqaSquashOnEnd){
+    lens.removeEventListener("transitionend", lens.__naqaSquashOnEnd);
+    lens.__naqaSquashOnEnd = null;
+  }
+  var fx = naqaDockLensFx();
+  if(fx) fx.classList.remove("is-squashing");
 }
 function naqaSettleDockLens(lens, moved){
   lens.classList.remove("pressed");
-  lens.style.setProperty("--lens-sx", "1");
-  lens.style.setProperty("--lens-sy", "1");
+  naqaSetLensPress("1", "1");
   if(!moved) return;
-  /* Settle squash on the independent `scale` property via WAAPI.
-     The old vars rode the .55s transform transition and reversed
-     after 130ms, so the lens never reached its peak on device. */
-  lens.__naqaSquashT = setTimeout(function(){
-    lens.__naqaSquashT = null;
+  /* Start the squash when the slide actually ends, so its peak lands on
+     the visual stop; fallback timer if transitionend never fires. */
+  var started = false;
+  function startSquash(){
+    if(started) return;
+    started = true;
+    if(lens.__naqaSquashOnEnd){
+      lens.removeEventListener("transitionend", lens.__naqaSquashOnEnd);
+      lens.__naqaSquashOnEnd = null;
+    }
+    if(lens.__naqaSquashT){ clearTimeout(lens.__naqaSquashT); lens.__naqaSquashT = null; }
     naqaSquashDockLens(lens);
-  }, 430);
+  }
+  lens.__naqaSquashOnEnd = function(e){
+    if(e.target !== lens) return;
+    if(e.propertyName !== "transform" && e.propertyName !== "-webkit-transform") return;
+    startSquash();
+  };
+  lens.addEventListener("transitionend", lens.__naqaSquashOnEnd);
+  lens.__naqaSquashT = setTimeout(startSquash, 420);
 }
 function naqaDockLensMoved(lens, nextX, stretch){
   /* Press-preview (stretch) must not consume the move: settle compares
@@ -724,13 +759,11 @@ function naqaPlaceDockLens(item, stretch){
     if(reduced){
       naqaCancelDockSquash(lens);
       lens.classList.remove("pressed");
-      lens.style.setProperty("--lens-sx", "1");
-      lens.style.setProperty("--lens-sy", "1");
+      naqaSetLensPress("1", "1");
     } else if(stretch){
       /* grow a little under the finger while pressing/dragging */
       lens.classList.add("pressed");
-      lens.style.setProperty("--lens-sx", "1.05");
-      lens.style.setProperty("--lens-sy", "1.14");
+      naqaSetLensPress("1.05", "1.14");
     } else {
       naqaSettleDockLens(lens, moved);
     }

@@ -588,7 +588,7 @@ function bootMarkReady(){
 }
 function bootFetchDetails(){
   /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-  fetch("data/products.detail.json?v=1.4.37").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+  fetch("data/products.detail.json?v=1.4.38").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
     if (!d || typeof naqaMergeProductDetails !== "function") return;
     naqaMergeProductDetails(d);
     try {
@@ -603,7 +603,7 @@ function bootFetchDetails(){
 function bootFetchOverrides(){
   /* Static overrides fallback — skip render if signature unchanged (FOUC) */
   /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-  fetch("data/overrides.json?v=1.4.37", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+  fetch("data/overrides.json?v=1.4.38", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
     if (!j || typeof j !== "object" || !Object.keys(j).length) return;
     var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
     if (sig && sig === window.__naqaLastOvSig) return;
@@ -668,12 +668,29 @@ document.addEventListener("click", function(e){
 });
 
 
-/* Bottom dock: home / cats / brands / cart / WhatsApp (Dar-like, Naqa chrome) */
+/* Bottom dock: home / cats / brands / cart / WhatsApp — liquid glass capsule.
+   Lens (#dockLens) is anchored left:0 in CSS; JS only sets width + translateX
+   from measured rects, so RTL/LTR and resize both land on the active item. */
+function naqaPlaceDockLens(item, stretch){
+  try{
+    var dock = document.getElementById("dock");
+    var lens = document.getElementById("dockLens");
+    if(!dock || !lens) return;
+    var target = item || dock.querySelector(".dock-item.on");
+    if(!target) return;
+    var d = dock.getBoundingClientRect();
+    var r = target.getBoundingClientRect();
+    if(!d.width || !r.width) return; /* dock hidden (sheet/desktop): retry on next set/resize */
+    lens.style.width = (r.width + (stretch ? 10 : 0)) + "px";
+    lens.style.transform = "translateX(" + ((r.left - d.left) - (stretch ? 5 : 0)) + "px)";
+  }catch(e){}
+}
 function naqaSetDockOn(which){
   try{
     document.querySelectorAll("#dock .dock-item").forEach(function(el){
       el.classList.toggle("on", el.getAttribute("data-dock")===which);
     });
+    requestAnimationFrame(function(){ naqaPlaceDockLens(); });
   }catch(e){}
 }
 function naqaSyncDockLang(){
@@ -685,6 +702,7 @@ function naqaSyncDockLang(){
     });
     var dock = document.getElementById("dock");
     if(dock) dock.setAttribute("aria-label", en ? "Quick navigation" : "تنقل سريع");
+    requestAnimationFrame(function(){ naqaPlaceDockLens(); });
   }catch(e){}
 }
 function naqaSyncDockCartBadge(){
@@ -965,6 +983,8 @@ function dockGoHome(){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 function dockItemClick(e){
+  var dockEl = document.getElementById("dock");
+  if(dockEl && dockEl.__naqaSuppressClick && Date.now() - dockEl.__naqaSuppressClick < 400) return;
   var item = e.target.closest("[data-dock]");
   if(!item) return;
   var k = item.getAttribute("data-dock");
@@ -999,6 +1019,51 @@ function naqaBindDock(){
     if(wa && n) wa.href = "https://wa.me/"+String(n).replace(/\D/g,"");
   }catch(e){}
   dock.addEventListener("click", dockItemClick);
+  /* Liquid-glass lens: press previews stretched, drag follows the finger,
+     release on another item activates it; a plain tap keeps the click path. */
+  var drag = null;
+  function itemAt(x){
+    var items = dock.querySelectorAll(".dock-item");
+    for(var i=0;i<items.length;i++){
+      var r = items[i].getBoundingClientRect();
+      if(x >= r.left && x <= r.right) return items[i];
+    }
+    return null;
+  }
+  dock.addEventListener("pointerdown", function(e){
+    var item = e.target.closest("[data-dock]");
+    if(!item) return;
+    drag = { start:item, cur:item, x:e.clientX, moved:false, id:e.pointerId };
+    naqaPlaceDockLens(item, true);
+  });
+  dock.addEventListener("pointermove", function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag.moved && Math.abs(e.clientX - drag.x) > 8){
+      drag.moved = true;
+      try{ dock.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    if(drag.moved){
+      var item = itemAt(e.clientX);
+      if(item && item !== drag.cur){ drag.cur = item; naqaPlaceDockLens(item, true); }
+    }
+  });
+  function endDrag(e, activate){
+    if(!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    if(activate && d.moved && d.cur && d.cur !== d.start){
+      dock.__naqaSuppressClick = Date.now();
+      d.cur.click();
+    } else {
+      naqaPlaceDockLens();
+    }
+  }
+  dock.addEventListener("pointerup", function(e){ endDrag(e, true); });
+  dock.addEventListener("pointercancel", function(e){ endDrag(e, false); });
+  window.addEventListener("resize", function(){ naqaPlaceDockLens(); });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ naqaPlaceDockLens(); }, 60);
+  });
+  requestAnimationFrame(function(){ naqaPlaceDockLens(); });
 }
 try{
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", naqaBindDock);

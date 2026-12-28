@@ -588,7 +588,7 @@ function bootMarkReady(){
 }
 function bootFetchDetails(){
   /* Lazy product copy — merge quietly; re-render only if product sheet is open */
-  fetch("data/products.detail.json?v=1.4.38").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
+  fetch("data/products.detail.json?v=1.4.39").then(function(res){ return res.ok ? res.json() : null; }).then(function(d){
     if (!d || typeof naqaMergeProductDetails !== "function") return;
     naqaMergeProductDetails(d);
     try {
@@ -603,7 +603,7 @@ function bootFetchDetails(){
 function bootFetchOverrides(){
   /* Static overrides fallback — skip render if signature unchanged (FOUC) */
   /* W-68: stable versioned URL + HTTP revalidation (no Date.now buster) */
-  fetch("data/overrides.json?v=1.4.38", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
+  fetch("data/overrides.json?v=1.4.39", { cache: "no-cache" }).then(function(res){ return res.ok ? res.json() : {}; }).then(function(j){
     if (!j || typeof j !== "object" || !Object.keys(j).length) return;
     var sig = typeof naqaOverridesSig === "function" ? naqaOverridesSig(j) : "";
     if (sig && sig === window.__naqaLastOvSig) return;
@@ -681,8 +681,32 @@ function naqaPlaceDockLens(item, stretch){
     var d = dock.getBoundingClientRect();
     var r = target.getBoundingClientRect();
     if(!d.width || !r.width) return; /* dock hidden (sheet/desktop): retry on next set/resize */
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lens.style.width = (r.width + (stretch ? 10 : 0)) + "px";
-    lens.style.transform = "translateX(" + ((r.left - d.left) - (stretch ? 5 : 0)) + "px)";
+    lens.style.setProperty("--lens-x", ((r.left - d.left) - (stretch ? 5 : 0)) + "px");
+    if(lens.__naqaSquashT){ clearTimeout(lens.__naqaSquashT); lens.__naqaSquashT = null; }
+    if(reduced){
+      lens.classList.remove("pressed");
+      lens.style.setProperty("--lens-sx", "1");
+      lens.style.setProperty("--lens-sy", "1");
+    } else if(stretch){
+      /* grow a little under the finger while pressing/dragging */
+      lens.classList.add("pressed");
+      lens.style.setProperty("--lens-sx", "1.05");
+      lens.style.setProperty("--lens-sy", "1.14");
+    } else {
+      /* settle squash: near arrival the lens squashes wide/short, then springs back */
+      lens.classList.remove("pressed");
+      lens.__naqaSquashT = setTimeout(function(){
+        lens.style.setProperty("--lens-sx", "1.16");
+        lens.style.setProperty("--lens-sy", "0.8");
+        lens.__naqaSquashT = setTimeout(function(){
+          lens.style.setProperty("--lens-sx", "1");
+          lens.style.setProperty("--lens-sy", "1");
+          lens.__naqaSquashT = null;
+        }, 130);
+      }, 330);
+    }
   }catch(e){}
 }
 function naqaSetDockOn(which){

@@ -240,6 +240,15 @@ for (const p of products) {
   const storeUrl = base + "/?sku=" + encodeURIComponent(slug);
   const price = Number(p.price) || 0;
   const brand = p.brand || "Naqa";
+  /* Audit 2026-12-30: gtin13 only for a checksum-valid EAN-13 SKU —
+     internal codes and bad-check barcodes stay sku-only. */
+  const skuStr = String(p.sku || "").trim();
+  let gtin13 = null;
+  if (/^[0-9]{13}$/.test(skuStr)) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) sum += Number(skuStr[i]) * (i % 2 ? 3 : 1);
+    if ((10 - (sum % 10)) % 10 === Number(skuStr[12])) gtin13 = skuStr;
+  }
   const ld = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -247,6 +256,7 @@ for (const p of products) {
     description: desc,
     image: img,
     sku: p.sku || String(p.id),
+    ...(gtin13 ? { gtin13 } : {}),
     brand: { "@type": "Brand", name: brand },
     offers: {
       "@type": "Offer",
@@ -254,7 +264,19 @@ for (const p of products) {
       priceCurrency: "OMR",
       price: price.toFixed(3),
       availability: Number(p.stock) === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition"
+      itemCondition: "https://schema.org/NewCondition",
+      /* Real store policy (js/config.js + FAQ): 2 OMR delivery in Oman,
+         free over 30 OMR, usually 2–4 business days. Schema has no
+         conditional free-over-threshold, so the base rate is stated. */
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: "2", currency: "OMR" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "OM" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" }
+        }
+      }
     }
   };
 
@@ -275,6 +297,10 @@ for (const p of products) {
     "<meta property=\"og:description\" content=\"" + esc(desc) + "\" />\n" +
     "<meta property=\"og:url\" content=\"" + esc(url) + "\" />\n" +
     "<meta property=\"og:image\" content=\"" + esc(img) + "\" />\n" +
+    "<meta name=\"twitter:card\" content=\"summary_large_image\" />\n" +
+    "<meta name=\"twitter:title\" content=\"" + esc(name) + " | نقاء\" />\n" +
+    "<meta name=\"twitter:description\" content=\"" + esc(desc) + "\" />\n" +
+    "<meta name=\"twitter:image\" content=\"" + esc(img) + "\" />\n" +
     "<script type=\"application/ld+json\">" + jsonLd(ld) + "</script>\n" +
     "<style>\n" +
     "body{margin:0;font-family:system-ui,\"Noto Kufi Arabic\",Tahoma,sans-serif;background:#fdf8f6;color:#1f1a17;line-height:1.6}\n" +

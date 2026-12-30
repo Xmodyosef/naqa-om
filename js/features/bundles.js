@@ -53,7 +53,7 @@ function refreshFaqLang() {
   var en = lang === "en";
   var t = document.getElementById("faqTitle");
   var lead = document.querySelector("#faqHome .faq-lead");
-  if (t) t.textContent = en ? "FAQ" : "أسئلة شائعة";
+  if (t) t.textContent = en ? "Frequently Asked Questions" : "أسئلة شائعة";
   if (lead) lead.textContent = en
     ? "Quick answers before you order — authenticity, delivery, WhatsApp, and VAT."
     : "إجابات سريعة قبل الطلب — أصالة، توصيل، واتساب، والضريبة.";

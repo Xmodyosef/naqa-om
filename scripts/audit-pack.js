@@ -86,8 +86,8 @@ const DUPLICATE_ALLOW = {
 // Gate: any dead function NOT listed here fails verify-data; entries that
 // stop being dead are reported as stale so the baseline can shrink.
 const DEAD_ALLOW = {
-  // R-dead: baseline cleaned 2026-12-04. Keep intentional API helpers only.
-  naqaSkuType: "js/core.js — W-62 SKU classifier kept for admin/SEO tooling",
+  // R-dead: baseline cleaned 2026-12-04; naqaSkuType removed 2026-12-30
+  // (audit fix batch) — EAN-13 checksum now lives in build-seo-pages.js.
 };
 
 function dirStats(dir) {
